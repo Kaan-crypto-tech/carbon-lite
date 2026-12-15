@@ -1,8 +1,8 @@
 # CarbonLite — Project Handover
 
-**Version:** 2.0 | **As of:** 2026-12-14 | **Audience:** Claude, project owner, contributors and reviewers
+**Version:** 2.0 | **As of:** 2026-12-15 | **Audience:** Claude, project owner, contributors and reviewers
 
-**Status:** Core planning documents prepared and reconciled in the supplied package. Fresh implementation, current repository state, toolchain, scientific evidence, models and research approval are unverified. No product feature is claimed complete.
+**Status:** Core planning documents prepared and reconciled in the supplied package. Repository contents and the installed tools on the current Linux machine were inspected on 2026-12-15 (section 5). Implementation, scientific evidence, models and research approval remain unverified. No product feature is claimed complete.
 
 ## 1. How to use this handover
 
@@ -53,16 +53,22 @@ No official competition deadline, institutional/ethical/school permission, requi
 | Historical school computer | Pardus 25.2 (Debian 13), x86_64, VS Code, ~7.3 GB usable RAM and no swap reported; limited hardware. |
 | Historical Flutter tooling | Flutter 3.50.3/Dart 3.14.3, Android Studio, SDK platforms 36/37, build tools 36.0.0, NDK 28.2, Android licenses and Chrome web tooling reported ready. These versions are historical, not prescribed pins. |
 | Historical verification | `flutter doctor -v` reportedly had no issues; minimal debug APK reportedly built in 15.6 seconds with warm caches. No physical-device run verified. No current project build is evidenced. |
-| Personal machine | Owner has used Windows; actual current coding machine and versions unknown. Inspect before setup. |
+| Inspected machine (2026-12-15) | Pardus 25 x86_64, 12 threads, 7.3 GB RAM with no swap, about 174 GB free disk. |
+| Inspected tools (2026-12-15) | Flutter 3.50.3/Dart 3.14.3 (`flutter doctor -v`: no issues); Android platforms 36/37, build tools 36.0.0, NDK 28.2; Python 3.13.5; Git 2.47.3; Node 26.15.0; Java 21. One emulator image is configured. |
+| Tools added in P0-02 (2026-12-15) | Podman 5.4.2 with aardvark-dns, uv 0.13.15, Supabase CLI 3.6.0 and gitleaks 8.30.1. Commands are in SETUP.md. psql and gh are not installed; Ruff will be a pinned project dependency in P0-03. |
+| Physical device (2026-12-15) | A blank debug app was built, opened and removed on an Android 16 arm64 phone. Unrestricted builds exhausted memory on this machine; use the limited build script in SETUP.md. The CarbonLite skeleton app was built and installed on the same phone, but the phone disconnected before its launch could be checked. |
+| Local Supabase (2026-12-15) | A throwaway stack (PostgreSQL 17, Auth, gateway, test mail) started under rootless Podman; a synthetic sign-up succeeded and access tokens were signed with ES256. Podman exposes its ports on all interfaces, so the firewall rule and start script in SETUP.md are mandatory. With the rule loaded, the ports answered on loopback and refused connections on the network addresses. |
+| Network (2026-12-15) | HTTPS to several required hosts (including Supabase, pub.dev, ghcr.io, Docker Hub and Google Maven) is re-signed by a network inspection CA. Use the system trust store; never disable certificate verification. |
+| Personal machine | Owner also uses Windows; that machine has not been inspected. |
 | Legacy source | Earlier Phase 0 code was reported unavailable, with historical backend-only test results. Owner explicitly chose a fresh implementation regardless of recovery. Archive any legacy code separately if found; do not use historical tests as current evidence. |
-| Repository | Earlier commits/pushes of README/CLAUDE were reported; no fresh Git status, tree, remote revision or committed reconciled documents verified. |
-| Backend/infrastructure | Python environment, Supabase project/access, migrations, CI, hosting, signing, secrets and end-to-end product flows not verified. |
+| Repository | Inspected 2026-12-15 at commit 7994d81: documentation only, with no legacy code in the tree or Git history. METHODOLOGY.md was missing and was added under P0-01. Remote state, visibility and branch protection were not checked. |
+| Backend/infrastructure | Skeletons only (2026-12-15): a backend package without endpoints, a placeholder Flutter screen, and Supabase configuration without migrations. The application ID `com.carbonlite.app` is provisional and must be confirmed before publication. Hosted Supabase, the CI run, hosting, release signing and end-to-end product flows are not verified. |
 
 Prefer lightweight workflows, physical Android device when available, limited parallel builds and OS-specific verified instructions. Avoid copying old paths, Gradle settings or certificates blindly. Do not disable certificate verification. Use synthetic test fixtures only in dev/test.
 
 ## 6. Delivery order and status
 
-ROADMAP.md is authoritative; every implementation phase is unverified/not completed. P0-01 documentation reconciliation has been prepared in this package; actual workspace reconciliation and inspection remain outstanding.
+ROADMAP.md is authoritative; every implementation phase is unverified/not completed. P0-01 workspace inspection and documentation reconciliation were performed on 2026-12-15 and were committed. P0-02 (environment setup) was verified on the Linux machine on 2026-12-15, including a guarded Supabase start with its ports refused on network addresses; setup on Windows was not checked. P0-03 (monorepo and CI) passed its local checks on 2026-12-15; the CI workflow has not run on GitHub yet and the skeleton app launch on a phone is still to be checked. P0-04 (FastAPI foundation) is next and needs an approved task plan.
 
 | Stage | Next milestone |
 |---|---|
@@ -82,7 +88,7 @@ No approved delivery dates, effort estimates, named task owners, or hosting budg
 
 | Dependency | Resolve before |
 |---|---|
-| Actual workspace, document copies, tools and permissions | Foundation work (P0-01/02) |
+| Remote-action permissions, repository visibility and branch protection | CI and pull-request work (P0-03 onward) |
 | Official TÜBİTAK calendar and advisor feasibility review | Early planning; before committing to research dates |
 | Actual factor sources, licenses, default conversions and independent validation | Activating each scientific calculation, especially food/transport |
 | Final study scope, permissions, sample justification, analysis and progression criteria | Applicable recruitment/pilot/collection; no participant data prematurely |
@@ -93,6 +99,8 @@ No approved delivery dates, effort estimates, named task owners, or hosting budg
 | Device reference, load profile, beta gates and store rules | Applicable acceptance checks and publication |
 
 ## 8. Immediate next action for Claude (planning only)
+
+All three steps below were carried out on 2026-12-15. The next action is to confirm the first CI run, then propose the P0-04 task plan.
 
 1. Inspect current Git status, workspace tree and actual document versions. Confirm the reconciled package is present under root README.md/CLAUDE.md and docs/. List stale/conflicting copies and propose safe archiving; do not delete or overwrite anything without approval.
 2. Check the actual operating system, tool availability and historical assumptions without installing or changing the machine. Identify missing evidence and access needs. Report P0-01 findings, exact blockers and whether documentation placement is complete.

@@ -76,6 +76,8 @@ carbonlite/
   apps/
     mobile/                 # Flutter Android
     research_panel/         # Flutter Web
+  packages/
+    carbonlite_api/         # Generated typed Dart client (API-010)
   backend/
     app/
       core/                 # Config, auth, database, error handling
@@ -270,3 +272,5 @@ Requirement families are mapped to the reconciled SRS; verify exact applicable I
 Update this document and the corresponding decision register when an approved architecture decision changes. Record rationale, alternatives, impact on requirements and tests, migration needs and approval. Do not silently replace approved decisions or convert proposed implementation examples into mandatory requirements. Keep architecture, database, API and roadmap documents synchronized with actual code.
 
 **Revision 1.1 (2026-12-14):** aligned fresh-start policy, root agent instructions, phase schedule and specialist references; ARC-001–020 unchanged.
+
+**Revision note (2026-12-15):** suggested layout now includes the generated Dart client location proposed in API.md section 12; ARC-001–020 unchanged.

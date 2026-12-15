@@ -1,0 +1,18 @@
+#!/usr/sbin/nft -f
+# Podman publishes the local Supabase ports on all interfaces, and that stack
+# uses well-known development credentials. Accept connections to these ports
+# only on loopback addresses. Other traffic and firewall tables are untouched.
+#
+# Load (until reboot):  sudo nft -f scripts/local_supabase_firewall.nft
+# Remove:               sudo nft delete table inet carbonlite_local
+
+table inet carbonlite_local
+delete table inet carbonlite_local
+
+table inet carbonlite_local {
+  chain input {
+    type filter hook input priority -10; policy accept;
+    ip daddr != 127.0.0.0/8 tcp dport 54320-54329 reject with tcp reset
+    ip6 daddr != ::1 tcp dport 54320-54329 reject with tcp reset
+  }
+}

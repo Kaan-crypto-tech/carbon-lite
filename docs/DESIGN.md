@@ -25,8 +25,8 @@ The five primary bottom navigation destinations are:
 | Destination | Responsibility |
 |---|---|
 | Home | Daily footprint summary, quick logging, category breakdown and personal recommendations |
-| Logs | Activity history, entry creation, editing, deletion, repeat entries and favorites |
-| Analysis | Daily, weekly and monthly trends, category breakdown, goals and historical comparisons |
+| Log | Activity history, entry creation, editing, deletion, repeat entries and favorites |
+| Analytics | Daily, weekly and monthly trends, category breakdown, goals and historical comparisons |
 | Recommendations | Eligible actionable recommendations, explanations, potential savings and feedback |
 | Profile | Preferences, onboarding answers, notification settings, language, theme, privacy and consent controls |
 
@@ -84,7 +84,7 @@ The mascot is a recognizable CarbonLite character used in onboarding, educationa
 
 Use short animations and friendly transitions selectively. All essential information must remain available with motion disabled; animations must not delay saving or navigation. Mascot presence is optional on routine data-heavy screens and absent from the research panel. Provide accessible text equivalents for informative illustrations and mark purely decorative assets accordingly. Avoid manipulative attachment, emotional pressure or invented claims that the mascot is disappointed by user behavior.
 
-## 11. Analysis experience (DES-013)
+## 11. Analytics experience (DES-013)
 
 Provide daily, weekly, monthly and annual views (REQ-UX-004), category distribution, personal environmental goals and comparisons with the user's own history. Offer Turkish and global benchmarks only with comparable scope, period, population, units and cited sources (REQ-ACCOUNT-005); omit unsupported benchmarks. Suggest goals only for explicit user approval (REQ-ACCOUNT-004). Include non-monetary achievement badges (REQ-UX-007), rewarding constructive actions or engagement, never low food intake or competitive footprint reduction. Do not introduce a store, points, reward currency or coercive streak mechanics. Show units, time windows, coverage and missing-data states. Prefer simple trend lines and category bars or distributions with readable labels; provide textual summaries or accessible data alternatives. Do not compare unlike scopes, incomplete intervals or incompatible calculation versions without a clear caveat. If a baseline is zero or invalid, do not display a misleading percentage change.
 
@@ -122,7 +122,7 @@ The following checks are proposed implementation acceptance criteria, not comple
 | Recommendations | Reasons and conditional savings are accurate; feedback states remain distinct. |
 | Notifications | Optional reminders can be configured and disabled. |
 | Mascot | Original assets, sourced facts, skip support and reduced motion are verified. |
-| Analysis | Daily/weekly/monthly/annual periods, supported benchmarks, scope, units, missing data and forecasts are clearly differentiated; approved goals and non-monetary badges work. |
+| Analytics | Daily/weekly/monthly/annual periods, supported benchmarks, scope, units, missing data and forecasts are clearly differentiated; approved goals and non-monetary badges work. |
 | Accessibility | Core flows tested in Turkish and English, both themes, large text and assistive technology. |
 | Research panel | Role isolation, scoped access, export rules and protocol consistency are tested. |
 
@@ -135,7 +135,7 @@ Use widget tests for interaction and state behavior, integration tests for criti
 | DES-001 | Modern, minimal, professional and environmental; refined with friendly Duolingo-inspired interaction principles. |
 | DES-002 | Forest green, off-white and dark gray palette direction. |
 | DES-003 | Light/dark themes, system-following and manual selection. |
-| DES-004 | Five bottom tabs: Home, Logs, Analysis, Recommendations, Profile. |
+| DES-004 | Five bottom tabs: Home, Log, Analytics, Recommendations, Profile. |
 | DES-005 | Daily footprint, quick logging, category breakdown and personal recommendations on Home. |
 | DES-006 | Category-based onboarding survey with progress and save/resume. |
 | DES-007 | Category-specific dynamic forms, quick logging, repeat entries and favorites. |
@@ -157,3 +157,5 @@ Final color codes, typography, logo assets, mascot identity, illustration and mo
 DES-001–015 remain unchanged. Relevant SRS groups: REQ-CORE-001–007, REQ-ACCOUNT-003–005/007, REQ-LOG-001–006, REQ-REC-001–006, REQ-UX-001–012, REQ-PRIV-001–006, REQ-DATA-001–010, REQ-NFR-013, REQ-RES-001–015 and REQ-REL-006. Apply the relevant individual IDs per task; not all IDs apply to each screen.
 
 **Revision 1.1 (2026-12-14):** restore explicit annual views, comparable benchmarks, badges, timing targets, goal approval, recommendation delivery/savings and weekly reminder default; retain the approved mascot direction and accessibility safeguards.
+
+**Revision note (2026-12-15):** tab labels aligned with REQ-UX-003 (Log, Analytics); the five destinations and DES-004 intent are unchanged.
