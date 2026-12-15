@@ -2,7 +2,7 @@
 
 **Last verified:** 2026-12-15 on Pardus 25 (Debian 13 based), x86_64, 7.3 GB RAM, no swap. Windows setup has not been verified.
 
-This guide covers the development tools (P0-02). Application setup commands will be added as each component is created. Use synthetic data only.
+This guide covers the development tools, the local services and the project checks. Use synthetic data only.
 
 ## 1. Required tools
 
@@ -80,9 +80,9 @@ scripts/local_supabase.sh status
 scripts/local_supabase.sh stop
 ```
 
-`start` refuses to run if the ports would be reachable from the network. Do not call `supabase start` directly, because that skips the check. The script needs a `supabase/` project folder, which is created in P0-03.
+`start` refuses to run if the ports would be reachable from the network. Do not call `supabase start` directly, because that skips the check. `scripts/local_supabase.sh reset` deletes local data and applies every migration to an empty database.
 
-Only PostgreSQL, Auth, the API gateway and the test mailbox are started. The images need about 1.8 GB of disk space (including one used only during database setup).
+Only PostgreSQL, Auth, the API gateway and the test mailbox are started. The images need up to about 1.8 GB of disk space.
 
 ## 4. Android phone
 
@@ -91,27 +91,31 @@ Only PostgreSQL, Auth, the API gateway and the test mailbox are started. The ima
 
 `adb` is in `~/Android/Sdk/platform-tools`, which may not be on `PATH`.
 
-## 5. Building on a computer with limited memory
+## 5. Project checks
 
-An unrestricted Gradle build used up the memory of the verified machine and the system closed VS Code. Run builds in a separate, limited service. From the Flutter application folder:
+From a fresh checkout, after installing the tools above:
 
 ```bash
-systemd-run --user --wait --pipe --collect \
-  -p MemoryMax=2G -p OOMScoreAdjust=900 -p WorkingDirectory="$PWD" \
-  -E PATH="$PATH" \
-  -E GRADLE_OPTS='-Dorg.gradle.jvmargs=-Xmx1000m\ -XX:MaxMetaspaceSize=512m -Dorg.gradle.daemon.idletimeout=10000' \
-  flutter build apk --debug --target-platform android-arm64
+scripts/check.sh             # backend, mobile and secret scan
+scripts/check.sh backend     # one part only
+scripts/check.sh database    # needs the firewall rule; deletes local test data
 ```
 
-The test application also had these lines in `android/gradle.properties`:
+The script installs the locked Python and Flutter packages itself. GitHub Actions runs the same script, one part per job (`.github/workflows/ci.yml`), and also builds the debug APK on pull requests. When a tool version changes, update both this guide and the workflow.
 
-```properties
-kotlin.compiler.execution.strategy=in-process
-org.gradle.workers.max=2
+`.env.example` lists the local settings. Nothing reads them yet; copy it to `.env` from P0-04 onward. Never commit `.env`.
+
+## 6. Building the Android app
+
+```bash
+scripts/build_android_debug.sh
+adb install apps/mobile/build/app/outputs/flutter-apk/app-debug.apk
 ```
 
-The first build with an empty cache can still reach the limit and stop; running the same command again succeeded, with a 1.3 GB peak. Stop Supabase and close large browser sessions before building. Do not run the emulator at the same time.
+The script builds an arm64 debug APK in a separate service limited to 2 GB. An unrestricted Gradle build used up the memory of the verified machine and the system closed VS Code. If a build reaches the limit and stops, run it again: finished steps are reused. Stop Supabase and close large browser sessions first, and do not run the emulator at the same time.
 
-## 6. Networks that inspect HTTPS
+Release builds are unsigned until protected release signing is set up.
+
+## 7. Networks that inspect HTTPS
 
 Some networks re-sign HTTPS traffic with their own certificate authority. Tools with a built-in certificate list then report a self-signed certificate. Point the tool at the system trust store. Never disable certificate verification.

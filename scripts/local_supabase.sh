@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Run the trimmed local Supabase stack (PostgreSQL, Auth, gateway, test mail).
-# Usage: scripts/local_supabase.sh start|stop|status
+# Usage: scripts/local_supabase.sh start|reset|stop|status
+# reset deletes local data and applies all migrations to an empty database.
 # Synthetic data only. Set SUPABASE_WORKDIR to use another project folder.
 set -euo pipefail
 
@@ -53,8 +54,12 @@ for address in addresses:
 PY
 }
 
-use_podman() {
-  if command -v podman >/dev/null 2>&1; then
+engine=docker
+
+# Docker is used when installed (as in CI), otherwise rootless Podman.
+select_engine() {
+  if ! command -v docker >/dev/null 2>&1; then
+    engine=podman
     systemctl --user start podman.socket
     DOCKER_HOST="unix://${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/podman/podman.sock"
     export DOCKER_HOST
@@ -68,21 +73,25 @@ case "${1:-}" in
       echo "Load the firewall rule first: sudo nft -f scripts/local_supabase_firewall.nft" >&2
       exit 1
     fi
-    use_podman
+    select_engine
     # The CLI prints local keys on success; use 'supabase status' to see them.
     supabase start --workdir "$workdir" --exclude "$excluded" >/dev/null
     echo "Local Supabase is running. Stop it with: scripts/local_supabase.sh stop"
     ;;
+  reset)
+    select_engine
+    supabase db reset --workdir "$workdir"
+    ;;
   stop)
-    use_podman
+    select_engine
     supabase stop --workdir "$workdir"
     ;;
   status)
-    use_podman
-    podman ps --filter name=supabase_ --format '{{.Names}}  {{.Status}}'
+    select_engine
+    "$engine" ps --filter name=supabase_ --format '{{.Names}}  {{.Status}}'
     ;;
   *)
-    echo "Usage: scripts/local_supabase.sh start|stop|status" >&2
+    echo "Usage: scripts/local_supabase.sh start|reset|stop|status" >&2
     exit 2
     ;;
 esac
