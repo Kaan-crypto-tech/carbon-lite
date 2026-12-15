@@ -1,3 +1,4 @@
+import asyncio
 import base64
 import hashlib
 import hmac
@@ -145,6 +146,18 @@ async def test_forged_tokens(verifier: TokenVerifier, server: KeyServer) -> None
 
     for token in forged:
         assert await rejected_status(verifier, token) == 401
+
+
+async def test_simultaneous_first_requests_share_one_key_fetch(server: KeyServer) -> None:
+    async def slow(request: httpx.Request) -> httpx.Response:
+        await asyncio.sleep(0.05)
+        return server(request)
+
+    verifier = TokenVerifier(ISSUER, transport=httpx.MockTransport(slow))
+
+    await asyncio.gather(*(verifier.verify(sign(server)) for _ in range(5)))
+
+    assert server.requests == 1
 
 
 async def test_unknown_key_ids_cannot_flood_the_key_server(

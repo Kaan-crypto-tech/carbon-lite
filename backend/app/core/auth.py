@@ -100,7 +100,6 @@ class TokenVerifier:
         return expired or key_id not in self._keys
 
     async def _refresh(self) -> None:
-        self._attempted_at = time.monotonic()
         try:
             response = await self._client.get(f"{self._issuer}/.well-known/jwks.json")
             response.raise_for_status()
@@ -112,9 +111,12 @@ class TokenVerifier:
         except (httpx.HTTPError, jwt.PyJWTError, ValueError, AttributeError) as exc:
             # Keep known keys during an outage: tokens they signed are still valid.
             logger.warning("signing keys not refreshed", extra={"error_type": type(exc).__name__})
-            return
-        self._keys = keys
-        self._fetched_at = time.monotonic()
+        else:
+            self._keys = keys
+            self._fetched_at = time.monotonic()
+        finally:
+            # Set only now: requests that arrive during a fetch must wait for it.
+            self._attempted_at = time.monotonic()
 
 
 _bearer = HTTPBearer(auto_error=False, description="Supabase access token")

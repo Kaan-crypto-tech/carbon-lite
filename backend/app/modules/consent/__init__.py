@@ -1,0 +1,1 @@
+"""Independent, versioned consent choices."""

@@ -14,6 +14,9 @@ from app.core.database import Database
 from app.core.errors import register_error_handlers
 from app.core.logging import configure_logging
 from app.core.middleware import RequestContextMiddleware
+from app.modules.consent.router import router as consent_router
+from app.modules.deletion.router import router as deletion_router
+from app.modules.profiles.router import router as profiles_router
 
 
 def _operation_id(route: APIRoute) -> str:
@@ -49,6 +52,9 @@ def create_app(settings: Settings) -> FastAPI:
     app.add_middleware(RequestContextMiddleware)
     register_error_handlers(app)
     app.include_router(health.router)
+    app.include_router(profiles_router)
+    app.include_router(consent_router)
+    app.include_router(deletion_router)
     return app
 
 

@@ -41,8 +41,8 @@ The following is a phase-scoped target registry, not an assertion of implemented
 |---|---|---|---|
 | GET | `/health` | Minimal liveness, no sensitive details | Phase 0 |
 | GET | `/ready` | Readiness status, restricted operational details | Phase 0 |
-| GET / PATCH | `/v1/me` | Own profile and minimal settings | Phase 0 |
-| GET / PATCH | `/v1/me/preferences` | Language, reminders and display settings | Phase 0–4 |
+| GET / PATCH | `/v1/me` | Own profile, including language | Phase 0 |
+| GET / PATCH | `/v1/me/preferences` | Reminders and display settings | Phase 0–4 |
 | GET / PUT | `/v1/me/household` | Own household profile and applicable overrides | Phase 1 + 3 |
 | GET | `/v1/onboarding/definition` | Published versioned conditional survey | Phase 1 + 3–4 |
 | POST | `/v1/onboarding/responses` | Submit validated survey version and answers | Phase 1 + 3–4 |
@@ -66,7 +66,7 @@ The following is a phase-scoped target registry, not an assertion of implemented
 | POST | `/v1/consents/{purpose}/grant` | Record explicit versioned permission | Phase 0 + 2 + ML |
 | POST | `/v1/consents/{purpose}/withdraw` | Withdraw one permission | Phase 0 + 2 + ML |
 | POST | `/v1/deletion-requests` | Controlled selective or account deletion request | Phase 0 |
-| GET | `/v1/deletion-requests/{request_id}` | Authorized status while access is permitted | Phase 0 |
+| GET | `/v1/deletion-requests/{request_id}` | Authorized status while access is permitted | Deferred until a deletion can outlast its request |
 | POST | `/v1/exports` | Request own CSV/JSON/PDF export | Phase 4 |
 | GET | `/v1/exports/{export_id}` | Own export metadata/status | Phase 4 |
 | GET | `/v1/exports/{export_id}/download` | Authorized short-lived download | Phase 4 |
@@ -179,6 +179,7 @@ Use one stable error envelope, including sanitized validation details where safe
 | 404 | NOT_FOUND | Missing resource or concealed unauthorized resource |
 | 405 | METHOD_NOT_ALLOWED | Method not supported by the path |
 | 409 | REVISION_CONFLICT / IDEMPOTENCY_CONFLICT | Stale revision or reused operation with different payload |
+| 409 | CONSENT_NOT_AVAILABLE / CONSENT_DOCUMENT_OUTDATED | Consent cannot be given yet, or its text has a newer version |
 | 409 | EDIT_WINDOW_CLOSED / SYNC_RESET_REQUIRED | Business conflict or expired sync checkpoint |
 | 413 | PAYLOAD_TOO_LARGE | Request exceeds configured bounds |
 | 422 | VALIDATION_ERROR | Invalid fields or scientific input constraints |
@@ -276,3 +277,5 @@ This mapping identifies relevant requirement families, not a completed audit of 
 **Revision 1.1 (2026-12-14):** phase registry synchronized to ROADMAP.md, with onboarding in Phase 1 and recommendation delivery/feedback in Phase 2; API-001–010 and endpoint contracts retained.
 
 **Revision note (2026-12-15):** added the METHOD_NOT_ALLOWED code for HTTP 405. The generated contract is `backend/openapi.json`; CI fails if it differs from the code.
+
+**Revision note (2026-12-15, P0-05):** language belongs to the profile, as in DATABASE.md. Profile and preference updates send `expected_revision`, with 0 for the first save. Account deletion completes within `POST /v1/deletion-requests`, so the status endpoint is deferred. Research consent is locked on the server until the Phase 2 gates pass.

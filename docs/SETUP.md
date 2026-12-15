@@ -98,7 +98,7 @@ From a fresh checkout, after installing the tools above:
 ```bash
 scripts/check.sh             # backend, mobile and secret scan
 scripts/check.sh backend     # one part only
-scripts/check.sh database    # needs the firewall rule; deletes local test data
+scripts/check.sh database    # all backend tests with coverage; needs the firewall rule; deletes local test data
 scripts/check.sh image       # builds the backend image and checks that it starts
 ```
 
@@ -115,7 +115,9 @@ cd backend
 uv run uvicorn --factory app.main:run_app --no-access-log --no-server-header
 ```
 
-Then open `http://127.0.0.1:8000/health`, `/ready` or `/docs`. `/ready` answers 503 while the database is unreachable. Keep `--no-access-log`: the API writes its own request log without query strings or identifiers.
+After pulling a new migration, run `scripts/local_supabase.sh reset`. If the API reports a missing setting at startup, compare `.env` with `.env.example`.
+
+Then open `http://127.0.0.1:8000/health`, `/ready` or `/docs`. `/ready` answers 503 while the database is unreachable. Local sign-up emails appear in the test mailbox at `http://127.0.0.1:54324`. Keep `--no-access-log`: the API writes its own request log without query strings or identifiers.
 
 ## 6. Building the Android app
 
