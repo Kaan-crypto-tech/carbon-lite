@@ -3,10 +3,16 @@ name = "carbonlite-backend"
 version = "0.1.0"
 description = "CarbonLite API and domain modules"
 requires-python = "==3.13.*"
-dependencies = []
+dependencies = [
+    "fastapi>=0.168.1",
+    "psycopg[binary,pool]>=3.3.10",
+    "pydantic-settings>=2.16.4",
+    "uvicorn>=0.57.0",
+]
 
 [dependency-groups]
 dev = [
+    "httpx>=0.29.0",
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
     "ruff>=0.17.7",
@@ -18,7 +24,10 @@ package = false
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
-addopts = ["--strict-markers", "--strict-config"]
+addopts = ["--strict-markers", "--strict-config", "-m", "not database"]
+markers = [
+    "database: needs the local Supabase database (scripts/check.sh database)",
+]
 xfail_strict = true
 
 [tool.coverage.run]

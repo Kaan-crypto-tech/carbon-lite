@@ -1,0 +1,54 @@
+"""Application factory."""
+
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+from fastapi.routing import APIRoute
+
+from app import __version__
+from app.core import health
+from app.core.config import Environment, Settings
+from app.core.database import Database
+from app.core.errors import register_error_handlers
+from app.core.logging import configure_logging
+from app.core.middleware import RequestContextMiddleware
+
+
+def _operation_id(route: APIRoute) -> str:
+    # Generated client method names depend on these. Rename functions with care.
+    return route.name
+
+
+def create_app(settings: Settings) -> FastAPI:
+    database = Database(settings.database_url.get_secret_value())
+
+    @asynccontextmanager
+    async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+        await database.open()
+        try:
+            yield
+        finally:
+            await database.close()
+
+    is_production = settings.environment is Environment.PRODUCTION
+    app = FastAPI(
+        title="CarbonLite API",
+        version=__version__,
+        lifespan=lifespan,
+        generate_unique_id_function=_operation_id,
+        openapi_url=None if is_production else "/openapi.json",
+        docs_url=None if is_production else "/docs",
+        redoc_url=None,
+    )
+    app.state.database = database
+    app.add_middleware(RequestContextMiddleware)
+    register_error_handlers(app)
+    app.include_router(health.router)
+    return app
+
+
+def run_app() -> FastAPI:
+    """Entry point for Uvicorn: uvicorn --factory app.main:run_app."""
+    configure_logging()
+    return create_app(Settings())  # type: ignore[call-arg]
