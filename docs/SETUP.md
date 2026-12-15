@@ -99,11 +99,23 @@ From a fresh checkout, after installing the tools above:
 scripts/check.sh             # backend, mobile and secret scan
 scripts/check.sh backend     # one part only
 scripts/check.sh database    # needs the firewall rule; deletes local test data
+scripts/check.sh image       # builds the backend image and checks that it starts
 ```
 
 The script installs the locked Python and Flutter packages itself. GitHub Actions runs the same script, one part per job (`.github/workflows/ci.yml`), and also builds the debug APK on pull requests. When a tool version changes, update both this guide and the workflow.
 
-`.env.example` lists the local settings. Nothing reads them yet; copy it to `.env` from P0-04 onward. Never commit `.env`.
+After an intended API change, regenerate the contract in `backend/` with `uv run python -m app.export_openapi` and review the difference.
+
+### Running the API
+
+```bash
+cp .env.example .env         # first time only; never commit .env
+scripts/local_supabase.sh start
+cd backend
+uv run uvicorn --factory app.main:run_app --no-access-log --no-server-header
+```
+
+Then open `http://127.0.0.1:8000/health`, `/ready` or `/docs`. `/ready` answers 503 while the database is unreachable. Keep `--no-access-log`: the API writes its own request log without query strings or identifiers.
 
 ## 6. Building the Android app
 
@@ -119,3 +131,5 @@ Release builds are unsigned until protected release signing is set up.
 ## 7. Networks that inspect HTTPS
 
 Some networks re-sign HTTPS traffic with their own certificate authority. Tools with a built-in certificate list then report a self-signed certificate. Point the tool at the system trust store. Never disable certificate verification.
+
+Python 3.13 checks certificates more strictly and rejected such a network certificate with `Missing Authority Key Identifier` even with the system trust store. Use another network for Python programs that must reach an affected host.

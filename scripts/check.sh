@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Run the project checks. CI calls the same script, one part per job.
-# Usage: scripts/check.sh [backend|mobile|database|secrets]...
-# Without arguments, runs everything except the database check.
+# Usage: scripts/check.sh [backend|mobile|database|image|secrets]...
+# Without arguments, runs backend, mobile and secrets.
 set -euo pipefail
 
 repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
@@ -11,6 +11,7 @@ check_backend() (
   uv sync --locked
   uv run --locked ruff format --check .
   uv run --locked ruff check .
+  uv run --locked python -m app.export_openapi --check
   uv run --locked pytest --cov
 )
 
@@ -22,11 +23,43 @@ check_mobile() (
   flutter test
 )
 
-# Apply every migration to an empty local database. Deletes local test data.
+# Apply every migration to an empty local database, then run the tests that
+# need it. Deletes local test data.
 check_database() (
   trap '"$repo/scripts/local_supabase.sh" stop' EXIT
   "$repo/scripts/local_supabase.sh" start
   "$repo/scripts/local_supabase.sh" reset
+  cd "$repo/backend"
+  # The fixed, well-known address of the local Supabase database.
+  CARBONLITE_TEST_DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres \
+    uv run --locked pytest -m database
+)
+
+# Build the backend image and check that it starts without root rights.
+check_image() (
+  engine=docker
+  command -v docker >/dev/null 2>&1 || engine=podman
+  image=carbonlite-backend:check
+  "$engine" build --tag "$image" "$repo/backend"
+  # No ports are published, and the unreachable database is intentional.
+  container=$("$engine" run --detach --read-only --cap-drop ALL \
+    --env CARBONLITE_ENVIRONMENT=production \
+    --env CARBONLITE_DATABASE_URL=postgresql://unused@127.0.0.1:1/none "$image")
+  trap '"$engine" rm --force "$container" >/dev/null' EXIT
+  if [[ $("$engine" exec "$container" id -u) == 0 ]]; then
+    echo "The container runs as root." >&2
+    exit 1
+  fi
+  for _ in {1..20}; do
+    if "$engine" exec "$container" python -c \
+      'import urllib.request as r; print(r.urlopen("http://127.0.0.1:8000/health", timeout=2).read().decode())' 2>/dev/null; then
+      exit 0
+    fi
+    sleep 1
+  done
+  echo "The container did not answer /health." >&2
+  "$engine" logs "$container" >&2
+  exit 1
 )
 
 # Scan the commit history and the files that could be committed next.
@@ -48,12 +81,12 @@ if (($# == 0)); then
 fi
 for part in "$@"; do
   case $part in
-    backend | mobile | database | secrets)
+    backend | mobile | database | image | secrets)
       echo "== $part"
       "check_$part"
       ;;
     *)
-      echo "Usage: scripts/check.sh [backend|mobile|database|secrets]..." >&2
+      echo "Usage: scripts/check.sh [backend|mobile|database|image|secrets]..." >&2
       exit 2
       ;;
   esac

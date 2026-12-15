@@ -56,19 +56,19 @@ No official competition deadline, institutional/ethical/school permission, requi
 | Inspected machine (2026-12-15) | Pardus 25 x86_64, 12 threads, 7.3 GB RAM with no swap, about 174 GB free disk. |
 | Inspected tools (2026-12-15) | Flutter 3.50.3/Dart 3.14.3 (`flutter doctor -v`: no issues); Android platforms 36/37, build tools 36.0.0, NDK 28.2; Python 3.13.5; Git 2.47.3; Node 26.15.0; Java 21. One emulator image is configured. |
 | Tools added in P0-02 (2026-12-15) | Podman 5.4.2 with aardvark-dns, uv 0.13.15, Supabase CLI 3.6.0 and gitleaks 8.30.1. Commands are in SETUP.md. psql and gh are not installed; Ruff will be a pinned project dependency in P0-03. |
-| Physical device (2026-12-15) | A blank debug app was built, opened and removed on an Android 16 arm64 phone. Unrestricted builds exhausted memory on this machine; use the limited build script in SETUP.md. The CarbonLite skeleton app was built and installed on the same phone, but the phone disconnected before its launch could be checked. |
+| Physical device (2026-12-15) | A blank debug app was built, opened and removed on an Android 16 arm64 phone. Unrestricted builds exhausted memory on this machine; use the limited build script in SETUP.md. The CarbonLite skeleton app was built and installed on the same phone, and the owner confirmed that it opens. |
 | Local Supabase (2026-12-15) | A throwaway stack (PostgreSQL 17, Auth, gateway, test mail) started under rootless Podman; a synthetic sign-up succeeded and access tokens were signed with ES256. Podman exposes its ports on all interfaces, so the firewall rule and start script in SETUP.md are mandatory. With the rule loaded, the ports answered on loopback and refused connections on the network addresses. |
 | Network (2026-12-15) | HTTPS to several required hosts (including Supabase, pub.dev, ghcr.io, Docker Hub and Google Maven) is re-signed by a network inspection CA. Use the system trust store; never disable certificate verification. |
 | Personal machine | Owner also uses Windows; that machine has not been inspected. |
 | Legacy source | Earlier Phase 0 code was reported unavailable, with historical backend-only test results. Owner explicitly chose a fresh implementation regardless of recovery. Archive any legacy code separately if found; do not use historical tests as current evidence. |
-| Repository | Inspected 2026-12-15 at commit 7994d81: documentation only, with no legacy code in the tree or Git history. METHODOLOGY.md was missing and was added under P0-01. Remote state, visibility and branch protection were not checked. |
-| Backend/infrastructure | Skeletons only (2026-12-15): a backend package without endpoints, a placeholder Flutter screen, and Supabase configuration without migrations. The application ID `com.carbonlite.app` is provisional and must be confirmed before publication. Hosted Supabase, the CI run, hosting, release signing and end-to-end product flows are not verified. |
+| Repository | Inspected 2026-12-15 at commit 7994d81: documentation only, with no legacy code in the tree or Git history. METHODOLOGY.md was missing and was added under P0-01. The GitHub repository is public and `main` had no branch protection when checked on 2026-12-15. |
+| Backend/infrastructure | As of 2026-12-15: a FastAPI application with `/health` and `/ready`, the shared error format, sanitized logs and a container image; a placeholder Flutter screen; and Supabase configuration without migrations. Authentication, rate limiting and performance are not implemented or measured. The application ID `com.carbonlite.app` is provisional and must be confirmed before publication. Hosted Supabase, hosting, release signing and end-to-end product flows are not verified. |
 
 Prefer lightweight workflows, physical Android device when available, limited parallel builds and OS-specific verified instructions. Avoid copying old paths, Gradle settings or certificates blindly. Do not disable certificate verification. Use synthetic test fixtures only in dev/test.
 
 ## 6. Delivery order and status
 
-ROADMAP.md is authoritative; every implementation phase is unverified/not completed. P0-01 workspace inspection and documentation reconciliation were performed on 2026-12-15 and were committed. P0-02 (environment setup) was verified on the Linux machine on 2026-12-15, including a guarded Supabase start with its ports refused on network addresses; setup on Windows was not checked. P0-03 (monorepo and CI) passed its local checks on 2026-12-15; the CI workflow has not run on GitHub yet and the skeleton app launch on a phone is still to be checked. P0-04 (FastAPI foundation) is next and needs an approved task plan.
+ROADMAP.md is authoritative; every implementation phase is unverified/not completed. P0-01 workspace inspection and documentation reconciliation were performed on 2026-12-15 and were committed. P0-02 (environment setup) was verified on the Linux machine on 2026-12-15, including a guarded Supabase start with its ports refused on network addresses; setup on Windows was not checked. P0-03 (monorepo and CI) was merged through pull request 1 after its CI checks passed. P0-04 (FastAPI foundation) passed its local checks on 2026-12-15 and awaits CI and review. P0-05 (database, authentication, profile and consent) is next and needs an approved task plan.
 
 | Stage | Next milestone |
 |---|---|
@@ -100,7 +100,7 @@ No approved delivery dates, effort estimates, named task owners, or hosting budg
 
 ## 8. Immediate next action for Claude (planning only)
 
-All three steps below were carried out on 2026-12-15. The next action is to confirm the first CI run, then propose the P0-04 task plan.
+All three steps below were carried out on 2026-12-15. The next action is to confirm CI for P0-04, then propose the P0-05 task plan.
 
 1. Inspect current Git status, workspace tree and actual document versions. Confirm the reconciled package is present under root README.md/CLAUDE.md and docs/. List stale/conflicting copies and propose safe archiving; do not delete or overwrite anything without approval.
 2. Check the actual operating system, tool availability and historical assumptions without installing or changing the machine. Identify missing evidence and access needs. Report P0-01 findings, exact blockers and whether documentation placement is complete.

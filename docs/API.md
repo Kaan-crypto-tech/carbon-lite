@@ -177,6 +177,7 @@ Use one stable error envelope, including sanitized validation details where safe
 | 401 | AUTH_REQUIRED | Missing, invalid or expired session |
 | 403 | FORBIDDEN / MFA_REQUIRED | Authenticated but not authorized |
 | 404 | NOT_FOUND | Missing resource or concealed unauthorized resource |
+| 405 | METHOD_NOT_ALLOWED | Method not supported by the path |
 | 409 | REVISION_CONFLICT / IDEMPOTENCY_CONFLICT | Stale revision or reused operation with different payload |
 | 409 | EDIT_WINDOW_CLOSED / SYNC_RESET_REQUIRED | Business conflict or expired sync checkpoint |
 | 413 | PAYLOAD_TOO_LARGE | Request exceeds configured bounds |
@@ -273,3 +274,5 @@ Required tests include Pydantic validation, OpenAPI schema and client generation
 This mapping identifies relevant requirement families, not a completed audit of every requirement. Confirm the actual SRS revision and exact IDs during implementation. Open items: repository inspection, exact endpoint DTOs and enum catalogs, generator compatibility/version, token/session provider configuration, rate/page/batch limits, timeout and retry settings, sync retention windows, export expiry, legal/retention policies, final research fields and approvals, hosting and performance tests. Do not invent scientific factors or finalize research decisions in the API layer. Record changes in this document and OpenAPI in the same development cycle.
 
 **Revision 1.1 (2026-12-14):** phase registry synchronized to ROADMAP.md, with onboarding in Phase 1 and recommendation delivery/feedback in Phase 2; API-001–010 and endpoint contracts retained.
+
+**Revision note (2026-12-15):** added the METHOD_NOT_ALLOWED code for HTTP 405. The generated contract is `backend/openapi.json`; CI fails if it differs from the code.
