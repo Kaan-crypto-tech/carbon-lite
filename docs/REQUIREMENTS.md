@@ -450,4 +450,3 @@ Resolve blockers before the affected task or release, not all at once. Retain ap
 - REQ-DIGITAL-005: clarify initial hourly network accounting per MET-032 while retaining measured GB capture and a validation-gated refinement path.
 - REQ-UX-001, REQ-UX-008–012: record the approved visual and interaction decisions. Annual analytics, badges, benchmarks, timing targets and all seven public-release categories remain required.
 - Update delivery metadata, specialist references and baseline status; do not equate planning with implementation. Exact task scheduling is governed by ROADMAP.md.
-.
