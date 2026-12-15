@@ -54,8 +54,10 @@ No official competition deadline, institutional/ethical/school permission, requi
 | Historical Flutter tooling | Flutter 3.50.3/Dart 3.14.3, Android Studio, SDK platforms 36/37, build tools 36.0.0, NDK 28.2, Android licenses and Chrome web tooling reported ready. These versions are historical, not prescribed pins. |
 | Historical verification | `flutter doctor -v` reportedly had no issues; minimal debug APK reportedly built in 15.6 seconds with warm caches. No physical-device run verified. No current project build is evidenced. |
 | Inspected machine (2026-12-15) | Pardus 25 x86_64, 12 threads, 7.3 GB RAM with no swap, about 174 GB free disk. |
-| Inspected tools (2026-12-15) | Flutter 3.50.3/Dart 3.14.3 (`flutter doctor -v`: no issues); Android platforms 36/37, build tools 36.0.0, NDK 28.2; Python 3.13.5; Git 2.47.3; Node 26.15.0; Java 21. One emulator image is configured; no physical device was connected. |
-| Missing tools (2026-12-15) | Docker/Podman, Supabase CLI, psql, uv, Ruff, gh and gitleaks; `adb` is installed but not on PATH. Selection and installation belong to P0-02 and need approval. |
+| Inspected tools (2026-12-15) | Flutter 3.50.3/Dart 3.14.3 (`flutter doctor -v`: no issues); Android platforms 36/37, build tools 36.0.0, NDK 28.2; Python 3.13.5; Git 2.47.3; Node 26.15.0; Java 21. One emulator image is configured. |
+| Tools added in P0-02 (2026-12-15) | Podman 5.4.2 with aardvark-dns, uv 0.13.15, Supabase CLI 3.6.0 and gitleaks 8.30.1. Commands are in SETUP.md. psql and gh are not installed; Ruff will be a pinned project dependency in P0-03. |
+| Physical device (2026-12-15) | A blank debug app was built, opened and removed on an Android 16 arm64 phone. Unrestricted builds exhausted memory on this machine; use the limited build command in SETUP.md. |
+| Local Supabase (2026-12-15) | A throwaway stack (PostgreSQL 17, Auth, gateway, test mail) started under rootless Podman; a synthetic sign-up succeeded and access tokens were signed with ES256. Podman exposes its ports on all interfaces, so the firewall rule and start script in SETUP.md are mandatory. With the rule loaded, the ports answered on loopback and refused connections on the network addresses. |
 | Network (2026-12-15) | HTTPS to several required hosts (including Supabase, pub.dev, ghcr.io, Docker Hub and Google Maven) is re-signed by a network inspection CA. Use the system trust store; never disable certificate verification. |
 | Personal machine | Owner also uses Windows; that machine has not been inspected. |
 | Legacy source | Earlier Phase 0 code was reported unavailable, with historical backend-only test results. Owner explicitly chose a fresh implementation regardless of recovery. Archive any legacy code separately if found; do not use historical tests as current evidence. |
@@ -66,7 +68,7 @@ Prefer lightweight workflows, physical Android device when available, limited pa
 
 ## 6. Delivery order and status
 
-ROADMAP.md is authoritative; every implementation phase is unverified/not completed. P0-01 workspace inspection and documentation reconciliation were performed on 2026-12-15 and await owner review and commit. P0-02 (environment setup) is next and is not yet approved.
+ROADMAP.md is authoritative; every implementation phase is unverified/not completed. P0-01 workspace inspection and documentation reconciliation were performed on 2026-12-15 and were committed. P0-02 (environment setup) was verified on the Linux machine on 2026-12-15, including a guarded Supabase start with its ports refused on network addresses; setup on Windows was not checked. P0-03 (monorepo and CI) is next and needs an approved task plan.
 
 | Stage | Next milestone |
 |---|---|
@@ -86,7 +88,7 @@ No approved delivery dates, effort estimates, named task owners, or hosting budg
 
 | Dependency | Resolve before |
 |---|---|
-| Missing tools, physical Android device, installation and remote-action permissions | Foundation work (P0-02 onward) |
+| Remote-action permissions, repository visibility and branch protection | CI and pull-request work (P0-03 onward) |
 | Official TÜBİTAK calendar and advisor feasibility review | Early planning; before committing to research dates |
 | Actual factor sources, licenses, default conversions and independent validation | Activating each scientific calculation, especially food/transport |
 | Final study scope, permissions, sample justification, analysis and progression criteria | Applicable recruitment/pilot/collection; no participant data prematurely |
@@ -98,7 +100,7 @@ No approved delivery dates, effort estimates, named task owners, or hosting budg
 
 ## 8. Immediate next action for Claude (planning only)
 
-Steps 1 and 2 were carried out on 2026-12-15; step 3 is next.
+All three steps below were carried out on 2026-12-15. The next action is to propose the P0-03 task plan.
 
 1. Inspect current Git status, workspace tree and actual document versions. Confirm the reconciled package is present under root README.md/CLAUDE.md and docs/. List stale/conflicting copies and propose safe archiving; do not delete or overwrite anything without approval.
 2. Check the actual operating system, tool availability and historical assumptions without installing or changing the machine. Identify missing evidence and access needs. Report P0-01 findings, exact blockers and whether documentation placement is complete.
