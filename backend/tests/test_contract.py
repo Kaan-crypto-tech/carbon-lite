@@ -1,5 +1,5 @@
 import pytest
-from pydantic import SecretStr
+from pydantic import HttpUrl, SecretStr
 
 from app import export_openapi
 from app.core.config import Environment, Settings
@@ -28,7 +28,13 @@ def test_interactive_documentation_is_off_in_production(
     environment: Environment, visible: bool
 ) -> None:
     url = SecretStr("postgresql://unused.invalid/unused")
-    app = create_app(Settings(environment=environment, database_url=url))
+    app = create_app(
+        Settings(
+            environment=environment,
+            database_url=url,
+            supabase_url=HttpUrl("https://unused.invalid"),
+        )
+    )
 
     assert bool(app.docs_url) is visible
     assert bool(app.openapi_url) is visible

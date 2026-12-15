@@ -82,6 +82,11 @@ case "${1:-}" in
     select_engine
     supabase db reset --workdir "$workdir"
     ;;
+  # Prints the local service key for automated tests. It only works locally.
+  secret-key)
+    select_engine
+    supabase status --workdir "$workdir" --output env 2>/dev/null | sed -n 's/^SECRET_KEY="\(.*\)"$/\1/p'
+    ;;
   stop)
     select_engine
     supabase stop --workdir "$workdir"

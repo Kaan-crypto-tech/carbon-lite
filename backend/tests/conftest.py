@@ -4,7 +4,7 @@ from collections.abc import AsyncIterator, Iterator
 import pytest
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
-from pydantic import SecretStr
+from pydantic import HttpUrl, SecretStr
 
 from app.core.config import Environment, Settings
 from app.main import create_app
@@ -21,7 +21,11 @@ def anyio_backend() -> str:
 @pytest.fixture
 def app() -> FastAPI:
     return create_app(
-        Settings(environment=Environment.TEST, database_url=SecretStr(UNREACHABLE_DATABASE))
+        Settings(
+            environment=Environment.TEST,
+            database_url=SecretStr(UNREACHABLE_DATABASE),
+            supabase_url=HttpUrl("http://127.0.0.1:1"),
+        )
     )
 
 
