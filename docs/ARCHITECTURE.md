@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.0 |
+| Version | 1.1 |
 | Date | 2026-12-14 |
 | Status | Owner-approved architectural decisions; implementation and verification pending |
 | Scope | Android application, restricted research web panel, backend, data infrastructure and ML integration |
@@ -14,7 +14,7 @@ This document defines the target technical architecture. Consult REQUIREMENTS.md
 
 Implement only the current approved phase. Favor simple, testable solutions and measured improvements over speculative infrastructure. Do not introduce microservices, Kubernetes, Redis or a separate ML serving platform without a demonstrated need and an approved architecture change. Never represent a proposed design as implemented or tested.
 
-Inspect the actual repository, environment and existing migrations before creating or modifying code. The handover reports a verified Flutter toolchain but no verified end-to-end product implementation; old Phase 0 source is reported unavailable. Do not assume the old package is present or overwrite existing working code.
+Inspect the actual repository, environment and existing migrations before creating or modifying code. The handover reports a verified Flutter toolchain but no verified end-to-end product implementation; the owner has approved a fresh implementation regardless of legacy source availability. Archive any recovered legacy code separately; preserve user-owned files and do not reuse legacy tests as evidence.
 
 ## 2. Technology stack
 
@@ -93,8 +93,8 @@ carbonlite/
   scripts/                  # Reproducible setup and operational commands
   .github/
     workflows/
-    copilot-instructions.md
   README.md
+  CLAUDE.md
   .env.example
   .gitignore
 ```
@@ -214,15 +214,16 @@ Use structured technical logs, request correlation IDs, basic latency/error/job 
 
 | Phase | Architecture deliverable / gate |
 |---|---|
-| A | Verify repo and toolchain, auth, API, database migrations, secure roles, CI and core flows |
-| B | End-to-end food/transport logging, versioned factors, calculation engine and basic analytics |
-| C | Remaining core categories, onboarding and rule-based recommendations; offline capability and reconciliation |
-| M | Validated optional ML modules, independent training and tested fallback |
-| R | Restricted panel, consent-gated study workflow, isolated data and approved exports; protocol/permission gates |
-| D | Advanced approved features, accessibility, performance, backup/restore and closed beta |
-| L | Deferred capabilities only after new planning |
+| Phase 0 | Verify repo and toolchain, auth, API, database migrations, secure roles, CI and minimal device flow |
+| Phase 1 | Food/transport onboarding, logging, factors, calculation engine, basic analytics, history and required reconciliation |
+| Phase 2 | Rule-based recommendations and feedback; restricted panel, consent-gated study workflow, isolated data and approved exports; protocol/permission gates |
+| Study | Frozen release, authorized research execution; separate product development |
+| Phase 3 | Remaining categories in approved order, expanded survey and cross-category reconciliation |
+| Phase 4–5 | Complete approved public scope, accessibility, performance, backup/restore and closed beta/release |
+| ML (parallel) | Independently validated model increments and tested fallback; only protocol-required models gate Phase 2 |
+| Phase 6+ | Maintenance and deferred capabilities only after approved planning |
 
-This is a dependency guide, not a revised delivery roadmap. Research and ML may run in parallel where dependencies allow. No phase is complete until its actual acceptance checks pass. Test cross-account access, privileged MFA, missing versus zero, factor versioning, overlapping records, idempotent offline sync, queue restart/retry, consent withdrawal, research export isolation and database restoration. Link tests to applicable requirement and architecture IDs.
+ROADMAP.md controls scheduling; no phase is complete until actual acceptance checks pass. Test cross-account access, privileged MFA, missing versus zero, factor versioning, overlapping records, idempotent offline sync, queue restart/retry, consent withdrawal, research export isolation and database restoration. Link tests to applicable requirement and architecture IDs.
 
 ## 15. Approved architecture decision register
 
@@ -262,8 +263,10 @@ This is a dependency guide, not a revised delivery roadmap. Research and ML may 
 | Modularity, tests and CI | REQ-NFR-008–011 |
 | Environments, accessibility, costs and docs | REQ-NFR-012–015 |
 
-Traceability is based on available SRS excerpts; verify against the actual committed SRS before implementation. The following are intentionally unresolved: hosting vendor and region, exact dependency versions, budget, concrete database schema and RLS strategy, API contracts, local storage implementation, conflict details, rate-limit thresholds, backup retention and recovery objectives, model validation thresholds, and study deployment topology. Resolve these only when relevant to the next phase; seek owner approval for material design changes and scientific/legal review where applicable.
+Requirement families are mapped to the reconciled SRS; verify exact applicable IDs against the committed revision before implementation. The following are intentionally unresolved: hosting vendor and region, exact dependency versions, budget, concrete SQL migrations and RLS implementation, API DTOs and contract verification, local storage implementation, conflict details, rate-limit thresholds, backup retention and recovery objectives, model validation thresholds, and study deployment topology. Resolve these only when relevant to the next phase; seek owner approval for material design changes and scientific/legal review where applicable.
 
 ## 17. Change control
 
 Update this document and the corresponding decision register when an approved architecture decision changes. Record rationale, alternatives, impact on requirements and tests, migration needs and approval. Do not silently replace approved decisions or convert proposed implementation examples into mandatory requirements. Keep architecture, database, API and roadmap documents synchronized with actual code.
+
+**Revision 1.1 (2026-12-14):** aligned fresh-start policy, root agent instructions, phase schedule and specialist references; ARC-001–020 unchanged.

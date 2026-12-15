@@ -1,0 +1,101 @@
+# CarbonLite — Project Handover
+
+**Version:** 2.0 | **As of:** 2026-12-14 | **Audience:** Claude, project owner, contributors and reviewers
+
+**Status:** Core planning documents prepared and reconciled in the supplied package. Fresh implementation, current repository state, toolchain, scientific evidence, models and research approval are unverified. No product feature is claimed complete.
+
+## 1. How to use this handover
+
+This document records current project state and the next steps. It is not a second SRS, architecture or roadmap. Read root README.md and CLAUDE.md; use the authoritative SRS for requirements, ROADMAP.md for phase/task sequencing, and specialist documents for their domains. Read relevant sections, not every document on every task. Flag inconsistencies before implementing, reference actual IDs and preserve established decisions. The owner approves task plans and important decisions. Claude writes code and tests; ChatGPT supports planning/research/review. GitHub provides repository, CI and task tracking. No additional AI coding tool is required.
+
+## 2. Confirmed planning baseline
+
+| Document | Version / status in supplied package | Responsibility |
+|---|---|---|
+| README.md | Reconciled overview | Product orientation and links |
+| CLAUDE.md | 2.0 | Agent workflow, permissions, quality and efficiency |
+| REQUIREMENTS.md | 1.2 | 195 original active IDs preserved; 5 design IDs added; 200 active IDs total |
+| PROJECT_HANDOVER.md | 2.0 | State and next steps |
+| RESEARCH.md | Protocol 0.2 planning draft | Proposed two-arm research, methods, approvals |
+| METHODOLOGY.md | 1.0 plus reconciliation note | 45 accounting decisions; actual factors pending |
+| ARCHITECTURE.md | 1.1 | 20 architecture decisions, fresh-start and phase alignment |
+| DATABASE.md | 1.1 | 15 database decisions; implementation schema proposed |
+| API.md | 1.1 | 10 API decisions; proposed contracts and phase registry |
+| ML-PLAN.md | 1.0 plus reconciliation note | 15 ML decisions; data/validation pending |
+| DESIGN.md | 1.1 | 15 design decisions, aligned UX requirements |
+| ROADMAP.md | 1.0 plus reconciliation note | 20 delivery decisions, task/phase gates |
+
+The supplied v1.2 SRS is based on the accessible v1.1 baseline; the older v1.0 requirements and prior handovers are not active sources. Verify repository copies and versions before development. Archive stale documents outside active agent context; do not delete without explicit approval. Obsolete Copilot instructions must not govern the new project. MASCOT.md and DATASETS.md have not yet been created; do not infer their contents.
+
+## 3. Product and technical decisions to preserve
+
+- Android first, Turkish/English, 13+ with appropriate safeguards. All seven categories in the first public release: food, transport, energy, water, waste, clothing, digital usage. First prototype food/transport; research scope may be narrower than the public release.
+- Hybrid assessment: conditional onboarding (5–10 minute target), daily logging (1–3 minute target), monthly survey updates, missing-data estimates, routines, favorites, weekly reminder default, limited offline support, reconciliation rather than double counting. Ordinary record edits within seven days; privacy deletion and approved corrections separate.
+- Five tabs (Home, Log, Analytics, Recommendations, Profile), modern original friendly environmental style, forest green/off-white/dark gray, system/light/dark themes; annual as well as daily/weekly/monthly analytics, supported Türkiye/global benchmarks and personal history, approved goals and non-monetary badges. Original mascot and optional sourced fun facts every 5–10 answered questions; exact assets pending. No store, points or reward economy.
+- Up to three eligible daily recommendations; carbon savings, feasibility and cost, with validated adoption ranking when available; separate preference and adoption feedback; never treat missing feedback as negative. Age-appropriate, no restrictive eating or shaming. Scientific sources and uncertainty shown truthfully.
+- IPCC AR6 GWP100; traceable versioned factors, Turkey-first supported sources with justified fallback; preserve boundaries/units/provenance and avoid overlap; measured/reported/estimated/missing distinctions; separate counterfactual savings. MET-032 initial network accounting uses sourced hourly activity factors, with optional measured GB preserved for validated refinement.
+- Three independent ML tasks, scientific/history/rule fallback, simple statistical vs Random Forest/Gradient Boosting candidates, licensed external and consented user data, leakage-safe splits, manual activation and rollback. No trained/validated model yet. Research participation is not shared training consent.
+- Approved stack: Flutter/Dart/Riverpod, restricted Flutter Web research panel, Python/FastAPI modular monolith, Supabase Auth/PostgreSQL, durable PostgreSQL jobs as needed, server-side ML inference with independent training, versioned REST/OpenAPI typed Dart client and GitHub Actions. Managed cloud/Docker deployment direction; provider and exact versions unselected.
+- Privacy/security: manual country/city, no required GPS; independent default-off optional research/training/telemetry, user CSV/JSON/PDF exports, selective/account deletion, HTTPS, server authorization, RLS, researcher/admin MFA, environment separation, daily backups and tested restore. Retention/legal details remain pending. No real participant data in development or test.
+- Targets, not achieved metrics: <3 s cold start on defined reference Android device; normal API p95 <500 ms under defined load; 1,000 registered/50 concurrent; ≥80% backend coverage and all identified critical scenarios tested.
+- Deferred: AI chat, bill OCR, automatic screen-time integration, regional water stress, evaluation of on-device ML; iOS and consumer web outside initial release.
+
+## 4. Research state
+
+RESEARCH.md v0.2 describes an individually randomized two-arm comparison (personalized vs general recommendations) among ages 15–18, intended eight-week intervention and matched baseline/endline. The general-recommendation arm is the active comparator; no separate no-app arm is required for the current planning design. The approximately 30–60 feasibility range is not an approved sample size or power result. Exact measurement windows, analysis plan, recruitment and pilot progression criteria remain pending. Study-facing UI, onboarding, reminders, educational content and feedback burden must be equivalent across arms except for the approved intervention. Only models explicitly required by the final study protocol must be validated for the research release.
+
+No official competition deadline, institutional/ethical/school permission, required parental or participant consent/assent, final protocol approval, recruitment, real data collection, completed experiment or scientific result is verified. Verify the calendar early with the advisor; the intended eight-week intervention, baseline, pilot and submission preparation cannot be assumed to fit. Do not bypass safeguards or shorten the study after seeing outcomes. Freeze approved research versions and isolate product development. See RESEARCH.md for all precise gates.
+
+## 5. Actual environment and implementation evidence
+
+| Item | Evidence / action |
+|---|---|
+| Historical school computer | Pardus 25.2 (Debian 13), x86_64, VS Code, ~7.3 GB usable RAM and no swap reported; limited hardware. |
+| Historical Flutter tooling | Flutter 3.50.3/Dart 3.14.3, Android Studio, SDK platforms 36/37, build tools 36.0.0, NDK 28.2, Android licenses and Chrome web tooling reported ready. These versions are historical, not prescribed pins. |
+| Historical verification | `flutter doctor -v` reportedly had no issues; minimal debug APK reportedly built in 15.6 seconds with warm caches. No physical-device run verified. No current project build is evidenced. |
+| Personal machine | Owner has used Windows; actual current coding machine and versions unknown. Inspect before setup. |
+| Legacy source | Earlier Phase 0 code was reported unavailable, with historical backend-only test results. Owner explicitly chose a fresh implementation regardless of recovery. Archive any legacy code separately if found; do not use historical tests as current evidence. |
+| Repository | Earlier commits/pushes of README/CLAUDE were reported; no fresh Git status, tree, remote revision or committed reconciled documents verified. |
+| Backend/infrastructure | Python environment, Supabase project/access, migrations, CI, hosting, signing, secrets and end-to-end product flows not verified. |
+
+Prefer lightweight workflows, physical Android device when available, limited parallel builds and OS-specific verified instructions. Avoid copying old paths, Gradle settings or certificates blindly. Do not disable certificate verification. Use synthetic test fixtures only in dev/test.
+
+## 6. Delivery order and status
+
+ROADMAP.md is authoritative; every implementation phase is unverified/not completed. P0-01 documentation reconciliation has been prepared in this package; actual workspace reconciliation and inspection remain outstanding.
+
+| Stage | Next milestone |
+|---|---|
+| Phase 0 | Confirm package and repository, environment verification, fresh skeleton, secure auth/profile/consent, migrations, CI and minimal device flow |
+| Phase 1 | Food/transport onboarding, logging, source-backed scientific engine, home/history and correction flows |
+| Phase 2 | Research-required recommendations, panel, mascot, security, permissions, approved pilot and release gate |
+| Study | Authorized baseline/intervention/endline and prespecified analysis; frozen study deployment |
+| Phase 3 | Energy → water → waste → clothing → digital; may run separately during study |
+| Phase 4 | Complete approved product scope, bilingual accessibility, advanced UX, performance and operational readiness |
+| Phase 5 | Progressive closed beta and Google Play release after all gates and owner approval |
+| Phase 6+ | Evidence-driven maintenance; deferred features only after approval |
+| ML | Parallel data inventory, lawful experiments, validation and gated integration; no mandatory activation of optional models |
+
+No approved delivery dates, effort estimates, named task owners, or hosting budget have been established. Assign tasks by capacity and expertise (software, scientific methods, research/ethics, data/ML, design, QA). Track on GitHub Issues/Projects, with requirement IDs, review, tests, actual evidence and blockers. Phase completion requires applicable acceptance tests and approval.
+
+## 7. Outstanding dependencies and when they matter
+
+| Dependency | Resolve before |
+|---|---|
+| Actual workspace, document copies, tools and permissions | Foundation work (P0-01/02) |
+| Official TÜBİTAK calendar and advisor feasibility review | Early planning; before committing to research dates |
+| Actual factor sources, licenses, default conversions and independent validation | Activating each scientific calculation, especially food/transport |
+| Final study scope, permissions, sample justification, analysis and progression criteria | Applicable recruitment/pilot/collection; no participant data prematurely |
+| Exact mascot assets, educational facts, final palette and typography | Implementing approved study-facing UX; owner to approve design separately |
+| Dataset inventory and usage licenses, feature/target definitions, split and numeric gates | Real-data training/evaluation/activation as applicable; no need for trained models to scaffold Phase 0 |
+| Retention, deletion, age/permission policy and backup windows | Relevant real data processing/deployment |
+| Hosting provider, budget, credentials, deployment and recovery testing | Deployment; avoid paid commitments without approval |
+| Device reference, load profile, beta gates and store rules | Applicable acceptance checks and publication |
+
+## 8. Immediate next action for Claude (planning only)
+
+1. Inspect current Git status, workspace tree and actual document versions. Confirm the reconciled package is present under root README.md/CLAUDE.md and docs/. List stale/conflicting copies and propose safe archiving; do not delete or overwrite anything without approval.
+2. Check the actual operating system, tool availability and historical assumptions without installing or changing the machine. Identify missing evidence and access needs. Report P0-01 findings, exact blockers and whether documentation placement is complete.
+3. Propose a bounded P0-02 environment verification plan, with relevant requirement IDs, intended commands, acceptance checks and permissions. Stop for owner approval before restricted actions or implementation. Do not write the full app, apply database migrations, collect data, create paid resources, commit/push or deploy.
+
+The owner may schedule the separate mascot and dataset planning tasks before coding. Neither requires reopening settled product decisions. Follow the owner-approved order. Keep future reports evidence-based, in Turkish for the owner and English for repository documentation. Update this handover after actual state changes rather than duplicating long specifications.

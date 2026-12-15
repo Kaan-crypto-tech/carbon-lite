@@ -1,272 +1,153 @@
-
 # CarbonLite
 
-## Overview
+CarbonLite is a scientifically grounded personal carbon footprint tracking and recommendation application. It helps users understand the greenhouse gas emissions associated with their everyday consumption, identify practical opportunities to reduce them, and track changes over time.
 
-CarbonLite is a mobile application designed to help individuals understand, monitor, and reduce their personal carbon footprint through scientifically grounded calculations, consumption analysis, and personalized recommendations.
+**Project status:** Documentation baseline prepared and reconciled in the supplied package; repository verification and fresh implementation pending. The features described below are planned, not verified working functionality. CarbonLite also includes a separately authorized scientific research component intended for TÜBİTAK 2204-D.
 
-The project aims to bridge the gap between environmental awareness and meaningful behavioral change by transforming everyday consumption data into understandable environmental insights and actionable recommendations.
+## Product scope
 
-CarbonLite also incorporates a scientific research component intended for the TÜBİTAK 2204-D research project competition.
+The initial public release targets Android, supports Turkish and English, and covers seven consumption categories:
 
-## Problem Statement
+- Food
+- Transport
+- Energy
+- Water
+- Waste
+- Clothing
+- Digital usage
 
-Individuals often lack accessible and reliable tools to understand the environmental impact of their daily activities.
+Development begins with an end-to-end food and transport prototype. The remaining categories are added progressively. The research release may use a narrower, explicitly defined scope and may precede public launch. Partial category coverage must not be represented as a complete personal footprint.
 
-Existing carbon footprint calculators frequently provide generalized estimates without sufficiently considering individual consumption patterns, behavioral differences, or regional conditions.
+### Planned user experience
 
-CarbonLite aims to address these limitations through a more transparent, personalized, and data-driven approach.
+- Email and Google authentication, a conditional onboarding survey, and optional personal environmental goals.
+- Hybrid footprint assessment: an initial estimate from consumption habits, refined through daily records and historical information, with overlapping estimates reconciled rather than counted twice.
+- Quick category-specific logging, favorites, reusable routines, configurable reminders, offline access to cached history, and supported queued activity writes.
+- Daily, weekly, monthly and annual analytics, category breakdowns, comparable historical and external benchmarks where supported, and clearly labeled uncertainty and data completeness.
+- Up to three suitable daily recommendations, with practical actions, explanations, scientifically supported potential savings and separate preference/adoption feedback.
+- A modern, accessible interface with a forest-green, off-white and dark-gray visual direction, light/dark/system themes, an original mascot, and optional sourced educational interludes during onboarding.
 
-## Project Objectives
+The intended audience is aged 13 and older, subject to applicable age-appropriate safeguards and permissions. Recommendations must not encourage restrictive eating, unsafe behavior or guilt-based engagement. Achievement badges are within the approved requirements; a marketplace, points economy and reward currency are outside scope. AI chat, bill OCR, automatic screen-time integration, regional water-stress indicators and on-device ML evaluation are deferred. iOS and a consumer-facing web application are not part of the initial release.
 
-- Estimate individual carbon footprints using scientifically supported methodologies.
-- Increase awareness of the environmental impact of daily activities.
-- Identify major sources of individual greenhouse gas emissions.
-- Provide practical and personalized emission reduction recommendations.
-- Help users monitor their environmental impact over time.
-- Investigate the effectiveness of personalized recommendations in encouraging sustainable behavior.
+## Scientific approach
 
-## Target Audience
+CarbonLite estimates greenhouse gas emissions in kilograms of carbon dioxide equivalent (kg CO₂e) using traceable, versioned scientific factors and documented activity quantities, units, boundaries and allocation methods. IPCC AR6 GWP100 is the reference characterization standard. Prefer suitable Turkish evidence where available and document justified international fallbacks.
 
-CarbonLite is intended for individuals interested in understanding and reducing their environmental impact, with an initial focus on students and young adults.
+The scientific calculation engine is independent of the user interface and machine learning. It distinguishes measured, user-reported, estimated and missing information; avoids double counting; and keeps hypothetical avoided emissions separate from actual estimated footprints. Unsupported values are not invented. Numerical emission factors, defaults and calculation methods require appropriate validation before production use.
 
-## Planned Features
+See [METHODOLOGY.md](docs/METHODOLOGY.md) for the approved accounting approach and evidence requirements.
 
-### Carbon Footprint Assessment
+## Machine learning
 
-Users will complete structured questionnaires regarding their lifestyle, consumption habits, and daily activities.
+Three independently evaluated ML tasks are planned:
 
-The collected information will be used to estimate greenhouse gas emissions expressed in kilograms of carbon dioxide equivalent (kg CO2e).
+1. Estimating missing consumption quantities.
+2. Ranking scientifically valid recommendation candidates using predicted adoption likelihood and approved contextual criteria, including carbon savings, feasibility and cost.
+3. Forecasting consumption over 7-day and 30-day horizons.
 
-### Consumption Categories
+The product must function using scientific defaults, historical information and rule-based recommendations before trained models are available. Compare simple baselines with suitable Random Forest and Gradient Boosting candidates. Training uses appropriately licensed external data and separately authorized user data; synthetic data supports development and testing, not evidence of real-world model performance. Deploy only models that pass predefined evaluation and approval gates. Maintain explanations, fallback behavior, versioning and rollback.
 
-The application is planned to cover the following categories:
+See [ML-PLAN.md](docs/ML-PLAN.md). Datasets, trained models and validated performance are not yet established.
 
-| Category | Scope |
+## Research component
+
+CarbonLite is intended to support a TÜBİTAK 2204-D scientific study. The current planning protocol proposes an individually randomized two-arm comparison of personalized versus general environmental recommendations among participants aged 15–18, with an eight-week intervention and matched baseline/endline measurements. This is a planning design, not an approved or completed experiment.
+
+Research participation is voluntary and separate from ordinary application use, shared ML training and optional telemetry. The restricted researcher panel uses pseudonymous records and authorized exports. Applicable institutional, ethical, school, parental and participant permissions must be in place before relevant recruitment or real participant data collection. The final protocol, sample-size justification, scientific validation, pilot criteria and official competition calendar require verification. Keep study versions fixed and report limitations and results transparently.
+
+See [RESEARCH.md](docs/RESEARCH.md) for the study design, approval gates and unresolved decisions.
+
+## Target technology stack
+
+| Component | Technology / approach |
 |---|---|
-| Food | Dietary habits, food quantities, purchasing habits, and food waste |
-| Transportation | Travel distances, transportation methods, and vehicle usage |
-| Energy | Household electricity, heating, and fuel consumption |
-| Water | Personal and household water consumption |
-| Waste | Waste generation, disposal, and recycling habits |
-| Clothing | Clothing purchases, usage, and consumption habits |
-| Digital | Device usage and digital activities where reliable estimation is possible |
+| Mobile application | Flutter and Dart (Android first) |
+| State management | Riverpod |
+| Restricted researcher panel | Flutter Web |
+| Backend | Python and FastAPI, modular monolith |
+| Persistence and authentication | Supabase PostgreSQL and Supabase Auth |
+| Calculation and recommendation logic | Independently testable Python domain modules |
+| Machine learning | Python, scikit-learn-compatible candidates; server-side inference, separate training |
+| Background work | PostgreSQL-backed durable jobs and a lightweight worker when needed |
+| Deployment | Docker for backend deployment; managed hosting provider pending |
+| Version control and CI | Git, GitHub and GitHub Actions |
+| Testing | Pytest, Flutter Test, static analysis, integration and security tests |
 
-The initial implementation may prioritize selected categories depending on scientific data availability and MVP requirements.
+The backend is authoritative for application data, authorization and scientific calculations. Use HTTPS, least privilege, appropriate PostgreSQL access policies, privileged MFA, separated environments and consent-aware research and training workflows. Avoid unnecessary infrastructure complexity. Exact dependency versions, hosting provider and environment setup commands must be verified during foundation work.
 
-### Carbon Footprint Dashboard
+## Planned repository layout
 
-Users will be able to visualize:
+```text
+carbonlite/
+  apps/
+    mobile/
+    research_panel/
+  backend/
+  supabase/
+    migrations/
+    tests/
+  ml/
+  data/
+  docs/
+  scripts/
+  .github/
+    workflows/
+  README.md
+  CLAUDE.md
+  .env.example
+  .gitignore
+```
 
-- Estimated total carbon footprint.
-- Emissions by consumption category.
-- Major emission sources.
-- Historical emission trends.
-- Changes in consumption habits.
-- Progress toward personal sustainability goals.
+This is the target structure, not a claim that the directories already exist. Create components only when required by the approved phase. Never commit credentials, personal or participant data, restricted datasets or sensitive exports.
 
-### Personalized Recommendation System
+## Development roadmap
 
-CarbonLite will analyze individual consumption patterns to generate relevant and actionable recommendations.
-
-Recommendations should consider:
-
-- Estimated emission reduction potential.
-- Individual consumption patterns.
-- Practical feasibility.
-- User preferences and constraints.
-- Reliability of the underlying scientific evidence.
-
-Recommendations must not rely on fabricated environmental statistics or unsupported assumptions.
-
-### Machine Learning
-
-Machine learning is a planned component of CarbonLite.
-
-Its potential applications include:
-
-- Consumption pattern recognition.
-- User behavior analysis.
-- Recommendation personalization.
-- Prediction of future consumption patterns.
-- Identification of effective emission reduction strategies.
-
-Machine learning will only be introduced when sufficient and appropriate data becomes available.
-
-Initial implementations should prioritize transparent calculation methods and rule-based recommendation systems.
-
-Machine learning models must be evaluated against appropriate baseline methods.
-
-## Scientific Methodology
-
-CarbonLite aims to use scientifically supported emission factors and transparent calculation methodologies.
-
-Carbon footprint estimates will generally follow the principle:
-
-    Emissions = Activity Data × Emission Factor
-
-Emission factors should include relevant metadata, such as:
-
-- Source and reference.
-- Publication year.
-- Measurement unit.
-- Geographical applicability.
-- System boundaries.
-- Uncertainty and limitations.
-
-The calculation engine must distinguish measured information from estimated information.
-
-Regional differences, incomplete user responses, uncertainty, and potential double counting should be considered during methodology development.
-
-Unsupported emission factors must not be presented as scientifically validated values.
-
-Detailed calculation methodologies will be documented separately.
-
-## Research Component
-
-CarbonLite is intended to support a scientific investigation into personalized carbon footprint assessment and sustainable behavior.
-
-Potential research areas include:
-
-- The effectiveness of personalized environmental recommendations.
-- Changes in environmental awareness.
-- Changes in consumption behavior.
-- Differences between generalized and personalized recommendations.
-- The potential contribution of machine learning to recommendation effectiveness.
-
-The final research question, hypotheses, experimental design, evaluation metrics, and statistical methods have not yet been finalized.
-
-Research involving human participants must follow applicable ethical requirements, institutional permissions, and informed consent procedures.
-
-## Privacy and Data Protection
-
-CarbonLite should follow privacy-by-design principles.
-
-Core principles include:
-
-- Collect only necessary user information.
-- Clearly explain the purpose of data collection.
-- Separate research participation from ordinary application usage.
-- Obtain appropriate consent before collecting research data.
-- Protect personal information.
-- Implement appropriate access control mechanisms.
-- Support applicable data access and deletion rights.
-- Minimize identifiable information in research datasets.
-- Never expose credentials or sensitive information in the source code.
-
-Research data must be handled according to applicable legal and ethical requirements.
-
-## Proposed Technology Stack
-
-| Component | Technology |
+| Stage | Objective |
 |---|---|
-| Mobile application | Flutter |
-| Programming language | Dart |
-| Backend | Python and FastAPI |
-| Database | PostgreSQL through Supabase |
-| Authentication | Supabase Auth |
-| Machine learning | Python and Scikit-learn |
-| Backend testing | Pytest |
-| Frontend testing | Flutter Test |
-| Version control | Git and GitHub |
-| Development environment | VS Code and Linux |
+| Phase 0 | Fresh foundation: reconcile documentation, verify environment, establish repository, authentication, database and testing foundations. |
+| Phase 1 | Working food and transport prototype, including onboarding, logging, scientific calculations and home screen. |
+| Phase 2 | Research-ready release: approved study features, recommendations, researcher panel, original mascot, validation and authorized feasibility pilot. |
+| Research execution | Approved baseline, intervention, endline, analysis and reporting; isolate the study release from ongoing product development. |
+| Phase 3 | Expand categories in order: energy, water, waste, clothing, digital usage. |
+| Phase 4 | Complete approved product functionality and refine UX, accessibility, security and performance. |
+| Phase 5 | Closed beta, verification, defect resolution and approved Google Play release. |
+| Phase 6 | Post-release maintenance and prioritized improvements. |
+| Parallel ML track | Dataset preparation, experiments, evaluation and gated integration alongside product development. |
 
-The technology stack is subject to review during architecture planning.
+Research execution and further product development may overlap when the study release is isolated. Only models required by the approved research protocol may block that research release. Dates and estimates must reflect verified deadlines, team capacity and scientific/ethical prerequisites.
 
-## Development Roadmap
+See [ROADMAP.md](docs/ROADMAP.md) for task dependencies and phase acceptance gates.
 
-### Phase 0 — Development Environment
+## Project documentation
 
-- Configure the Flutter development environment.
-- Install Android development tools.
-- Verify Flutter and Dart installations.
-- Verify Android APK compilation.
+Use the relevant document for each task; do not duplicate its detailed rules in this overview.
 
-Status: Completed.
+| Document | Responsibility |
+|---|---|
+| [CLAUDE.md](CLAUDE.md) | Coding-agent instructions, permissions and workflow |
+| [REQUIREMENTS.md](docs/REQUIREMENTS.md) | Authoritative product requirements and stable requirement IDs |
+| [PROJECT_HANDOVER.md](docs/PROJECT_HANDOVER.md) | Current project state, blockers and next approved work |
+| [RESEARCH.md](docs/RESEARCH.md) | Research protocol, ethics and study constraints |
+| [METHODOLOGY.md](docs/METHODOLOGY.md) | Scientific accounting methods and factor governance |
+| [ARCHITECTURE.md](docs/ARCHITECTURE.md) | System boundaries, technology choices and infrastructure |
+| [DATABASE.md](docs/DATABASE.md) | Persistence, data integrity, privacy and access policies |
+| [API.md](docs/API.md) | API conventions, contracts and synchronization |
+| [ML-PLAN.md](docs/ML-PLAN.md) | Model tasks, data, validation and activation |
+| [DESIGN.md](docs/DESIGN.md) | Visual identity, interaction and accessibility |
+| [ROADMAP.md](docs/ROADMAP.md) | Delivery sequence, dependencies and quality gates |
 
-### Phase 1 — Requirements and Research Planning
+Where documents conflict, identify the discrepancy and obtain owner approval rather than silently changing requirements. The supplied baseline has undergone a documentation reconciliation; verify the committed copies, phase scope and requirement-level acceptance evidence before implementation. The mascot's final design and external dataset selection remain separate pending work.
 
-- Define functional and non-functional requirements.
-- Establish MVP scope.
-- Define the scientific research question.
-- Establish research methodology.
-- Identify relevant scientific sources.
+## Development and collaboration
 
-### Phase 2 — System Architecture
+Claude is the designated coding agent. ChatGPT supports planning, research, architectural design and technical review. The project owner approves task scope, major decisions and phase transitions. GitHub provides repository hosting, version control, CI and Issues/Projects tracking; GitHub Copilot is not part of the development workflow.
 
-- Design the application architecture.
-- Define database schemas.
-- Establish API contracts.
-- Design authentication and authorization.
-- Establish privacy and security requirements.
+Start from a fresh implementation aligned with the approved documentation. Preserve existing user-owned files and archive any legacy code separately; do not reuse historical test results as proof of the new implementation.
 
-### Phase 3 — Carbon Footprint Calculation Engine
+Work in bounded vertical slices covering the relevant database, backend, frontend and tests. For each task, inspect the repository, propose a plan with requirement IDs and acceptance criteria, obtain approval, implement, execute relevant checks and report actual results. Use task-specific branches, pull requests and review before merging. Follow CLAUDE.md for permission boundaries, and do not automatically deploy or advance phases.
 
-- Establish emission factor datasets.
-- Implement category-specific calculation methods.
-- Implement unit conversions.
-- Validate calculation accuracy.
-- Document scientific limitations.
+## Getting started
 
-### Phase 4 — Backend Development
+Setup commands will be added after Phase 0 establishes and verifies a reproducible environment. Historical Flutter/Android toolchain checks do not establish that CarbonLite itself builds or runs, and may not apply to the current machine.
 
-- Implement authentication.
-- Implement user profiles.
-- Implement consumption data management.
-- Implement calculation endpoints.
-- Implement research consent management.
-
-### Phase 5 — Mobile Application Development
-
-- Develop the user interface.
-- Implement questionnaires.
-- Implement the carbon footprint dashboard.
-- Integrate backend services.
-- Implement data visualizations.
-
-### Phase 6 — Recommendation System and Machine Learning
-
-- Develop a rule-based recommendation system.
-- Define recommendation evaluation metrics.
-- Assess data availability.
-- Develop machine learning models where justified.
-- Compare performance against baseline methods.
-
-### Phase 7 — Testing and Scientific Evaluation
-
-- Perform functional testing.
-- Perform security and privacy testing.
-- Validate scientific calculations.
-- Conduct approved research activities.
-- Analyze research results.
-- Prepare scientific documentation.
-
-Research planning, ethical approvals, and scientific validation should be conducted throughout the development process rather than postponed until the final phase.
-
-## Development Principles
-
-- Scientific accuracy
-- Transparency and reproducibility
-- Modular architecture
-- Maintainable code
-- User-centered design
-- Data security and privacy
-- Automated testing
-- Evidence-based recommendations
-- Responsible use of artificial intelligence
-
-## Project Status
-
-CarbonLite is currently in the planning and early development stage.
-
-The Flutter and Android development environments have been successfully configured, and a test Android APK has been compiled.
-
-The application architecture, scientific methodology, and MVP requirements are currently being defined.
-
-## Project Founder and Main Contributor
-
-[Kaan Çaman](https://github.com/Kaan-crypto-tech)
-
-## License
-
-The project license has not yet been determined.
+Before implementation, confirm the current repository state and documentation revisions, inspect the actual operating system and available tools, resolve relevant contradictions and approve the first scoped foundation task. Use synthetic fixtures for development and testing. Do not collect real research data or create paid infrastructure without the required approvals.
