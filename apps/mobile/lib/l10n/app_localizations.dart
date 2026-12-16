@@ -1,0 +1,737 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_en.dart';
+import 'app_localizations_tr.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegates.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('tr'),
+  ];
+
+  /// No description provided for @appName.
+  ///
+  /// In en, this message translates to:
+  /// **'CarbonLite'**
+  String get appName;
+
+  /// No description provided for @tabHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get tabHome;
+
+  /// No description provided for @tabLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Log'**
+  String get tabLog;
+
+  /// No description provided for @tabAnalytics.
+  ///
+  /// In en, this message translates to:
+  /// **'Analytics'**
+  String get tabAnalytics;
+
+  /// No description provided for @tabRecommendations.
+  ///
+  /// In en, this message translates to:
+  /// **'Tips'**
+  String get tabRecommendations;
+
+  /// No description provided for @tabProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get tabProfile;
+
+  /// No description provided for @placeholderHomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your footprint overview'**
+  String get placeholderHomeTitle;
+
+  /// No description provided for @placeholderHomeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is calculated yet. Logging food and transport arrives in a later release, and this page will only show numbers that come from your own entries.'**
+  String get placeholderHomeBody;
+
+  /// No description provided for @placeholderLogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity log'**
+  String get placeholderLogTitle;
+
+  /// No description provided for @placeholderLogBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You will be able to record meals and trips here in a later release.'**
+  String get placeholderLogBody;
+
+  /// No description provided for @placeholderAnalyticsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Analytics'**
+  String get placeholderAnalyticsTitle;
+
+  /// No description provided for @placeholderAnalyticsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Charts need your logged activity. Until then there is nothing to show, and we do not show made-up numbers.'**
+  String get placeholderAnalyticsBody;
+
+  /// No description provided for @placeholderRecommendationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommendations'**
+  String get placeholderRecommendationsTitle;
+
+  /// No description provided for @placeholderRecommendationsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggestions are based on your own history, so they start after you have logged some activity.'**
+  String get placeholderRecommendationsBody;
+
+  /// No description provided for @loading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading…'**
+  String get loading;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get retry;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @continueAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get continueAction;
+
+  /// No description provided for @back.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get back;
+
+  /// No description provided for @errorNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach the server. Check your connection and try again.'**
+  String get errorNetwork;
+
+  /// No description provided for @errorUnauthenticated.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session has ended. Please sign in again.'**
+  String get errorUnauthenticated;
+
+  /// No description provided for @errorInvalidCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'The email or password is not correct.'**
+  String get errorInvalidCredentials;
+
+  /// No description provided for @errorEmailNotConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'This email address has not been verified yet.'**
+  String get errorEmailNotConfirmed;
+
+  /// No description provided for @errorInvalidCode.
+  ///
+  /// In en, this message translates to:
+  /// **'The code is wrong or has expired. Request a new one.'**
+  String get errorInvalidCode;
+
+  /// No description provided for @errorWeakPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'This password is too weak. Use at least 8 characters.'**
+  String get errorWeakPassword;
+
+  /// No description provided for @errorRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Please wait a moment and try again.'**
+  String get errorRateLimited;
+
+  /// No description provided for @errorConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'This was changed somewhere else. The latest version has been loaded; please check it and try again.'**
+  String get errorConflict;
+
+  /// No description provided for @errorValidation.
+  ///
+  /// In en, this message translates to:
+  /// **'Some of the information is not valid. Please check it.'**
+  String get errorValidation;
+
+  /// No description provided for @errorUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The service is not available right now. Please try again later.'**
+  String get errorUnavailable;
+
+  /// No description provided for @errorCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in was cancelled.'**
+  String get errorCancelled;
+
+  /// No description provided for @errorNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'This sign-in method is not set up in this build.'**
+  String get errorNotConfigured;
+
+  /// No description provided for @errorOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again.'**
+  String get errorOther;
+
+  /// No description provided for @errorReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference: {requestId}'**
+  String errorReference(String requestId);
+
+  /// No description provided for @welcomeTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Understand your carbon footprint, one everyday choice at a time.'**
+  String get welcomeTagline;
+
+  /// No description provided for @welcomeHonesty.
+  ///
+  /// In en, this message translates to:
+  /// **'Numbers in CarbonLite are estimates built from what you tell us. We show how sure we are, and we never invent data.'**
+  String get welcomeHonesty;
+
+  /// No description provided for @createAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get createAccount;
+
+  /// No description provided for @signIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get signIn;
+
+  /// No description provided for @signOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get signOut;
+
+  /// No description provided for @signInWithGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Google'**
+  String get signInWithGoogle;
+
+  /// No description provided for @noAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'No account yet? Create one'**
+  String get noAccount;
+
+  /// No description provided for @haveAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Already have an account? Sign in'**
+  String get haveAccount;
+
+  /// No description provided for @email.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get email;
+
+  /// No description provided for @emailInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address.'**
+  String get emailInvalid;
+
+  /// No description provided for @password.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get password;
+
+  /// No description provided for @passwordHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 8 characters'**
+  String get passwordHelp;
+
+  /// No description provided for @passwordRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password.'**
+  String get passwordRequired;
+
+  /// No description provided for @showPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get showPassword;
+
+  /// No description provided for @hidePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get hidePassword;
+
+  /// No description provided for @signUpPrivacyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'We use your data only to run the app. Research use and data sharing are optional, off by default, and can be changed any time in your profile.'**
+  String get signUpPrivacyNote;
+
+  /// No description provided for @ageGateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How old are you?'**
+  String get ageGateTitle;
+
+  /// No description provided for @ageGateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We ask before we store anything. Your answer decides whether you can use the app.'**
+  String get ageGateBody;
+
+  /// No description provided for @ageUnder13.
+  ///
+  /// In en, this message translates to:
+  /// **'Under 13'**
+  String get ageUnder13;
+
+  /// No description provided for @ageBand1317.
+  ///
+  /// In en, this message translates to:
+  /// **'13–17'**
+  String get ageBand1317;
+
+  /// No description provided for @ageBand18Plus.
+  ///
+  /// In en, this message translates to:
+  /// **'18 or older'**
+  String get ageBand18Plus;
+
+  /// No description provided for @ageBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Sorry, CarbonLite is for people aged 13 and over. Nothing has been saved.'**
+  String get ageBlocked;
+
+  /// No description provided for @verifyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your email'**
+  String get verifyTitle;
+
+  /// No description provided for @verifyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a 6-digit code to {email}. Enter it to confirm your address.'**
+  String verifyBody(String email);
+
+  /// No description provided for @verifyCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'6-digit code'**
+  String get verifyCodeLabel;
+
+  /// No description provided for @verifyAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get verifyAction;
+
+  /// No description provided for @verifyResend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a new code'**
+  String get verifyResend;
+
+  /// No description provided for @verifyResent.
+  ///
+  /// In en, this message translates to:
+  /// **'A new code was sent.'**
+  String get verifyResent;
+
+  /// No description provided for @backToSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to sign in'**
+  String get backToSignIn;
+
+  /// No description provided for @enterCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the code from your email'**
+  String get enterCode;
+
+  /// No description provided for @setupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'About you'**
+  String get setupTitle;
+
+  /// No description provided for @setupBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A few details so dates, units and language fit you. You can change them later.'**
+  String get setupBody;
+
+  /// No description provided for @fieldLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get fieldLanguage;
+
+  /// No description provided for @languageTr.
+  ///
+  /// In en, this message translates to:
+  /// **'Türkçe'**
+  String get languageTr;
+
+  /// No description provided for @languageEn.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get languageEn;
+
+  /// No description provided for @fieldCountry.
+  ///
+  /// In en, this message translates to:
+  /// **'Country'**
+  String get fieldCountry;
+
+  /// No description provided for @fieldCountryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your country'**
+  String get fieldCountryHint;
+
+  /// No description provided for @fieldCity.
+  ///
+  /// In en, this message translates to:
+  /// **'City (optional)'**
+  String get fieldCity;
+
+  /// No description provided for @fieldTimezone.
+  ///
+  /// In en, this message translates to:
+  /// **'Time zone'**
+  String get fieldTimezone;
+
+  /// No description provided for @fieldAgeBand.
+  ///
+  /// In en, this message translates to:
+  /// **'Age'**
+  String get fieldAgeBand;
+
+  /// No description provided for @under13DialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Under 13'**
+  String get under13DialogTitle;
+
+  /// No description provided for @under13DialogBody.
+  ///
+  /// In en, this message translates to:
+  /// **'CarbonLite is for people aged 13 and over. If you continue, the account you just created will be deleted.'**
+  String get under13DialogBody;
+
+  /// No description provided for @under13DialogConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get under13DialogConfirm;
+
+  /// No description provided for @editProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit profile'**
+  String get editProfile;
+
+  /// No description provided for @settingsAppearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get settingsAppearance;
+
+  /// No description provided for @themeSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get themeSystem;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get themeDark;
+
+  /// No description provided for @settingsReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get settingsReminders;
+
+  /// No description provided for @reminderWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly reminder'**
+  String get reminderWeekly;
+
+  /// No description provided for @reminderNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your choice is saved. Notifications themselves arrive in a later release.'**
+  String get reminderNote;
+
+  /// No description provided for @reminderDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get reminderDay;
+
+  /// No description provided for @reminderTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get reminderTime;
+
+  /// No description provided for @reminderDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get reminderDefault;
+
+  /// No description provided for @consentsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy and permissions'**
+  String get consentsTitle;
+
+  /// No description provided for @consentsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Using CarbonLite never depends on these. Each one is separate, off by default, and you can withdraw it at any time.'**
+  String get consentsIntro;
+
+  /// No description provided for @consentResearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Research study'**
+  String get consentResearch;
+
+  /// No description provided for @consentResearchBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Take part in the school research study.'**
+  String get consentResearchBody;
+
+  /// No description provided for @consentSharedTraining.
+  ///
+  /// In en, this message translates to:
+  /// **'Help improve estimates'**
+  String get consentSharedTraining;
+
+  /// No description provided for @consentSharedTrainingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow de-identified data to help train models.'**
+  String get consentSharedTrainingBody;
+
+  /// No description provided for @consentTelemetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Usage statistics'**
+  String get consentTelemetry;
+
+  /// No description provided for @consentTelemetryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Share anonymous app usage to find problems.'**
+  String get consentTelemetryBody;
+
+  /// No description provided for @consentUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available yet.'**
+  String get consentUnavailable;
+
+  /// No description provided for @consentAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get consentAllow;
+
+  /// No description provided for @deleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get deleteTitle;
+
+  /// No description provided for @deleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This permanently deletes your account and everything saved with it. This cannot be undone.'**
+  String get deleteBody;
+
+  /// No description provided for @deleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete everything'**
+  String get deleteConfirm;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en', 'tr'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return AppLocalizationsEn();
+    case 'tr':
+      return AppLocalizationsTr();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

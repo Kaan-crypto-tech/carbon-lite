@@ -1,0 +1,67 @@
+//
+// AUTO-GENERATED FILE, DO NOT MODIFY!
+//
+// @dart=2.18
+
+// ignore_for_file: unused_element, unused_import
+// ignore_for_file: always_put_required_named_parameters_first
+// ignore_for_file: constant_identifier_names
+// ignore_for_file: lines_longer_than_80_chars
+
+library openapi.api;
+
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:collection/collection.dart';
+import 'package:http/http.dart';
+import 'package:intl/intl.dart';
+import 'package:meta/meta.dart';
+
+part 'api_client.dart';
+part 'api_helper.dart';
+part 'api_exception.dart';
+part 'auth/authentication.dart';
+part 'auth/api_key_auth.dart';
+part 'auth/oauth.dart';
+part 'auth/http_basic_auth.dart';
+part 'auth/http_bearer_auth.dart';
+
+part 'api/consent_api.dart';
+part 'api/deletion_api.dart';
+part 'api/health_api.dart';
+part 'api/profile_api.dart';
+
+part 'model/age_band.dart';
+part 'model/consent_document.dart';
+part 'model/consent_grant.dart';
+part 'model/consent_list_response.dart';
+part 'model/consent_purpose.dart';
+part 'model/consent_response.dart';
+part 'model/deletion_request.dart';
+part 'model/deletion_response.dart';
+part 'model/error_body.dart';
+part 'model/error_response.dart';
+part 'model/language.dart';
+part 'model/preferences_response.dart';
+part 'model/preferences_update.dart';
+part 'model/profile_response.dart';
+part 'model/profile_update.dart';
+part 'model/status_response.dart';
+part 'model/theme.dart';
+
+
+/// An [ApiClient] instance that uses the default values obtained from
+/// the OpenAPI specification file.
+var defaultApiClient = ApiClient();
+
+const _delimiters = {'csv': ',', 'ssv': ' ', 'tsv': '\t', 'pipes': '|'};
+const _dateEpochMarker = 'epoch';
+const _deepEquality = DeepCollectionEquality();
+final _dateFormatter = DateFormat('yyyy-MM-dd');
+final _regList = RegExp(r'^List<(.*)>$');
+final _regSet = RegExp(r'^Set<(.*)>$');
+final _regMap = RegExp(r'^Map<String,(.*)>$');
+
+bool _isEpochMarker(String? pattern) => pattern == _dateEpochMarker || pattern == '/$_dateEpochMarker/';

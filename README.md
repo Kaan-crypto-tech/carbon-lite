@@ -148,6 +148,6 @@ Work in bounded vertical slices covering the relevant database, backend, fronten
 
 ## Getting started
 
-Tool setup, local services and project checks are described in [SETUP.md](docs/SETUP.md). The repository currently contains the API foundation (accounts, preferences, consent records and account deletion) and a placeholder Android app. Footprint features are not implemented yet. Historical Flutter/Android toolchain checks do not establish that CarbonLite itself builds or runs, and may not apply to the current machine.
+Tool setup, local services and project checks are described in [SETUP.md](docs/SETUP.md). The repository currently contains the API foundation (accounts, preferences, consent records and account deletion) and an Android app shell with sign-up, sign-in, profile and settings. Footprint features are not implemented yet; the Home, Log, Analytics and Tips tabs are placeholders without numbers. Historical Flutter/Android toolchain checks do not establish that CarbonLite itself builds or runs, and may not apply to the current machine.
 
 Before implementation, confirm the current repository state and documentation revisions, inspect the actual operating system and available tools, resolve relevant contradictions and approve the first scoped foundation task. Use synthetic fixtures for development and testing. Do not collect real research data or create paid infrastructure without the required approvals.

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Run the trimmed local Supabase stack (PostgreSQL, Auth, gateway, test mail).
-# Usage: scripts/local_supabase.sh start|reset|stop|status
+# Usage: scripts/local_supabase.sh start|reset|stop|status|secret-key|publishable-key
 # reset deletes local data and applies all migrations to an empty database.
 # Synthetic data only. Set SUPABASE_WORKDIR to use another project folder.
 set -euo pipefail
@@ -87,16 +87,24 @@ case "${1:-}" in
     select_engine
     supabase status --workdir "$workdir" --output env 2>/dev/null | sed -n 's/^SECRET_KEY="\(.*\)"$/\1/p'
     ;;
+  # Prints the local publishable key, which the app needs. It is public by
+  # design and only works against this local stack.
+  publishable-key)
+    select_engine
+    supabase status --workdir "$workdir" --output env 2>/dev/null | sed -n 's/^PUBLISHABLE_KEY="\(.*\)"$/\1/p'
+    ;;
   stop)
     select_engine
-    supabase stop --workdir "$workdir"
+    # Podman sometimes reports an error although the containers do stop.
+    # A second call then finishes the cleanup; a real failure still fails.
+    supabase stop --workdir "$workdir" || { sleep 3; supabase stop --workdir "$workdir"; }
     ;;
   status)
     select_engine
     "$engine" ps --filter name=supabase_ --format '{{.Names}}  {{.Status}}'
     ;;
   *)
-    echo "Usage: scripts/local_supabase.sh start|reset|stop|status" >&2
+    echo "Usage: scripts/local_supabase.sh start|reset|stop|status|secret-key|publishable-key" >&2
     exit 2
     ;;
 esac
