@@ -12,6 +12,8 @@ set -euo pipefail
 repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 adb=${ADB:-$(command -v adb || echo "$HOME/Android/Sdk/platform-tools/adb")}
 
+# A USB connection can drop for a moment, so give the phone time to return.
+timeout 30 "$adb" wait-for-device || true
 if [[ $("$adb" devices | awk 'NR > 1 && $2 == "device"' | wc -l) -ne 1 ]]; then
   echo "Connect exactly one authorized Android phone (adb devices)." >&2
   exit 1

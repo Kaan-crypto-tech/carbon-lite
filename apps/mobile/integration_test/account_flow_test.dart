@@ -104,8 +104,15 @@ void main() {
     // The saved language (English) now applies to the whole app.
     await _waitFor(tester, find.text('Your footprint overview'));
     await _tap(tester, find.text('Profile'));
-    await _tap(tester, find.text('Dark'));
+    // Checked first: reaching the theme buttons may scroll the address away.
     await _waitFor(tester, find.text(email));
+    await _tap(tester, find.text('Dark'));
+    await _waitFor(
+      tester,
+      find.byWidgetPredicate(
+        (w) => w is MaterialApp && w.themeMode == ThemeMode.dark,
+      ),
+    );
     await _scrollAndTap(tester, find.text('Sign out'), mainList);
 
     await _waitFor(tester, find.byType(OutlinedButton));
