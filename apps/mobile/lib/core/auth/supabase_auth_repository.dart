@@ -27,7 +27,11 @@ class SupabaseAuthRepository implements AuthRepository {
   @override
   Stream<AuthSession?> get sessionChanges async* {
     yield currentSession;
-    yield* _client.auth.onAuthStateChange.map((state) => _map(state.session));
+    // A renewal that fails offline is reported here as a stream error. The
+    // session itself is unchanged, so it must not look like a sign-out.
+    yield* _client.auth.onAuthStateChange
+        .handleError((Object _) {})
+        .map((state) => _map(state.session));
   }
 
   @override
@@ -47,6 +51,12 @@ class SupabaseAuthRepository implements AuthRepository {
   }
 
   static AppFailure _failureFor(supabase.AuthException error) {
+    if (error is supabase.AuthRetryableFetchException) {
+      // Without a status the request never reached the server.
+      return error.statusCode == null
+          ? AppFailure.network
+          : const AppFailure(FailureKind.unavailable, code: 'AUTH_UNAVAILABLE');
+    }
     final code = error.code ?? '';
     final kind = switch (code) {
       'invalid_credentials' => FailureKind.invalidCredentials,
@@ -139,8 +149,12 @@ class SupabaseAuthRepository implements AuthRepository {
     try {
       final response = await _client.auth.refreshSession();
       return response.session != null;
-    } on Exception {
+    } on supabase.AuthRetryableFetchException catch (error) {
+      throw _failureFor(error);
+    } on supabase.AuthException {
       return false;
+    } on Exception {
+      throw AppFailure.network;
     }
   }
 

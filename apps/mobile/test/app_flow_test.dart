@@ -452,5 +452,64 @@ void main() {
         findsOneWidget,
       );
     });
+
+    testWidgets('a renewed token keeps the open form and its input', (
+      tester,
+    ) async {
+      _phone(tester);
+      final auth = FakeAuth(session: FakeAuth.user);
+      final account = _completeAccount();
+      await _pump(tester, auth: auth, account: account);
+      account.loadDelay = const Duration(seconds: 1);
+      await tester.tap(find.text('Profile'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Edit profile'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).first, 'Ankara');
+      auth.renewToken();
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pumpAndSettle();
+      expect(find.text('Ankara'), findsOneWidget);
+    });
+
+    testWidgets('sign-out still clears settings after the page has closed', (
+      tester,
+    ) async {
+      _phone(tester);
+      final auth = FakeAuth(session: FakeAuth.user)
+        ..signOutDelay = const Duration(seconds: 2);
+      await _pump(
+        tester,
+        auth: auth,
+        account: _completeAccount(theme: api.Theme.dark),
+      );
+      await tester.tap(find.text('Profile'));
+      await tester.pumpAndSettle();
+      await _tapAfterScroll(tester, find.text('Sign out'));
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+      expect(app.themeMode, ThemeMode.system);
+    });
+
+    testWidgets('under 13 can leave setup without filling in anything else', (
+      tester,
+    ) async {
+      _phone(tester);
+      final account = FakeAccount();
+      await _pump(
+        tester,
+        auth: FakeAuth(session: FakeAuth.user),
+        account: account,
+      );
+      await _tapAfterScroll(tester, find.text('Under 13'));
+      await _tapAfterScroll(tester, find.widgetWithText(FilledButton, 'Save'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Delete account'));
+      await tester.pumpAndSettle();
+      expect(account.deleted, isTrue);
+      expect(account.saved, isEmpty);
+    });
   });
 }

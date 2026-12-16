@@ -22,6 +22,21 @@ class FakeAuth implements AuthRepository {
   AppFailure? signInFailure;
   bool refreshResult = false;
 
+  /// Thrown by refresh(), for example when the server cannot be reached.
+  AppFailure? refreshFailure;
+
+  /// Time between ending the session and finishing sign-out, as on a phone.
+  Duration signOutDelay = Duration.zero;
+
+  /// The same user with a new access token, as after an hourly renewal.
+  void renewToken() => _emit(
+    const AuthSession(
+      userId: 'user-1',
+      email: 'synthetic@example.test',
+      accessToken: 'token-2',
+    ),
+  );
+
   static const user = AuthSession(
     userId: 'user-1',
     email: 'synthetic@example.test',
@@ -79,6 +94,7 @@ class FakeAuth implements AuthRepository {
   @override
   Future<bool> refresh() async {
     calls.add('refresh');
+    if (refreshFailure != null) throw refreshFailure!;
     return refreshResult;
   }
 
@@ -86,6 +102,7 @@ class FakeAuth implements AuthRepository {
   Future<void> signOut() async {
     calls.add('signOut');
     _emit(null);
+    if (signOutDelay > Duration.zero) await Future<void>.delayed(signOutDelay);
   }
 }
 
@@ -111,8 +128,14 @@ class FakeAccount implements AccountRepository {
   bool deleted = false;
   bool conflictOnce = false;
 
+  /// Server response time for loading the profile.
+  Duration loadDelay = Duration.zero;
+
   @override
-  Future<api.ProfileResponse> getProfile() async => profile;
+  Future<api.ProfileResponse> getProfile() async {
+    if (loadDelay > Duration.zero) await Future<void>.delayed(loadDelay);
+    return profile;
+  }
 
   @override
   Future<api.PreferencesResponse> getPreferences() async => preferences;

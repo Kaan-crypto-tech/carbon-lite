@@ -293,6 +293,27 @@ void main() {
       expect(auth.currentSession, isNull);
     });
 
+    test('an unreachable server does not sign the user out', () async {
+      final auth = FakeAuth(session: FakeAuth.user)
+        ..refreshFailure = AppFailure.network;
+      final gateway = ApiGateway(
+        baseUrl: 'http://api.test',
+        auth: auth,
+        httpClient: MockClient(
+          (request) async =>
+              http.Response(body('AUTH_REQUIRED'), 401, headers: envelope('')),
+        ),
+      );
+      await expectLater(
+        gateway.call(() => gateway.profile.getProfile()),
+        throwsA(
+          isA<AppFailure>().having((f) => f.kind, 'kind', FailureKind.network),
+        ),
+      );
+      expect(auth.calls, ['refresh']);
+      expect(auth.currentSession, isNotNull);
+    });
+
     test('a second 401 after renewal also signs out', () async {
       final auth = FakeAuth(session: FakeAuth.user)..refreshResult = true;
       final gateway = ApiGateway(

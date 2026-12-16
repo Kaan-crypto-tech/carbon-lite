@@ -81,7 +81,7 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
               ),
             ),
           );
-      widget.onSaved();
+      if (mounted) widget.onSaved();
     } on AppFailure catch (failure) {
       if (mounted) setState(() => _failure = failure);
     } finally {
@@ -210,7 +210,8 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
         BusyButton(
           label: l10n.save,
           busy: _busy,
-          onPressed: _complete ? _save : null,
+          // Under 13 needs nothing else: no profile is saved.
+          onPressed: _complete || _age == _Age.under13 ? _save : null,
         ),
       ],
     );

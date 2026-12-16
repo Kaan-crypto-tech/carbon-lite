@@ -228,7 +228,8 @@
 
     "rate_limit": {
       // Number of emails that can be sent per hour. Requires auth.email.smtp to be enabled.
-      "email_sent": 2,
+      // Local tests send several sign-up codes per hour.
+      "email_sent": 20,
       // Number of SMS messages that can be sent per hour. Requires auth.sms to be enabled.
       "sms_sent": 30,
       // Number of anonymous sign-ins that can be made per hour per IP address. Requires enable_anonymous_sign_ins = true.
@@ -282,13 +283,13 @@
       //   "sender_name": "Admin"
       // },
 
-      // Uncomment to customize email template
-      // "template": {
-      //   "invite": {
-      //     "subject": "You have been invited",
-      //     "content_path": "./supabase/templates/invite.html"
-      //   }
-      // },
+      // The app confirms new accounts with the 6-digit code, not a link.
+      "template": {
+        "confirmation": {
+          "subject": "Your CarbonLite confirmation code",
+          "content_path": "./supabase/templates/confirmation.html"
+        }
+      },
 
       // Uncomment to customize notification email template
       // "notification": {
@@ -379,6 +380,18 @@
     // `discord`, `facebook`, `github`, `gitlab`, `google`, `keycloak`, `linkedin_oidc`, `notion`, `twitch`,
     // `twitter`, `x`, `slack_oidc`, `spotify`, `workos`, `zoom`.
     "external": {
+      // Sign in with Google from the Android app. The app sends Google's ID token;
+      // the local stack cannot check the nonce, hence skip_nonce_check.
+      "google": {
+        "enabled": true,
+        "client_id": "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID)",
+        // DO NOT commit the secret. It lives in the git-ignored supabase/.env.
+        "secret": "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET)",
+        "redirect_uri": "",
+        "url": "",
+        "skip_nonce_check": true,
+        "email_optional": false
+      },
       "apple": {
         "enabled": false,
         "client_id": "",

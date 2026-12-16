@@ -104,7 +104,11 @@ scripts/check.sh image       # builds the backend image and checks that it start
 
 The script installs the locked Python and Flutter packages itself. GitHub Actions runs the same script, one part per job (`.github/workflows/ci.yml`), and also builds the debug APK on pull requests. When a tool version changes, update both this guide and the workflow.
 
-After an intended API change, regenerate the contract in `backend/` with `uv run python -m app.export_openapi` and review the difference.
+After an intended API change, regenerate the contract in `backend/` with `uv run python -m app.export_openapi`, then the Dart client with `scripts/generate_api_client.sh` (needs Java; it downloads a pinned, checksum-verified generator once) and review both differences. `scripts/check.sh mobile` fails if the committed client is out of date.
+
+### Google sign-in (optional, local)
+
+Create OAuth clients in your own Google Cloud project: a web client and an Android client (package `com.carbonlite.app` and the SHA-1 of your debug keystore). Copy `supabase/.env.example` to `supabase/.env` and set the web client ID and the web client secret there. The file is git-ignored; never commit or share the secret. Without it the local stack still starts and the Google button is hidden unless `GOOGLE_WEB_CLIENT_ID` is set when building. Use a separate test Google account: its address is stored in the local database.
 
 ### Running the API
 
@@ -119,14 +123,27 @@ After pulling a new migration, run `scripts/local_supabase.sh reset`. If the API
 
 Then open `http://127.0.0.1:8000/health`, `/ready` or `/docs`. `/ready` answers 503 while the database is unreachable. Local sign-up emails appear in the test mailbox at `http://127.0.0.1:54324`. Keep `--no-access-log`: the API writes its own request log without query strings or identifiers.
 
-## 6. Building the Android app
+## 6. Building and running the Android app
+
+The app needs three build settings, passed with `--dart-define` (they are public and are never stored in the repository): `API_BASE_URL`, `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`; `GOOGLE_WEB_CLIENT_ID` is optional and shows the Google button. Release builds refuse a non-HTTPS address.
+
+To run on the phone with the local services:
 
 ```bash
-scripts/build_android_debug.sh
-adb install apps/mobile/build/app/outputs/flutter-apk/app-debug.apk
+scripts/local_supabase.sh start        # needs the firewall rule
+scripts/run_backend_dev.sh             # in a second terminal
+GOOGLE_WEB_CLIENT_ID=<web client id> scripts/run_mobile_dev.sh   # variable optional
 ```
 
-The script builds an arm64 debug APK in a separate service limited to 2 GB. An unrestricted Gradle build used up the memory of the verified machine and the system closed VS Code. If a build reaches the limit and stops, run it again: finished steps are reused. Stop Supabase and close large browser sessions first, and do not run the emulator at the same time.
+`run_mobile_dev.sh` builds the debug app, forwards the API, Supabase and the test mailbox to the phone with `adb reverse`, installs and starts it. With `--test` it runs the account flow in `integration_test/` on the phone with a synthetic account that it deletes at the end. Debug builds allow plain HTTP to `127.0.0.1` only; release builds allow HTTPS only. Sign-up sends a 6-digit code to the test mailbox at `http://127.0.0.1:54324` on the computer. Use synthetic accounts only.
+
+To build without installing:
+
+```bash
+scripts/build_android_debug.sh [flutter build arguments]
+```
+
+The script builds an arm64 debug APK in a separate service limited to 2.5 GB, because the Dart compiler and Gradle together need more than 2 GB. The first build may download Android SDK parts (platform 35 and CMake) into your SDK folder. An unrestricted Gradle build used up the memory of the verified machine and the system closed VS Code. If a build reaches the limit and stops, run it again: finished steps are reused. Stop Supabase and close large browser sessions first, and do not run the emulator at the same time.
 
 Release builds are unsigned until protected release signing is set up.
 

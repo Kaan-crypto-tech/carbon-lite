@@ -16,9 +16,11 @@ check_backend() (
 )
 
 check_mobile() (
+  # The committed client must match backend/openapi.json (needs Java).
+  "$repo/scripts/generate_api_client.sh" --check
   cd "$repo/apps/mobile"
   flutter pub get --enforce-lockfile
-  dart format --output=none --set-exit-if-changed lib test
+  dart format --output=none --set-exit-if-changed lib test integration_test
   flutter analyze
   flutter test
 )
@@ -27,6 +29,9 @@ check_mobile() (
 # and measure coverage. Deletes local test data.
 check_database() (
   trap '"$repo/scripts/local_supabase.sh" stop' EXIT
+  # The config reads Google settings from supabase/.env. A fresh clone (and CI)
+  # has none, so start from the placeholders; an existing file is never touched.
+  [[ -f "$repo/supabase/.env" ]] || cp "$repo/supabase/.env.example" "$repo/supabase/.env"
   "$repo/scripts/local_supabase.sh" start
   "$repo/scripts/local_supabase.sh" reset
   cd "$repo/backend"

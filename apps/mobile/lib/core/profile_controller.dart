@@ -19,8 +19,12 @@ bool isProfileComplete(api.ProfileResponse p) =>
 class ProfileController extends AsyncNotifier<ProfileState?> {
   @override
   Future<ProfileState?> build() async {
-    final session = await ref.watch(sessionProvider.future);
-    if (session == null) return null;
+    // Only a different user reloads the profile. The hourly token renewal also
+    // emits a session, and reloading then would interrupt an open form.
+    final userId = await ref.watch(
+      sessionProvider.selectAsync((session) => session?.userId),
+    );
+    if (userId == null) return null;
     return _load();
   }
 

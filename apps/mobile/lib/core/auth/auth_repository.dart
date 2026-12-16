@@ -31,7 +31,9 @@ abstract class AuthRepository {
 
   bool get googleAvailable;
 
-  /// Tries to renew the session. False if it cannot be renewed.
+  /// Tries to renew the session. False if the server rejected it; throws a
+  /// network failure if the server could not be reached, which is no reason
+  /// to sign out.
   Future<bool> refresh();
 
   /// Ends the session on this device. Always succeeds locally.

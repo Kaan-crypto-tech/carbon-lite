@@ -41,9 +41,9 @@ java -Xmx700m -jar "$jar" generate \
 rm -rf -- "$output/.travis.yml" "$output/git_push.sh" "$output/.gitignore" "$output/doc" "$output/test"
 
 if [[ ${1:-} == --check ]]; then
-  if ! diff --recursive --brief "$output" "$target" >/dev/null; then
+  if ! diff --recursive --brief --exclude=.dart_tool --exclude=pubspec.lock "$output" "$target" >/dev/null; then
     echo "packages/carbonlite_api is out of date. Run: scripts/generate_api_client.sh" >&2
-    diff --recursive --brief "$output" "$target" >&2 || true
+    diff --recursive --brief --exclude=.dart_tool --exclude=pubspec.lock "$output" "$target" >&2 || true
     exit 1
   fi
   exit 0
