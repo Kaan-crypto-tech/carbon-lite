@@ -1,0 +1,342 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Turkish (`tr`).
+class AppLocalizationsTr extends AppLocalizations {
+  AppLocalizationsTr([String locale = 'tr']) : super(locale);
+
+  @override
+  String get appName => 'CarbonLite';
+
+  @override
+  String get tabHome => 'Ana sayfa';
+
+  @override
+  String get tabLog => 'Kayıt';
+
+  @override
+  String get tabAnalytics => 'Analiz';
+
+  @override
+  String get tabRecommendations => 'Öneriler';
+
+  @override
+  String get tabProfile => 'Profil';
+
+  @override
+  String get placeholderHomeTitle => 'Ayak izine genel bakış';
+
+  @override
+  String get placeholderHomeBody =>
+      'Henüz hesaplanmış bir şey yok. Yemek ve ulaşım kaydı sonraki sürümde gelecek; bu sayfa yalnızca kendi girdilerinden çıkan sayıları gösterecek.';
+
+  @override
+  String get placeholderLogTitle => 'Etkinlik kaydı';
+
+  @override
+  String get placeholderLogBody =>
+      'Öğünlerini ve yolculuklarını sonraki sürümde buradan kaydedebileceksin.';
+
+  @override
+  String get placeholderAnalyticsTitle => 'Analiz';
+
+  @override
+  String get placeholderAnalyticsBody =>
+      'Grafikler için kaydedilmiş etkinlik gerekir. O zamana kadar gösterilecek bir şey yok; uydurma sayı göstermiyoruz.';
+
+  @override
+  String get placeholderRecommendationsTitle => 'Öneriler';
+
+  @override
+  String get placeholderRecommendationsBody =>
+      'Öneriler kendi geçmişine dayanır; biraz etkinlik kaydettikten sonra başlar.';
+
+  @override
+  String get loading => 'Yükleniyor…';
+
+  @override
+  String get retry => 'Tekrar dene';
+
+  @override
+  String get cancel => 'Vazgeç';
+
+  @override
+  String get save => 'Kaydet';
+
+  @override
+  String get continueAction => 'Devam';
+
+  @override
+  String get back => 'Geri';
+
+  @override
+  String get errorNetwork =>
+      'Sunucuya ulaşılamadı. Bağlantını kontrol edip tekrar dene.';
+
+  @override
+  String get errorUnauthenticated =>
+      'Oturumun sona erdi. Lütfen tekrar giriş yap.';
+
+  @override
+  String get errorInvalidCredentials => 'E-posta veya parola doğru değil.';
+
+  @override
+  String get errorEmailNotConfirmed => 'Bu e-posta adresi henüz doğrulanmadı.';
+
+  @override
+  String get errorInvalidCode =>
+      'Kod yanlış ya da süresi dolmuş. Yeni bir kod iste.';
+
+  @override
+  String get errorWeakPassword =>
+      'Bu parola çok zayıf. En az 8 karakter kullan.';
+
+  @override
+  String get errorRateLimited =>
+      'Çok fazla deneme yapıldı. Biraz bekleyip tekrar dene.';
+
+  @override
+  String get errorConflict =>
+      'Bu bilgi başka bir yerde değişmiş. Son hali yüklendi; kontrol edip tekrar dene.';
+
+  @override
+  String get errorValidation =>
+      'Bilgilerin bir kısmı geçerli değil. Lütfen kontrol et.';
+
+  @override
+  String get errorUnavailable =>
+      'Hizmet şu anda kullanılamıyor. Lütfen sonra tekrar dene.';
+
+  @override
+  String get errorCancelled => 'Giriş iptal edildi.';
+
+  @override
+  String get errorNotConfigured => 'Bu giriş yöntemi bu sürümde kurulu değil.';
+
+  @override
+  String get errorOther => 'Bir şeyler ters gitti. Lütfen tekrar dene.';
+
+  @override
+  String errorReference(String requestId) {
+    return 'Başvuru kodu: $requestId';
+  }
+
+  @override
+  String get welcomeTagline =>
+      'Karbon ayak izini anla, günlük seçimlerle birlikte.';
+
+  @override
+  String get welcomeHonesty =>
+      'CarbonLite\'taki sayılar, bize anlattıklarından hesaplanan tahminlerdir. Ne kadar emin olduğumuzu gösteririz, veri uydurmayız.';
+
+  @override
+  String get createAccount => 'Hesap oluştur';
+
+  @override
+  String get signIn => 'Giriş yap';
+
+  @override
+  String get signOut => 'Çıkış yap';
+
+  @override
+  String get signInWithGoogle => 'Google ile devam et';
+
+  @override
+  String get noAccount => 'Hesabın yok mu? Oluştur';
+
+  @override
+  String get haveAccount => 'Zaten hesabın var mı? Giriş yap';
+
+  @override
+  String get email => 'E-posta';
+
+  @override
+  String get emailInvalid => 'Geçerli bir e-posta adresi gir.';
+
+  @override
+  String get password => 'Parola';
+
+  @override
+  String get passwordHelp => 'En az 8 karakter';
+
+  @override
+  String get passwordRequired => 'Parolanı gir.';
+
+  @override
+  String get showPassword => 'Parolayı göster';
+
+  @override
+  String get hidePassword => 'Parolayı gizle';
+
+  @override
+  String get signUpPrivacyNote =>
+      'Verilerini yalnızca uygulamayı çalıştırmak için kullanırız. Araştırma kullanımı ve veri paylaşımı isteğe bağlıdır, varsayılan olarak kapalıdır ve profilinden istediğin zaman değiştirilebilir.';
+
+  @override
+  String get ageGateTitle => 'Kaç yaşındasın?';
+
+  @override
+  String get ageGateBody =>
+      'Hiçbir şey kaydetmeden önce soruyoruz. Cevabın uygulamayı kullanıp kullanamayacağını belirler.';
+
+  @override
+  String get ageUnder13 => '13 yaşından küçük';
+
+  @override
+  String get ageBand1317 => '13–17';
+
+  @override
+  String get ageBand18Plus => '18 veya üstü';
+
+  @override
+  String get ageBlocked =>
+      'Üzgünüz, CarbonLite 13 yaş ve üzeri içindir. Hiçbir şey kaydedilmedi.';
+
+  @override
+  String get verifyTitle => 'E-postanı kontrol et';
+
+  @override
+  String verifyBody(String email) {
+    return '$email adresine 6 haneli bir kod gönderdik. Adresini doğrulamak için gir.';
+  }
+
+  @override
+  String get verifyCodeLabel => '6 haneli kod';
+
+  @override
+  String get verifyAction => 'Doğrula';
+
+  @override
+  String get verifyResend => 'Yeni kod gönder';
+
+  @override
+  String get verifyResent => 'Yeni bir kod gönderildi.';
+
+  @override
+  String get backToSignIn => 'Girişe dön';
+
+  @override
+  String get enterCode => 'E-postandaki kodu gir';
+
+  @override
+  String get setupTitle => 'Senin hakkında';
+
+  @override
+  String get setupBody =>
+      'Tarih, birim ve dilin sana uysun diye birkaç bilgi. Sonra değiştirebilirsin.';
+
+  @override
+  String get fieldLanguage => 'Dil';
+
+  @override
+  String get languageTr => 'Türkçe';
+
+  @override
+  String get languageEn => 'English';
+
+  @override
+  String get fieldCountry => 'Ülke';
+
+  @override
+  String get fieldCountryHint => 'Ülkeni seç';
+
+  @override
+  String get fieldCity => 'Şehir (isteğe bağlı)';
+
+  @override
+  String get fieldTimezone => 'Saat dilimi';
+
+  @override
+  String get fieldAgeBand => 'Yaş';
+
+  @override
+  String get under13DialogTitle => '13 yaşından küçük';
+
+  @override
+  String get under13DialogBody =>
+      'CarbonLite 13 yaş ve üzeri içindir. Devam edersen az önce oluşturduğun hesap silinir.';
+
+  @override
+  String get under13DialogConfirm => 'Hesabı sil';
+
+  @override
+  String get editProfile => 'Profili düzenle';
+
+  @override
+  String get settingsAppearance => 'Görünüm';
+
+  @override
+  String get themeSystem => 'Sistem';
+
+  @override
+  String get themeLight => 'Açık';
+
+  @override
+  String get themeDark => 'Koyu';
+
+  @override
+  String get settingsReminders => 'Hatırlatmalar';
+
+  @override
+  String get reminderWeekly => 'Haftalık hatırlatma';
+
+  @override
+  String get reminderNote =>
+      'Tercihin kaydedilir. Bildirimlerin kendisi sonraki sürümde gelecek.';
+
+  @override
+  String get reminderDay => 'Gün';
+
+  @override
+  String get reminderTime => 'Saat';
+
+  @override
+  String get reminderDefault => 'Varsayılan';
+
+  @override
+  String get consentsTitle => 'Gizlilik ve izinler';
+
+  @override
+  String get consentsIntro =>
+      'CarbonLite\'ı kullanmak bunlara bağlı değildir. Her biri ayrıdır, varsayılan olarak kapalıdır ve istediğin zaman geri çekebilirsin.';
+
+  @override
+  String get consentResearch => 'Araştırma çalışması';
+
+  @override
+  String get consentResearchBody => 'Okul araştırma çalışmasına katıl.';
+
+  @override
+  String get consentSharedTraining => 'Tahminleri iyileştirmeye yardım et';
+
+  @override
+  String get consentSharedTrainingBody =>
+      'Kimliksizleştirilmiş verilerin modelleri eğitmesine izin ver.';
+
+  @override
+  String get consentTelemetry => 'Kullanım istatistikleri';
+
+  @override
+  String get consentTelemetryBody =>
+      'Sorunları bulmak için anonim kullanım bilgisi paylaş.';
+
+  @override
+  String get consentUnavailable => 'Henüz kullanılamıyor.';
+
+  @override
+  String get consentAllow => 'İzin ver';
+
+  @override
+  String get deleteTitle => 'Hesabı sil';
+
+  @override
+  String get deleteBody =>
+      'Hesabın ve onunla kaydedilen her şey kalıcı olarak silinir. Bu geri alınamaz.';
+
+  @override
+  String get deleteConfirm => 'Her şeyi sil';
+}
