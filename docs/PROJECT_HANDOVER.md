@@ -62,13 +62,13 @@ No official competition deadline, institutional/ethical/school permission, requi
 | Personal machine | Owner also uses Windows; that machine has not been inspected. |
 | Legacy source | Earlier Phase 0 code was reported unavailable, with historical backend-only test results. Owner explicitly chose a fresh implementation regardless of recovery. Archive any legacy code separately if found; do not use historical tests as current evidence. |
 | Repository | Inspected 2026-12-15 at commit 7994d81: documentation only, with no legacy code in the tree or Git history. METHODOLOGY.md was missing and was added under P0-01. The GitHub repository is public and `main` had no branch protection when checked on 2026-12-15. |
-| Backend/infrastructure | As of 2026-12-15: a FastAPI application with `/health` and `/ready`, the shared error format, sanitized logs and a container image; a placeholder Flutter screen; and Supabase configuration without migrations. Authentication, rate limiting and performance are not implemented or measured. The application ID `com.carbonlite.app` is provisional and must be confirmed before publication. Hosted Supabase, hosting, release signing and end-to-end product flows are not verified. |
+| Backend/infrastructure | As of 2026-12-15: a FastAPI application with token verification, profile, preferences, consent and account deletion endpoints, the shared error format, sanitized logs and a container image; the first migration with row level security, tested with synthetic accounts on local PostgreSQL and Auth; and a placeholder Flutter screen. Google sign-in, privileged roles and MFA, API rate limiting and performance are not implemented or measured. No consent text is approved, so no consent can be granted outside tests. The application ID `com.carbonlite.app` is provisional and must be confirmed before publication. Hosted Supabase, hosting, release signing and end-to-end product flows are not verified. |
 
 Prefer lightweight workflows, physical Android device when available, limited parallel builds and OS-specific verified instructions. Avoid copying old paths, Gradle settings or certificates blindly. Do not disable certificate verification. Use synthetic test fixtures only in dev/test.
 
 ## 6. Delivery order and status
 
-ROADMAP.md is authoritative; every implementation phase is unverified/not completed. P0-01 workspace inspection and documentation reconciliation were performed on 2026-12-15 and were committed. P0-02 (environment setup) was verified on the Linux machine on 2026-12-15, including a guarded Supabase start with its ports refused on network addresses; setup on Windows was not checked. P0-03 (monorepo and CI) was merged through pull request 1 after its CI checks passed. P0-04 (FastAPI foundation) passed its local checks on 2026-12-15 and awaits CI and review. P0-05 (database, authentication, profile and consent) is next and needs an approved task plan.
+ROADMAP.md is authoritative; every implementation phase is unverified/not completed. P0-01 workspace inspection and documentation reconciliation were performed on 2026-12-15 and were committed. P0-02 (environment setup) was verified on the Linux machine on 2026-12-15, including a guarded Supabase start with its ports refused on network addresses; setup on Windows was not checked. P0-03 (monorepo and CI) was merged through pull request 1 after its CI checks passed. P0-04 (FastAPI foundation) was merged through pull request 2 after its CI checks passed. P0-05 (database, authentication, profile and consent) passed its local checks on 2026-12-15 and awaits CI and review. P0-06 (Flutter shell) is next and needs an approved task plan.
 
 | Stage | Next milestone |
 |---|---|
@@ -100,7 +100,7 @@ No approved delivery dates, effort estimates, named task owners, or hosting budg
 
 ## 8. Immediate next action for Claude (planning only)
 
-All three steps below were carried out on 2026-12-15. The next action is to confirm CI for P0-04, then propose the P0-05 task plan.
+All three steps below were carried out on 2026-12-15. The next action is to confirm CI for P0-05, then propose the P0-06 task plan.
 
 1. Inspect current Git status, workspace tree and actual document versions. Confirm the reconciled package is present under root README.md/CLAUDE.md and docs/. List stale/conflicting copies and propose safe archiving; do not delete or overwrite anything without approval.
 2. Check the actual operating system, tool availability and historical assumptions without installing or changing the machine. Identify missing evidence and access needs. Report P0-01 findings, exact blockers and whether documentation placement is complete.

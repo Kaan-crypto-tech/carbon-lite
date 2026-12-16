@@ -12,7 +12,7 @@ check_backend() (
   uv run --locked ruff format --check .
   uv run --locked ruff check .
   uv run --locked python -m app.export_openapi --check
-  uv run --locked pytest --cov
+  uv run --locked pytest
 )
 
 check_mobile() (
@@ -23,16 +23,21 @@ check_mobile() (
   flutter test
 )
 
-# Apply every migration to an empty local database, then run the tests that
-# need it. Deletes local test data.
+# Apply every migration to an empty local database, then run all backend tests
+# and measure coverage. Deletes local test data.
 check_database() (
   trap '"$repo/scripts/local_supabase.sh" stop' EXIT
   "$repo/scripts/local_supabase.sh" start
   "$repo/scripts/local_supabase.sh" reset
   cd "$repo/backend"
-  # The fixed, well-known address of the local Supabase database.
-  CARBONLITE_TEST_DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres \
-    uv run --locked pytest -m database
+  local secret_key
+  secret_key=$("$repo/scripts/local_supabase.sh" secret-key)
+  # Fixed, well-known local addresses. The secret key is read from the stack.
+  CARBONLITE_TEST_DATABASE_URL=postgresql://carbonlite_api:carbonlite-local-only@127.0.0.1:54322/postgres \
+    CARBONLITE_TEST_ADMIN_DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres \
+    CARBONLITE_TEST_SUPABASE_URL=http://127.0.0.1:54321 \
+    CARBONLITE_TEST_SUPABASE_SECRET_KEY=$secret_key \
+    uv run --locked pytest -m "database or not database" --cov
 )
 
 # Build the backend image and check that it starts without root rights.
@@ -44,7 +49,8 @@ check_image() (
   # No ports are published, and the unreachable database is intentional.
   container=$("$engine" run --detach --read-only --cap-drop ALL \
     --env CARBONLITE_ENVIRONMENT=production \
-    --env CARBONLITE_DATABASE_URL=postgresql://unused@127.0.0.1:1/none "$image")
+    --env CARBONLITE_DATABASE_URL=postgresql://unused@127.0.0.1:1/none \
+    --env CARBONLITE_SUPABASE_URL=https://unused.invalid "$image")
   trap '"$engine" rm --force "$container" >/dev/null' EXIT
   if [[ $("$engine" exec "$container" id -u) == 0 ]]; then
     echo "The container runs as root." >&2

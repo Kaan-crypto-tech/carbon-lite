@@ -4,7 +4,7 @@ import json
 import sys
 from pathlib import Path
 
-from pydantic import SecretStr
+from pydantic import HttpUrl, SecretStr
 
 from app.core.config import Environment, Settings
 from app.main import create_app
@@ -15,7 +15,9 @@ CONTRACT_PATH = Path(__file__).parents[1] / "openapi.json"
 def render_contract() -> str:
     # Exporting never opens a connection, so the address only has to be valid.
     settings = Settings(
-        environment=Environment.TEST, database_url=SecretStr("postgresql://unused.invalid/unused")
+        environment=Environment.TEST,
+        database_url=SecretStr("postgresql://unused.invalid/unused"),
+        supabase_url=HttpUrl("http://unused.invalid"),
     )
     contract = create_app(settings).openapi()
     return json.dumps(contract, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
