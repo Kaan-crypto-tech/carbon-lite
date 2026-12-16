@@ -35,13 +35,16 @@ check_database() (
   "$repo/scripts/local_supabase.sh" start
   "$repo/scripts/local_supabase.sh" reset
   cd "$repo/backend"
-  local secret_key
+  local secret_key publishable_key
   secret_key=$("$repo/scripts/local_supabase.sh" secret-key)
+  publishable_key=$("$repo/scripts/local_supabase.sh" publishable-key)
   # Fixed, well-known local addresses. The secret key is read from the stack.
   CARBONLITE_TEST_DATABASE_URL=postgresql://carbonlite_api:carbonlite-local-only@127.0.0.1:54322/postgres \
     CARBONLITE_TEST_ADMIN_DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres \
     CARBONLITE_TEST_SUPABASE_URL=http://127.0.0.1:54321 \
     CARBONLITE_TEST_SUPABASE_SECRET_KEY=$secret_key \
+    CARBONLITE_TEST_SUPABASE_PUBLISHABLE_KEY=$publishable_key \
+    CARBONLITE_TEST_MAILBOX_URL=http://127.0.0.1:54324 \
     uv run --locked pytest -m "database or not database" --cov
 )
 

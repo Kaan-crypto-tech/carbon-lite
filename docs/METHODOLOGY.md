@@ -239,6 +239,35 @@ Each implemented module must have independent manual worked examples, automated 
 
 Also test invalid units, zero occupancy/lifetime, raw/cooked mass mismatches, overlapping time windows, bill reconciliation, shared allocations, missing vs zero, charging losses already included, net-credit factor exclusion, simultaneous activities, uncertainty labeling, and rounding. Research deployment requires additional gates in `RESEARCH.md`.
 
+### 13.1 Conventions for factors and worked examples
+
+The synthetic examples above run as automated tests from `backend/tests/science/fixtures/worked_examples.json`. The shared calculation core is `backend/app/modules/carbon`; it contains no factor values.
+
+**Worked example.** Record each example before writing the formula it checks, worked out by hand or from a published source and never copied from program output:
+
+| Field | Content |
+|---|---|
+| `id`, `methodology` | Stable name and the MET decision it checks |
+| `working` | The calculation in one line, with units at every step |
+| `quantity`, `conversion`, `share`, `factor` | Inputs as decimal strings with units; `share` is part and whole |
+| `expected_kg_co2e`, `tolerance` | Result and allowed difference; `0` for exact arithmetic, otherwise justified |
+| Source | For a published example: citation and page or table. Synthetic examples are marked as such. |
+
+**Factor record.** A proposed factor lists every field below. Write "unknown" instead of leaving a field out or guessing.
+
+| Field | Content |
+|---|---|
+| Key, version | Stable key; the version increases with every change, and approved versions are never edited |
+| Value, denominator unit, activity | kg CO₂e per one unit, and exactly what it applies to (for example raw or cooked mass) |
+| Geography, reference year | Where and when the value is valid |
+| Source, locator, license | Full citation, then page, table or cell, then terms of use |
+| Boundary, methodology | Included and excluded life-cycle stages, and the method used by the source |
+| GWP basis | IPCC AR6 GWP100, or the stated other basis, which blocks approval |
+| Uncertainty, limitations | Only what the source supports |
+| Status, approver, date | `draft`, `approved` or `archived`; `synthetic` is for tests only |
+
+The code refuses approval while any field except uncertainty is unknown, and refuses draft or synthetic factors in a normal factor set. These checks confirm that the record is complete, not that the value is correct; that remains a human review (Section 3.1).
+
 ## 14. Evidence register and unresolved implementation details
 
 The 45 decisions are approved; the numerical datasets and scientific source mappings are not. No production factor values are approved by this document. The following are source-discovery targets, not independently verified citations or endorsements of a particular dataset version:
