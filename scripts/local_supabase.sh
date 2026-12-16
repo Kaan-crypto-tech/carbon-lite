@@ -95,7 +95,9 @@ case "${1:-}" in
     ;;
   stop)
     select_engine
-    supabase stop --workdir "$workdir"
+    # Podman sometimes reports an error although the containers do stop.
+    # A second call then finishes the cleanup; a real failure still fails.
+    supabase stop --workdir "$workdir" || { sleep 3; supabase stop --workdir "$workdir"; }
     ;;
   status)
     select_engine
