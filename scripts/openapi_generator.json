@@ -1,0 +1,6 @@
+{
+  "pubName": "carbonlite_api",
+  "pubVersion": "0.1.0",
+  "pubDescription": "Typed client generated from backend/openapi.json. Do not edit by hand.",
+  "nullSafe": true
+}
