@@ -66,6 +66,7 @@ class AppFailure implements Exception {
         return FailureKind.unauthenticated;
       case 'REVISION_CONFLICT':
       case 'CONSENT_DOCUMENT_OUTDATED':
+      case 'SURVEY_DEFINITION_OUTDATED':
         return FailureKind.conflict;
       case 'VALIDATION_ERROR':
       case 'INVALID_REQUEST':

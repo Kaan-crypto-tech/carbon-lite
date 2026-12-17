@@ -70,6 +70,9 @@ Future<void> _tapAfterScroll(WidgetTester tester, Finder target) async {
     200,
     scrollable: find.byType(Scrollable).first,
   );
+  // Visible can mean a sliver at the edge; bring it fully into view.
+  await tester.ensureVisible(target);
+  await tester.pumpAndSettle();
   await tester.tap(target);
   await tester.pumpAndSettle();
 }

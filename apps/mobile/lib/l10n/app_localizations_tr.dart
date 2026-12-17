@@ -339,4 +339,81 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get deleteConfirm => 'Her şeyi sil';
+
+  @override
+  String get surveyTitle => 'Alışkanlıkların';
+
+  @override
+  String get surveyIntro =>
+      'Yaklaşık cevaplar yeterli. Emin değilsen “Bilmiyorum”u seç.';
+
+  @override
+  String surveyProgress(int current, int total) {
+    return 'Soru $current / $total';
+  }
+
+  @override
+  String surveySection(String name, int index, int total) {
+    return '$name · bölüm $index / $total';
+  }
+
+  @override
+  String get surveyUnknown => 'Bilmiyorum';
+
+  @override
+  String get surveyNone => 'Hiçbiri';
+
+  @override
+  String get surveyNext => 'İleri';
+
+  @override
+  String get surveyBack => 'Geri';
+
+  @override
+  String get surveySubmit => 'Gönder';
+
+  @override
+  String surveyRange(String minimum, String maximum) {
+    return '$minimum ile $maximum arasında bir sayı gir';
+  }
+
+  @override
+  String get surveyWholeNumber => 'Tam sayı gir';
+
+  @override
+  String get surveyNumberLabel => 'Cevabın';
+
+  @override
+  String get surveyOutdated =>
+      'Anket güncellendi. Hâlâ geçerli olan cevapların korundu; lütfen diğerlerini kontrol et.';
+
+  @override
+  String get surveySaved => 'Alışkanlıkların kaydedildi.';
+
+  @override
+  String get surveyClose => 'Kapat';
+
+  @override
+  String get habitsUpdate => 'Alışkanlıklarını güncelle';
+
+  @override
+  String get habitsUpdateBody => 'Yemek ve ulaşım cevaplarını gözden geçir';
+
+  @override
+  String get unitPerWeek => 'kez / hafta';
+
+  @override
+  String get unitKm => 'km';
+
+  @override
+  String get unitLPer100km => 'L / 100 km';
+
+  @override
+  String get unitKwhPer100km => 'kWh / 100 km';
+
+  @override
+  String get unitPeople => 'kişi';
+
+  @override
+  String get unitPerYear => 'uçuş / yıl';
 }

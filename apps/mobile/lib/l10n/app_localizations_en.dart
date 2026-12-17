@@ -341,4 +341,81 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteConfirm => 'Delete everything';
+
+  @override
+  String get surveyTitle => 'Your habits';
+
+  @override
+  String get surveyIntro =>
+      'Approximate answers are fine. If you are not sure, choose “I don\'t know”.';
+
+  @override
+  String surveyProgress(int current, int total) {
+    return 'Question $current of $total';
+  }
+
+  @override
+  String surveySection(String name, int index, int total) {
+    return '$name · part $index of $total';
+  }
+
+  @override
+  String get surveyUnknown => 'I don\'t know';
+
+  @override
+  String get surveyNone => 'None of these';
+
+  @override
+  String get surveyNext => 'Next';
+
+  @override
+  String get surveyBack => 'Back';
+
+  @override
+  String get surveySubmit => 'Submit';
+
+  @override
+  String surveyRange(String minimum, String maximum) {
+    return 'Enter a number from $minimum to $maximum';
+  }
+
+  @override
+  String get surveyWholeNumber => 'Enter a whole number';
+
+  @override
+  String get surveyNumberLabel => 'Your answer';
+
+  @override
+  String get surveyOutdated =>
+      'The survey has been updated. Your answers that still apply were kept; please check the rest.';
+
+  @override
+  String get surveySaved => 'Your habits were saved.';
+
+  @override
+  String get surveyClose => 'Close';
+
+  @override
+  String get habitsUpdate => 'Update your habits';
+
+  @override
+  String get habitsUpdateBody => 'Review your food and transport answers';
+
+  @override
+  String get unitPerWeek => 'times a week';
+
+  @override
+  String get unitKm => 'km';
+
+  @override
+  String get unitLPer100km => 'L per 100 km';
+
+  @override
+  String get unitKwhPer100km => 'kWh per 100 km';
+
+  @override
+  String get unitPeople => 'people';
+
+  @override
+  String get unitPerYear => 'flights a year';
 }

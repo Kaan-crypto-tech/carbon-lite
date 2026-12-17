@@ -1,7 +1,10 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
 
 import 'package:carbonlite_api/api.dart' as api;
 import 'package:carbonlite/core/api/account_repository.dart';
+import 'package:carbonlite/core/api/onboarding_repository.dart';
 import 'package:carbonlite/core/api/patches.dart';
 import 'package:carbonlite/core/auth/auth_repository.dart';
 import 'package:carbonlite/core/config.dart';
@@ -9,6 +12,8 @@ import 'package:carbonlite/core/failure.dart';
 import 'package:carbonlite/core/providers.dart';
 import 'package:carbonlite/app/app.dart';
 import 'package:carbonlite/features/onboarding/timezone_providers.dart';
+import 'package:carbonlite/features/survey/survey_draft.dart';
+import 'package:carbonlite/features/survey/survey_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -205,9 +210,107 @@ class FakeAccount implements AccountRepository {
   Future<void> deleteAccount() async => deleted = true;
 }
 
+/// The real survey content, as the backend serves it.
+api.SurveyDefinition loadSurvey({String id = 'survey-v1'}) {
+  final json = jsonDecode(
+    File(
+      '../../backend/app/modules/onboarding/definitions/'
+      'onboarding_v1.json',
+    ).readAsStringSync(),
+  ) as Map<String, dynamic>;
+  return api.SurveyDefinition.fromJson({
+    ...json,
+    'id': id,
+    'published_at': '2026-12-17T00:00:00Z',
+  })!;
+}
+
+class FakeOnboarding implements OnboardingRepository {
+  /// By default the survey was already submitted, as for most existing users.
+  FakeOnboarding({bool submitted = true}) {
+    if (submitted) {
+      current = _response(survey.id, [
+        api.Answer(questionKey: 'food.groups', choices: null, unknown: true),
+      ]);
+    }
+  }
+
+  api.SurveyDefinition survey = loadSurvey();
+  api.SurveyResponse? current;
+  final submissions = <api.ResponseSubmission>[];
+
+  /// Thrown once by the next call of the matching method.
+  AppFailure? submitFailure;
+  AppFailure? statusFailure;
+  AppFailure? definitionFailure;
+
+  api.SurveyResponse _response(String definitionId, List<api.Answer> answers) =>
+      api.SurveyResponse(
+        id: 'response-${submissions.length}',
+        definitionId: definitionId,
+        surveyKey: survey.surveyKey,
+        version: survey.version,
+        submittedAt: DateTime.utc(2026, 12, 17),
+        answers: answers,
+      );
+
+  @override
+  Future<api.SurveyDefinition> getDefinition() async {
+    final failure = definitionFailure;
+    definitionFailure = null;
+    if (failure != null) throw failure;
+    return survey;
+  }
+
+  @override
+  Future<api.SurveyResponse?> getCurrentResponse() async {
+    final failure = statusFailure;
+    statusFailure = null;
+    if (failure != null) throw failure;
+    return current;
+  }
+
+  @override
+  Future<api.SurveyResponse> submit(
+    String definitionId,
+    List<api.Answer> answers,
+  ) async {
+    final failure = submitFailure;
+    submitFailure = null;
+    if (failure != null) throw failure;
+    submissions.add(
+      api.ResponseSubmission(definitionId: definitionId, answers: answers),
+    );
+    return current = _response(definitionId, answers);
+  }
+}
+
+/// Keeps the draft encoded, as the device does, so the encoding is tested too.
+class FakeDraftStore implements SurveyDraftStore {
+  String? encoded;
+  int writes = 0;
+
+  SurveyDraft? get draft =>
+      encoded == null ? null : SurveyDraft.decode(encoded!);
+
+  @override
+  Future<SurveyDraft?> read() async => draft;
+
+  @override
+  Future<void> write(SurveyDraft draft) async {
+    writes++;
+    encoded = draft.encode();
+  }
+
+  @override
+  Future<void> clear() async => encoded = null;
+}
+
 Future<List<Override>> testOverrides({
   required FakeAuth auth,
   required FakeAccount account,
+  FakeOnboarding? onboarding,
+  FakeDraftStore? drafts,
   Map<String, Object> initialPreferences = const {},
 }) async {
   SharedPreferences.setMockInitialValues(initialPreferences);
@@ -223,6 +326,10 @@ Future<List<Override>> testOverrides({
     sharedPreferencesProvider.overrideWithValue(preferences),
     authRepositoryProvider.overrideWithValue(auth),
     accountRepositoryProvider.overrideWithValue(account),
+    onboardingRepositoryProvider.overrideWithValue(
+      onboarding ?? FakeOnboarding(),
+    ),
+    surveyDraftStoreProvider.overrideWithValue(drafts ?? FakeDraftStore()),
     deviceTimezoneProvider.overrideWith((ref) async => 'Europe/Istanbul'),
     availableTimezonesProvider.overrideWith(
       (ref) async => ['Europe/Istanbul', 'UTC'],

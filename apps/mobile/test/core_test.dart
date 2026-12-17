@@ -107,12 +107,14 @@ void main() {
       bool signedIn = false,
       bool profileLoading = false,
       bool? complete,
+      bool? survey = true,
     }) => decideRedirect(
       location: location,
       sessionLoading: sessionLoading,
       signedIn: signedIn,
       profileLoading: profileLoading,
       profileComplete: complete,
+      surveyComplete: survey,
     );
     test('waits on the splash while the session loads', () {
       expect(go('/home', sessionLoading: true), '/splash');
@@ -131,6 +133,35 @@ void main() {
       expect(go('/sign-in', signedIn: true, complete: true), '/home');
       expect(go('/setup', signedIn: true, complete: true), '/home');
       expect(go('/log', signedIn: true, complete: true), isNull);
+    });
+    test('the first survey is required before the app opens', () {
+      expect(
+        go('/home', signedIn: true, complete: true, survey: false),
+        '/survey',
+      );
+      expect(
+        go('/setup', signedIn: true, complete: true, survey: false),
+        '/survey',
+      );
+      expect(
+        go('/survey', signedIn: true, complete: true, survey: false),
+        isNull,
+      );
+      // Profile setup still comes first.
+      expect(
+        go('/home', signedIn: true, complete: false, survey: false),
+        '/setup',
+      );
+    });
+    test('a submitted survey opens the app and allows updates', () {
+      expect(go('/survey', signedIn: true, complete: true), '/home');
+      expect(go('/profile/habits', signedIn: true, complete: true), isNull);
+    });
+    test('an unknown survey state shows the splash', () {
+      expect(
+        go('/home', signedIn: true, complete: true, survey: null),
+        '/splash',
+      );
     });
     test('profile still loading shows the splash', () {
       expect(go('/home', signedIn: true, profileLoading: true), '/splash');
@@ -163,6 +194,7 @@ void main() {
         'SERVICE_UNAVAILABLE': FailureKind.unavailable,
         'RATE_LIMITED': FailureKind.rateLimited,
         'CONSENT_DOCUMENT_OUTDATED': FailureKind.conflict,
+        'SURVEY_DEFINITION_OUTDATED': FailureKind.conflict,
         'INTERNAL_ERROR': FailureKind.other,
       }.entries) {
         final body = jsonEncode({

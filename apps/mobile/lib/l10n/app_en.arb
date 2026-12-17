@@ -114,5 +114,61 @@
   "consentAllow": "Allow",
   "deleteTitle": "Delete account",
   "deleteBody": "This permanently deletes your account and everything saved with it. This cannot be undone.",
-  "deleteConfirm": "Delete everything"
+  "deleteConfirm": "Delete everything",
+  "surveyTitle": "Your habits",
+  "surveyIntro": "Approximate answers are fine. If you are not sure, choose “I don't know”.",
+  "surveyProgress": "Question {current} of {total}",
+  "@surveyProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "surveySection": "{name} · part {index} of {total}",
+  "@surveySection": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "surveyUnknown": "I don't know",
+  "surveyNone": "None of these",
+  "surveyNext": "Next",
+  "surveyBack": "Back",
+  "surveySubmit": "Submit",
+  "surveyRange": "Enter a number from {minimum} to {maximum}",
+  "@surveyRange": {
+    "placeholders": {
+      "minimum": {
+        "type": "String"
+      },
+      "maximum": {
+        "type": "String"
+      }
+    }
+  },
+  "surveyWholeNumber": "Enter a whole number",
+  "surveyNumberLabel": "Your answer",
+  "surveyOutdated": "The survey has been updated. Your answers that still apply were kept; please check the rest.",
+  "surveySaved": "Your habits were saved.",
+  "surveyClose": "Close",
+  "habitsUpdate": "Update your habits",
+  "habitsUpdateBody": "Review your food and transport answers",
+  "unitPerWeek": "times a week",
+  "unitKm": "km",
+  "unitLPer100km": "L per 100 km",
+  "unitKwhPer100km": "kWh per 100 km",
+  "unitPeople": "people",
+  "unitPerYear": "flights a year"
 }

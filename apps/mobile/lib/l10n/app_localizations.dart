@@ -700,6 +700,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete everything'**
   String get deleteConfirm;
+
+  /// No description provided for @surveyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your habits'**
+  String get surveyTitle;
+
+  /// No description provided for @surveyIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Approximate answers are fine. If you are not sure, choose “I don\'t know”.'**
+  String get surveyIntro;
+
+  /// No description provided for @surveyProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Question {current} of {total}'**
+  String surveyProgress(int current, int total);
+
+  /// No description provided for @surveySection.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · part {index} of {total}'**
+  String surveySection(String name, int index, int total);
+
+  /// No description provided for @surveyUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'I don\'t know'**
+  String get surveyUnknown;
+
+  /// No description provided for @surveyNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None of these'**
+  String get surveyNone;
+
+  /// No description provided for @surveyNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get surveyNext;
+
+  /// No description provided for @surveyBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get surveyBack;
+
+  /// No description provided for @surveySubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit'**
+  String get surveySubmit;
+
+  /// No description provided for @surveyRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number from {minimum} to {maximum}'**
+  String surveyRange(String minimum, String maximum);
+
+  /// No description provided for @surveyWholeNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a whole number'**
+  String get surveyWholeNumber;
+
+  /// No description provided for @surveyNumberLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your answer'**
+  String get surveyNumberLabel;
+
+  /// No description provided for @surveyOutdated.
+  ///
+  /// In en, this message translates to:
+  /// **'The survey has been updated. Your answers that still apply were kept; please check the rest.'**
+  String get surveyOutdated;
+
+  /// No description provided for @surveySaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your habits were saved.'**
+  String get surveySaved;
+
+  /// No description provided for @surveyClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get surveyClose;
+
+  /// No description provided for @habitsUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Update your habits'**
+  String get habitsUpdate;
+
+  /// No description provided for @habitsUpdateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Review your food and transport answers'**
+  String get habitsUpdateBody;
+
+  /// No description provided for @unitPerWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'times a week'**
+  String get unitPerWeek;
+
+  /// No description provided for @unitKm.
+  ///
+  /// In en, this message translates to:
+  /// **'km'**
+  String get unitKm;
+
+  /// No description provided for @unitLPer100km.
+  ///
+  /// In en, this message translates to:
+  /// **'L per 100 km'**
+  String get unitLPer100km;
+
+  /// No description provided for @unitKwhPer100km.
+  ///
+  /// In en, this message translates to:
+  /// **'kWh per 100 km'**
+  String get unitKwhPer100km;
+
+  /// No description provided for @unitPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'people'**
+  String get unitPeople;
+
+  /// No description provided for @unitPerYear.
+  ///
+  /// In en, this message translates to:
+  /// **'flights a year'**
+  String get unitPerYear;
 }
 
 class _AppLocalizationsDelegate

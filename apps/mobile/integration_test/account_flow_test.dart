@@ -39,6 +39,27 @@ Future<void> _scrollAndTap(
   await _tap(tester, finder);
 }
 
+/// One survey screen: tap or type the answer, then go on.
+Future<void> _answer(
+  WidgetTester tester, {
+  String? choose,
+  String? type,
+  String button = 'Next',
+}) async {
+  final list = find.byType(Scrollable).first;
+  if (choose != null) await _scrollAndTap(tester, find.text(choose), list);
+  if (type != null) {
+    await tester.scrollUntilVisible(
+      find.byType(TextField),
+      200,
+      scrollable: list,
+    );
+    await tester.enterText(find.byType(TextField), type);
+    await tester.pump();
+  }
+  await _tap(tester, find.widgetWithText(FilledButton, button));
+}
+
 AppLocalizations _text(WidgetTester tester) =>
     AppLocalizations.of(tester.element(find.byType(Scaffold).first));
 
@@ -66,7 +87,9 @@ Future<String> _confirmationCode(String email) async {
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('sign up, set up, sign out, sign in and delete', (tester) async {
+  testWidgets('sign up, set up, survey, sign out, sign in and delete', (
+    tester,
+  ) async {
     final email =
         'synthetic-${DateTime.now().millisecondsSinceEpoch}@example.test';
     const password = 'synthetic-only-1';
@@ -101,7 +124,21 @@ void main() {
       mainList,
     );
 
-    // The saved language (English) now applies to the whole app.
+    // The survey is required before the app opens (REQ-CORE-001). The saved
+    // language (English) already applies.
+    await _waitFor(tester, find.text('Which of these do you usually eat?'));
+    await _answer(tester, choose: 'Chicken');
+    await _answer(tester, type: '3');
+    await _answer(tester, choose: 'A medium amount');
+    await _answer(tester, choose: 'Car');
+    await _answer(tester, type: '10');
+    await _answer(tester, type: '12,5');
+    await _answer(tester, choose: 'Petrol');
+    await _answer(tester, type: '6,5');
+    await _answer(tester, type: '1');
+    await _answer(tester, type: '0');
+    await _answer(tester, choose: "I don't know", button: 'Submit');
+
     await _waitFor(tester, find.text('Your footprint overview'));
     await _tap(tester, find.text('Profile'));
     // Checked first: reaching the theme buttons may scroll the address away.
@@ -122,7 +159,8 @@ void main() {
     await tester.enterText(find.byType(TextFormField).at(1), password);
     await _tap(tester, find.byType(FilledButton));
 
-    // The profile and theme come back from the server.
+    // The profile, theme and submitted survey come back from the server, so
+    // the survey is not asked again.
     await _waitFor(tester, find.text('Your footprint overview'));
     final restored = tester.widget<MaterialApp>(find.byType(MaterialApp));
     expect(restored.themeMode, ThemeMode.dark);
