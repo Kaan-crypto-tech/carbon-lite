@@ -143,7 +143,7 @@ To build without installing:
 scripts/build_android_debug.sh [flutter build arguments]
 ```
 
-The script builds an arm64 debug APK in a separate service limited to 2.5 GB, because the Dart compiler and Gradle together need more than 2 GB. The first build may download Android SDK parts (platform 35 and CMake) into your SDK folder. An unrestricted Gradle build used up the memory of the verified machine and the system closed VS Code. If a build reaches the limit and stops, run it again: finished steps are reused. Stop Supabase and close large browser sessions first, and do not run the emulator at the same time.
+The script builds an arm64 debug APK in a separate service limited to 2.5 GB, because the Dart compiler and Gradle together need more than 2 GB. The first build may download Android SDK parts (platform 35 and CMake) into your SDK folder. An unrestricted Gradle build used up the memory of the verified machine and the system closed VS Code. If a build reaches the limit and stops, run it again: finished steps are reused. On the verified machine a build from a fresh clone stopped once and finished on the second run. Keep the project on disk: on that machine `/tmp` is held in memory and counts against the limit. Stop Supabase and close large browser sessions first, and do not run the emulator at the same time.
 
 Release builds are unsigned until protected release signing is set up.
 
