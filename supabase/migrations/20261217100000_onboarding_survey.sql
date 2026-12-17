@@ -43,10 +43,12 @@ create table app.survey_answers (
     references app.survey_responses (id, user_id) on delete cascade,
   check (
     jsonb_typeof(answer) = 'object'
-    and (
-      select count(*) from jsonb_object_keys(answer) as k
-      where k in ('choice', 'choices', 'number', 'unknown')
-    ) = 1
+    -- A check constraint cannot use a subquery, so the keys are counted.
+    and (answer ? 'choice')::int + (answer ? 'choices')::int
+      + (answer ? 'number')::int + (answer ? 'unknown')::int = 1
+    and (not answer ? 'choice' or jsonb_typeof(answer -> 'choice') = 'string')
+    and (not answer ? 'choices' or jsonb_typeof(answer -> 'choices') = 'array')
+    and (not answer ? 'number' or jsonb_typeof(answer -> 'number') = 'number')
     and (not answer ? 'unknown' or answer -> 'unknown' = 'true'::jsonb)
   )
 );

@@ -12,6 +12,7 @@ from psycopg import AsyncConnection
 from psycopg.errors import RaiseException
 from psycopg.rows import DictRow
 
+from app.modules.onboarding.schemas import SurveyContent
 from tests.database.conftest import Account, CreateAccount
 
 pytestmark = pytest.mark.anyio
@@ -66,7 +67,9 @@ async def test_serves_the_published_definition(
         "/v1/onboarding/definition", headers=(await create_account()).headers
     )
     served = response.json()
-    assert {key: served[key] for key in CONTENT} == CONTENT
+    # The server adds empty optional fields (null); the content is the same.
+    content = {key: served[key] for key in CONTENT}
+    assert SurveyContent.model_validate(content) == SurveyContent.model_validate(CONTENT)
 
 
 async def test_submits_and_reads_back_answers(
@@ -185,7 +188,7 @@ async def test_the_database_refuses_ambiguous_answers(
     account = await create_account()
     response_id = (await submit(client, account, UNKNOWN))["id"]
     for answer in ('{"number": 1, "unknown": true}', '{"unknown": false}', "{}", '{"other": 1}'):
-        with pytest.raises(Exception, match="survey_answers_check"):
+        with pytest.raises(Exception, match="survey_answers_answer_check"):
             await admin.execute(
                 "INSERT INTO app.survey_answers"
                 " (response_id, user_id, question_key, answer, provenance)"

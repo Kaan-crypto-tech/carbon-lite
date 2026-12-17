@@ -274,6 +274,37 @@
           null
         ]
       ]
+    },
+    {
+      "name": "an answer to a hidden question opens nothing",
+      "answers": [
+        {
+          "question_key": "transport.modes",
+          "unknown": true
+        },
+        {
+          "question_key": "car.fuel",
+          "choice": "diesel"
+        }
+      ],
+      "asked": [
+        [
+          "food.groups",
+          null
+        ],
+        [
+          "transport.modes",
+          null
+        ],
+        [
+          "flights.short",
+          null
+        ],
+        [
+          "flights.long",
+          null
+        ]
+      ]
     }
   ]
 }

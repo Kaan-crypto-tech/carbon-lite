@@ -40,14 +40,22 @@ def asked(survey: SurveyContent, answers: list[Answer]) -> list[Slot]:
     """The questions to ask, in order, given the answers so far."""
     by_path = {(a.question_key, a.item): a for a in answers}
     slots: list[Slot] = []
+
+    def selected(key: str) -> set[str]:
+        # Only an asked question's answer counts: an answer to a hidden
+        # question must not open the questions that depend on it.
+        if not any(slot.path == (key, None) for slot in slots):
+            return set()
+        return set(_selected(by_path.get((key, None))))
+
     for question in survey.questions():
-        if question.show_if:
-            chosen = _selected(by_path.get((question.show_if.question, None)))
-            if not set(chosen) & set(question.show_if.any_of):
-                continue
+        if question.show_if and not selected(question.show_if.question) & set(
+            question.show_if.any_of
+        ):
+            continue
         if question.for_each:
             source = next(q for q in survey.questions() if q.key == question.for_each)
-            chosen = set(_selected(by_path.get((question.for_each, None))))
+            chosen = selected(question.for_each)
             # Options order, not answer order, so the sequence is stable.
             slots += [Slot(question, o.key) for o in source.options or [] if o.key in chosen]
         else:
