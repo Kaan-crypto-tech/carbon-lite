@@ -12,6 +12,7 @@ from psycopg.rows import DictRow
 
 from tests.database.conftest import PASSWORD, CreateAccount
 from tests.database.test_consent import grant, publish
+from tests.database.test_onboarding import UNKNOWN, submit
 from tests.database.test_profiles import PROFILE
 
 pytestmark = pytest.mark.anyio
@@ -25,6 +26,9 @@ ENDPOINTS = [
     ("POST", "/v1/consents/telemetry/grant"),
     ("POST", "/v1/consents/telemetry/withdraw"),
     ("POST", "/v1/deletion-requests"),
+    ("GET", "/v1/onboarding/definition"),
+    ("POST", "/v1/onboarding/responses"),
+    ("GET", "/v1/onboarding/responses/current"),
 ]
 
 
@@ -97,6 +101,7 @@ async def test_account_deletion_removes_every_trace(
             await grant(client, account, "telemetry", document),
         ):
             assert response.status_code == 200
+        await submit(client, account, UNKNOWN)
     # A record that Auth itself would not remove together with the user.
     await admin.execute(
         "INSERT INTO auth.audit_log_entries (id, payload, created_at, ip_address)"
@@ -110,6 +115,8 @@ async def test_account_deletion_removes_every_trace(
         "app.preferences",
         "private.consent_events",
         "private.consent_states",
+        "app.survey_responses",
+        "app.survey_answers",
         "auth.users",
         "auth.sessions",
         "auth.audit_log_entries",

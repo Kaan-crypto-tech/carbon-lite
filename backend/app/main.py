@@ -16,6 +16,7 @@ from app.core.logging import configure_logging
 from app.core.middleware import RequestContextMiddleware
 from app.modules.consent.router import router as consent_router
 from app.modules.deletion.router import router as deletion_router
+from app.modules.onboarding.router import router as onboarding_router
 from app.modules.profiles.router import router as profiles_router
 
 
@@ -55,6 +56,7 @@ def create_app(settings: Settings) -> FastAPI:
     app.include_router(profiles_router)
     app.include_router(consent_router)
     app.include_router(deletion_router)
+    app.include_router(onboarding_router)
     return app
 
 

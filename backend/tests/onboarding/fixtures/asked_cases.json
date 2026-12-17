@@ -1,0 +1,279 @@
+{
+  "note": "Shared by the backend and app tests: both must ask the same questions.",
+  "definition": "onboarding_v1.json",
+  "cases": [
+    {
+      "name": "nothing answered asks only the unconditional questions",
+      "answers": [],
+      "asked": [
+        [
+          "food.groups",
+          null
+        ],
+        [
+          "transport.modes",
+          null
+        ],
+        [
+          "flights.short",
+          null
+        ],
+        [
+          "flights.long",
+          null
+        ]
+      ]
+    },
+    {
+      "name": "chosen foods repeat their questions in option order",
+      "answers": [
+        {
+          "question_key": "food.groups",
+          "choices": [
+            "eggs",
+            "beef"
+          ]
+        }
+      ],
+      "asked": [
+        [
+          "food.groups",
+          null
+        ],
+        [
+          "food.frequency",
+          "beef"
+        ],
+        [
+          "food.frequency",
+          "eggs"
+        ],
+        [
+          "food.portion",
+          "beef"
+        ],
+        [
+          "food.portion",
+          "eggs"
+        ],
+        [
+          "transport.modes",
+          null
+        ],
+        [
+          "flights.short",
+          null
+        ],
+        [
+          "flights.long",
+          null
+        ]
+      ]
+    },
+    {
+      "name": "unknown asks no follow-up questions",
+      "answers": [
+        {
+          "question_key": "food.groups",
+          "unknown": true
+        },
+        {
+          "question_key": "transport.modes",
+          "unknown": true
+        }
+      ],
+      "asked": [
+        [
+          "food.groups",
+          null
+        ],
+        [
+          "transport.modes",
+          null
+        ],
+        [
+          "flights.short",
+          null
+        ],
+        [
+          "flights.long",
+          null
+        ]
+      ]
+    },
+    {
+      "name": "none of these asks no follow-up questions",
+      "answers": [
+        {
+          "question_key": "transport.modes",
+          "choices": []
+        }
+      ],
+      "asked": [
+        [
+          "food.groups",
+          null
+        ],
+        [
+          "transport.modes",
+          null
+        ],
+        [
+          "flights.short",
+          null
+        ],
+        [
+          "flights.long",
+          null
+        ]
+      ]
+    },
+    {
+      "name": "a car asks for fuel and occupancy",
+      "answers": [
+        {
+          "question_key": "transport.modes",
+          "choices": [
+            "car"
+          ]
+        }
+      ],
+      "asked": [
+        [
+          "food.groups",
+          null
+        ],
+        [
+          "transport.modes",
+          null
+        ],
+        [
+          "transport.trips",
+          "car"
+        ],
+        [
+          "transport.distance",
+          "car"
+        ],
+        [
+          "car.fuel",
+          null
+        ],
+        [
+          "car.occupancy",
+          null
+        ],
+        [
+          "flights.short",
+          null
+        ],
+        [
+          "flights.long",
+          null
+        ]
+      ]
+    },
+    {
+      "name": "an electric car asks for kWh, not litres",
+      "answers": [
+        {
+          "question_key": "transport.modes",
+          "choices": [
+            "car"
+          ]
+        },
+        {
+          "question_key": "car.fuel",
+          "choice": "electric"
+        }
+      ],
+      "asked": [
+        [
+          "food.groups",
+          null
+        ],
+        [
+          "transport.modes",
+          null
+        ],
+        [
+          "transport.trips",
+          "car"
+        ],
+        [
+          "transport.distance",
+          "car"
+        ],
+        [
+          "car.fuel",
+          null
+        ],
+        [
+          "car.consumption_kwh",
+          null
+        ],
+        [
+          "car.occupancy",
+          null
+        ],
+        [
+          "flights.short",
+          null
+        ],
+        [
+          "flights.long",
+          null
+        ]
+      ]
+    },
+    {
+      "name": "an unknown fuel asks for no consumption",
+      "answers": [
+        {
+          "question_key": "transport.modes",
+          "choices": [
+            "car"
+          ]
+        },
+        {
+          "question_key": "car.fuel",
+          "unknown": true
+        }
+      ],
+      "asked": [
+        [
+          "food.groups",
+          null
+        ],
+        [
+          "transport.modes",
+          null
+        ],
+        [
+          "transport.trips",
+          "car"
+        ],
+        [
+          "transport.distance",
+          "car"
+        ],
+        [
+          "car.fuel",
+          null
+        ],
+        [
+          "car.occupancy",
+          null
+        ],
+        [
+          "flights.short",
+          null
+        ],
+        [
+          "flights.long",
+          null
+        ]
+      ]
+    }
+  ]
+}

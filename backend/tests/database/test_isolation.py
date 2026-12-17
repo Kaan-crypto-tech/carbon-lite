@@ -24,6 +24,8 @@ OWNED_TABLES = [
     "app.preferences",
     "private.consent_events",
     "private.consent_states",
+    "app.survey_responses",
+    "app.survey_answers",
 ]
 
 
