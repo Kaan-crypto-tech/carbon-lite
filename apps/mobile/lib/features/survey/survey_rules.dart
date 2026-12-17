@@ -129,10 +129,14 @@ List<SurveySlot> askedSlots(
     for (final section in survey.sections)
       for (final question in section.questions) question.key: question,
   };
-  List<String> selected(String key) =>
-      answers[(question: key, item: null)]?.selected ?? const [];
-
   final slots = <SurveySlot>[];
+  // Only an asked question's answer counts: an answer to a hidden question
+  // must not open the questions that depend on it.
+  List<String> selected(String key) =>
+      slots.any((slot) => slot.path == (question: key, item: null))
+      ? answers[(question: key, item: null)]?.selected ?? const []
+      : const [];
+
   for (final section in survey.sections) {
     for (final question in section.questions) {
       final condition = question.showIf;
