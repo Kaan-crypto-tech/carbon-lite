@@ -180,6 +180,7 @@ Use one stable error envelope, including sanitized validation details where safe
 | 405 | METHOD_NOT_ALLOWED | Method not supported by the path |
 | 409 | REVISION_CONFLICT / IDEMPOTENCY_CONFLICT | Stale revision or reused operation with different payload |
 | 409 | CONSENT_NOT_AVAILABLE / CONSENT_DOCUMENT_OUTDATED | Consent cannot be given yet, or its text has a newer version |
+| 409 | SURVEY_DEFINITION_OUTDATED | Answers were given to a survey version that is no longer current |
 | 409 | EDIT_WINDOW_CLOSED / SYNC_RESET_REQUIRED | Business conflict or expired sync checkpoint |
 | 413 | PAYLOAD_TOO_LARGE | Request exceeds configured bounds |
 | 422 | VALIDATION_ERROR | Invalid fields or scientific input constraints |
@@ -277,5 +278,7 @@ This mapping identifies relevant requirement families, not a completed audit of 
 **Revision 1.1 (2026-12-14):** phase registry synchronized to ROADMAP.md, with onboarding in Phase 1 and recommendation delivery/feedback in Phase 2; API-001–010 and endpoint contracts retained.
 
 **Revision note (2026-12-15):** added the METHOD_NOT_ALLOWED code for HTTP 405. The generated contract is `backend/openapi.json`; CI fails if it differs from the code.
+
+**Revision note (2026-12-17, P1-01):** the three onboarding endpoints exist. `GET /v1/onboarding/definition` returns the current published survey with Turkish and English texts and its conditions (`show_if`, repeated `for_each` questions). `POST /v1/onboarding/responses` takes `definition_id` and the complete answer set and returns 201; each answer gives exactly one of `choice`, `choices`, `number` or `unknown: true`. `unknown` ("I don't know") is never stored as zero, and an empty `choices` list means "none of these". The server re-derives which questions were asked and refuses missing, hidden, duplicate, out-of-range or malformed answers with 422 VALIDATION_ERROR, whose field paths are `["body","answers",question_key,item]`; nothing is stored then. A submission for an older version gives 409 SURVEY_DEFINITION_OUTDATED with `details.current_definition_id`. A new submission supersedes the previous one, which is kept. `GET /v1/onboarding/responses/current` returns the latest submission or 404 before the first one.
 
 **Revision note (2026-12-15, P0-05):** language belongs to the profile, as in DATABASE.md. Profile and preference updates send `expected_revision`, with 0 for the first save. Account deletion completes within `POST /v1/deletion-requests`, so the status endpoint is deferred. Research consent is locked on the server until the Phase 2 gates pass.
