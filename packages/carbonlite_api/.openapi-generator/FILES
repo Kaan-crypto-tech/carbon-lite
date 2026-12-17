@@ -8,6 +8,7 @@ lib/api.dart
 lib/api/consent_api.dart
 lib/api/deletion_api.dart
 lib/api/health_api.dart
+lib/api/onboarding_api.dart
 lib/api/profile_api.dart
 lib/api_client.dart
 lib/api_exception.dart
@@ -18,6 +19,8 @@ lib/auth/http_basic_auth.dart
 lib/auth/http_bearer_auth.dart
 lib/auth/oauth.dart
 lib/model/age_band.dart
+lib/model/answer.dart
+lib/model/condition.dart
 lib/model/consent_document.dart
 lib/model/consent_grant.dart
 lib/model/consent_list_response.dart
@@ -28,10 +31,18 @@ lib/model/deletion_response.dart
 lib/model/error_body.dart
 lib/model/error_response.dart
 lib/model/language.dart
+lib/model/localized_text.dart
+lib/model/option.dart
 lib/model/preferences_response.dart
 lib/model/preferences_update.dart
 lib/model/profile_response.dart
 lib/model/profile_update.dart
+lib/model/question.dart
+lib/model/question_type.dart
+lib/model/response_submission.dart
+lib/model/section.dart
 lib/model/status_response.dart
+lib/model/survey_definition.dart
+lib/model/survey_response.dart
 lib/model/theme.dart
 pubspec.yaml

@@ -73,6 +73,9 @@ Class | Method | HTTP request | Description
 *DeletionApi* | [**requestDeletion**](doc//DeletionApi.md#requestdeletion) | **POST** /v1/deletion-requests | Request Deletion
 *HealthApi* | [**getHealth**](doc//HealthApi.md#gethealth) | **GET** /health | Get Health
 *HealthApi* | [**getReadiness**](doc//HealthApi.md#getreadiness) | **GET** /ready | Get Readiness
+*OnboardingApi* | [**getCurrentResponse**](doc//OnboardingApi.md#getcurrentresponse) | **GET** /v1/onboarding/responses/current | Get Current Response
+*OnboardingApi* | [**getDefinition**](doc//OnboardingApi.md#getdefinition) | **GET** /v1/onboarding/definition | Get Definition
+*OnboardingApi* | [**submitResponse**](doc//OnboardingApi.md#submitresponse) | **POST** /v1/onboarding/responses | Submit Response
 *ProfileApi* | [**getPreferences**](doc//ProfileApi.md#getpreferences) | **GET** /v1/me/preferences | Get Preferences
 *ProfileApi* | [**getProfile**](doc//ProfileApi.md#getprofile) | **GET** /v1/me | Get Profile
 *ProfileApi* | [**updatePreferences**](doc//ProfileApi.md#updatepreferences) | **PATCH** /v1/me/preferences | Update Preferences
@@ -82,6 +85,8 @@ Class | Method | HTTP request | Description
 ## Documentation For Models
 
  - [AgeBand](doc//AgeBand.md)
+ - [Answer](doc//Answer.md)
+ - [Condition](doc//Condition.md)
  - [ConsentDocument](doc//ConsentDocument.md)
  - [ConsentGrant](doc//ConsentGrant.md)
  - [ConsentListResponse](doc//ConsentListResponse.md)
@@ -92,11 +97,19 @@ Class | Method | HTTP request | Description
  - [ErrorBody](doc//ErrorBody.md)
  - [ErrorResponse](doc//ErrorResponse.md)
  - [Language](doc//Language.md)
+ - [LocalizedText](doc//LocalizedText.md)
+ - [Option](doc//Option.md)
  - [PreferencesResponse](doc//PreferencesResponse.md)
  - [PreferencesUpdate](doc//PreferencesUpdate.md)
  - [ProfileResponse](doc//ProfileResponse.md)
  - [ProfileUpdate](doc//ProfileUpdate.md)
+ - [Question](doc//Question.md)
+ - [QuestionType](doc//QuestionType.md)
+ - [ResponseSubmission](doc//ResponseSubmission.md)
+ - [Section](doc//Section.md)
  - [StatusResponse](doc//StatusResponse.md)
+ - [SurveyDefinition](doc//SurveyDefinition.md)
+ - [SurveyResponse](doc//SurveyResponse.md)
  - [Theme](doc//Theme.md)
 
 

@@ -31,9 +31,12 @@ part 'auth/http_bearer_auth.dart';
 part 'api/consent_api.dart';
 part 'api/deletion_api.dart';
 part 'api/health_api.dart';
+part 'api/onboarding_api.dart';
 part 'api/profile_api.dart';
 
 part 'model/age_band.dart';
+part 'model/answer.dart';
+part 'model/condition.dart';
 part 'model/consent_document.dart';
 part 'model/consent_grant.dart';
 part 'model/consent_list_response.dart';
@@ -44,11 +47,19 @@ part 'model/deletion_response.dart';
 part 'model/error_body.dart';
 part 'model/error_response.dart';
 part 'model/language.dart';
+part 'model/localized_text.dart';
+part 'model/option.dart';
 part 'model/preferences_response.dart';
 part 'model/preferences_update.dart';
 part 'model/profile_response.dart';
 part 'model/profile_update.dart';
+part 'model/question.dart';
+part 'model/question_type.dart';
+part 'model/response_submission.dart';
+part 'model/section.dart';
 part 'model/status_response.dart';
+part 'model/survey_definition.dart';
+part 'model/survey_response.dart';
 part 'model/theme.dart';
 
 

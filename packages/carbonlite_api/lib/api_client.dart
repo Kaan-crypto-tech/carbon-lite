@@ -185,6 +185,10 @@ class ApiClient {
           return value is DateTime ? value : DateTime.tryParse(value);
         case 'AgeBand':
           return AgeBandTypeTransformer().decode(value);
+        case 'Answer':
+          return Answer.fromJson(value);
+        case 'Condition':
+          return Condition.fromJson(value);
         case 'ConsentDocument':
           return ConsentDocument.fromJson(value);
         case 'ConsentGrant':
@@ -205,6 +209,10 @@ class ApiClient {
           return ErrorResponse.fromJson(value);
         case 'Language':
           return LanguageTypeTransformer().decode(value);
+        case 'LocalizedText':
+          return LocalizedText.fromJson(value);
+        case 'Option':
+          return Option.fromJson(value);
         case 'PreferencesResponse':
           return PreferencesResponse.fromJson(value);
         case 'PreferencesUpdate':
@@ -213,8 +221,20 @@ class ApiClient {
           return ProfileResponse.fromJson(value);
         case 'ProfileUpdate':
           return ProfileUpdate.fromJson(value);
+        case 'Question':
+          return Question.fromJson(value);
+        case 'QuestionType':
+          return QuestionTypeTypeTransformer().decode(value);
+        case 'ResponseSubmission':
+          return ResponseSubmission.fromJson(value);
+        case 'Section':
+          return Section.fromJson(value);
         case 'StatusResponse':
           return StatusResponse.fromJson(value);
+        case 'SurveyDefinition':
+          return SurveyDefinition.fromJson(value);
+        case 'SurveyResponse':
+          return SurveyResponse.fromJson(value);
         case 'Theme':
           return ThemeTypeTransformer().decode(value);
         default:
