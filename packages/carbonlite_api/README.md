@@ -65,6 +65,7 @@ All URIs are relative to *http://localhost*
 Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
 *CatalogsApi* | [**getFoodCatalog**](doc//CatalogsApi.md#getfoodcatalog) | **GET** /v1/catalogs/food | Get Food Catalog
+*CatalogsApi* | [**getTransportCatalog**](doc//CatalogsApi.md#gettransportcatalog) | **GET** /v1/catalogs/transport | Get Transport Catalog
 *ConsentApi* | [**grantConsent**](doc//ConsentApi.md#grantconsent) | **POST** /v1/consents/{purpose}/grant | Grant Consent
 *ConsentApi* | [**listConsents**](doc//ConsentApi.md#listconsents) | **GET** /v1/consents | List Consents
 *ConsentApi* | [**withdrawConsent**](doc//ConsentApi.md#withdrawconsent) | **POST** /v1/consents/{purpose}/withdraw | Withdraw Consent
@@ -92,12 +93,16 @@ Class | Method | HTTP request | Description
  - [ActivityUpdate](doc//ActivityUpdate.md)
  - [AgeBand](doc//AgeBand.md)
  - [Answer](doc//Answer.md)
+ - [CalculationMethod](doc//CalculationMethod.md)
+ - [CarFuel](doc//CarFuel.md)
+ - [Category](doc//Category.md)
  - [Condition](doc//Condition.md)
  - [ConsentDocument](doc//ConsentDocument.md)
  - [ConsentGrant](doc//ConsentGrant.md)
  - [ConsentListResponse](doc//ConsentListResponse.md)
  - [ConsentPurpose](doc//ConsentPurpose.md)
  - [ConsentResponse](doc//ConsentResponse.md)
+ - [ConsumptionUnit](doc//ConsumptionUnit.md)
  - [DeletionRequest](doc//DeletionRequest.md)
  - [DeletionResponse](doc//DeletionResponse.md)
  - [EntryProvenance](doc//EntryProvenance.md)
@@ -130,6 +135,11 @@ Class | Method | HTTP request | Description
  - [SurveyDefinition](doc//SurveyDefinition.md)
  - [SurveyResponse](doc//SurveyResponse.md)
  - [Theme](doc//Theme.md)
+ - [TransportCatalog](doc//TransportCatalog.md)
+ - [TransportEntry](doc//TransportEntry.md)
+ - [TransportEntryResponse](doc//TransportEntryResponse.md)
+ - [TransportKind](doc//TransportKind.md)
+ - [TransportMode](doc//TransportMode.md)
  - [UncomputableReason](doc//UncomputableReason.md)
 
 

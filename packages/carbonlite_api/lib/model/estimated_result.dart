@@ -16,6 +16,7 @@ class EstimatedResult {
     required this.calculatedAt,
     required this.factor,
     required this.kgCo2e,
+    required this.method,
     required this.methodVersion,
     required this.reason,
     required this.status,
@@ -26,6 +27,8 @@ class EstimatedResult {
   FactorReference? factor;
 
   num? kgCo2e;
+
+  CalculationMethod method;
 
   int methodVersion;
 
@@ -38,6 +41,7 @@ class EstimatedResult {
     other.calculatedAt == calculatedAt &&
     other.factor == factor &&
     other.kgCo2e == kgCo2e &&
+    other.method == method &&
     other.methodVersion == methodVersion &&
     other.reason == reason &&
     other.status == status;
@@ -48,12 +52,13 @@ class EstimatedResult {
     (calculatedAt.hashCode) +
     (factor == null ? 0 : factor!.hashCode) +
     (kgCo2e == null ? 0 : kgCo2e!.hashCode) +
+    (method.hashCode) +
     (methodVersion.hashCode) +
     (reason == null ? 0 : reason!.hashCode) +
     (status.hashCode);
 
   @override
-  String toString() => 'EstimatedResult[calculatedAt=$calculatedAt, factor=$factor, kgCo2e=$kgCo2e, methodVersion=$methodVersion, reason=$reason, status=$status]';
+  String toString() => 'EstimatedResult[calculatedAt=$calculatedAt, factor=$factor, kgCo2e=$kgCo2e, method=$method, methodVersion=$methodVersion, reason=$reason, status=$status]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -68,6 +73,7 @@ class EstimatedResult {
     } else {
       json[r'kg_co2e'] = null;
     }
+      json[r'method'] = this.method;
       json[r'method_version'] = this.methodVersion;
     if (this.reason != null) {
       json[r'reason'] = this.reason;
@@ -93,6 +99,8 @@ class EstimatedResult {
         assert(json[r'calculated_at'] != null, 'Required key "EstimatedResult[calculated_at]" has a null value in JSON.');
         assert(json.containsKey(r'factor'), 'Required key "EstimatedResult[factor]" is missing from JSON.');
         assert(json.containsKey(r'kg_co2e'), 'Required key "EstimatedResult[kg_co2e]" is missing from JSON.');
+        assert(json.containsKey(r'method'), 'Required key "EstimatedResult[method]" is missing from JSON.');
+        assert(json[r'method'] != null, 'Required key "EstimatedResult[method]" has a null value in JSON.');
         assert(json.containsKey(r'method_version'), 'Required key "EstimatedResult[method_version]" is missing from JSON.');
         assert(json[r'method_version'] != null, 'Required key "EstimatedResult[method_version]" has a null value in JSON.');
         assert(json.containsKey(r'reason'), 'Required key "EstimatedResult[reason]" is missing from JSON.');
@@ -107,6 +115,7 @@ class EstimatedResult {
         kgCo2e: json[r'kg_co2e'] == null
             ? null
             : num.parse('${json[r'kg_co2e']}'),
+        method: CalculationMethod.fromJson(json[r'method'])!,
         methodVersion: mapValueOfType<int>(json, r'method_version')!,
         reason: UncomputableReason.fromJson(json[r'reason']),
         status: ResultStatus.fromJson(json[r'status'])!,
@@ -160,6 +169,7 @@ class EstimatedResult {
     'calculated_at',
     'factor',
     'kg_co2e',
+    'method',
     'method_version',
     'reason',
     'status',

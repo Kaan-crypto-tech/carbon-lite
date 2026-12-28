@@ -21,12 +21,13 @@ class ActivityResponse {
     required this.result,
     required this.revision,
     required this.timezone,
+    required this.transport,
     required this.updatedAt,
   });
 
-  ActivityResponseCategoryEnum category;
+  Category category;
 
-  FoodEntryResponse food;
+  FoodEntryResponse? food;
 
   String id;
 
@@ -40,6 +41,8 @@ class ActivityResponse {
 
   String timezone;
 
+  TransportEntryResponse? transport;
+
   DateTime updatedAt;
 
   @override
@@ -52,34 +55,45 @@ class ActivityResponse {
     other.result == result &&
     other.revision == revision &&
     other.timezone == timezone &&
+    other.transport == transport &&
     other.updatedAt == updatedAt;
 
   @override
   int get hashCode =>
     // ignore: unnecessary_parenthesis
     (category.hashCode) +
-    (food.hashCode) +
+    (food == null ? 0 : food!.hashCode) +
     (id.hashCode) +
     (localDate.hashCode) +
     (provenance.hashCode) +
     (result.hashCode) +
     (revision.hashCode) +
     (timezone.hashCode) +
+    (transport == null ? 0 : transport!.hashCode) +
     (updatedAt.hashCode);
 
   @override
-  String toString() => 'ActivityResponse[category=$category, food=$food, id=$id, localDate=$localDate, provenance=$provenance, result=$result, revision=$revision, timezone=$timezone, updatedAt=$updatedAt]';
+  String toString() => 'ActivityResponse[category=$category, food=$food, id=$id, localDate=$localDate, provenance=$provenance, result=$result, revision=$revision, timezone=$timezone, transport=$transport, updatedAt=$updatedAt]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
       json[r'category'] = this.category;
+    if (this.food != null) {
       json[r'food'] = this.food;
+    } else {
+      json[r'food'] = null;
+    }
       json[r'id'] = this.id;
       json[r'local_date'] = _dateFormatter.format(this.localDate);
       json[r'provenance'] = this.provenance;
       json[r'result'] = this.result;
       json[r'revision'] = this.revision;
       json[r'timezone'] = this.timezone;
+    if (this.transport != null) {
+      json[r'transport'] = this.transport;
+    } else {
+      json[r'transport'] = null;
+    }
       json[r'updated_at'] = this.updatedAt.toUtc().toIso8601String();
     return json;
   }
@@ -98,7 +112,6 @@ class ActivityResponse {
         assert(json.containsKey(r'category'), 'Required key "ActivityResponse[category]" is missing from JSON.');
         assert(json[r'category'] != null, 'Required key "ActivityResponse[category]" has a null value in JSON.');
         assert(json.containsKey(r'food'), 'Required key "ActivityResponse[food]" is missing from JSON.');
-        assert(json[r'food'] != null, 'Required key "ActivityResponse[food]" has a null value in JSON.');
         assert(json.containsKey(r'id'), 'Required key "ActivityResponse[id]" is missing from JSON.');
         assert(json[r'id'] != null, 'Required key "ActivityResponse[id]" has a null value in JSON.');
         assert(json.containsKey(r'local_date'), 'Required key "ActivityResponse[local_date]" is missing from JSON.');
@@ -111,20 +124,22 @@ class ActivityResponse {
         assert(json[r'revision'] != null, 'Required key "ActivityResponse[revision]" has a null value in JSON.');
         assert(json.containsKey(r'timezone'), 'Required key "ActivityResponse[timezone]" is missing from JSON.');
         assert(json[r'timezone'] != null, 'Required key "ActivityResponse[timezone]" has a null value in JSON.');
+        assert(json.containsKey(r'transport'), 'Required key "ActivityResponse[transport]" is missing from JSON.');
         assert(json.containsKey(r'updated_at'), 'Required key "ActivityResponse[updated_at]" is missing from JSON.');
         assert(json[r'updated_at'] != null, 'Required key "ActivityResponse[updated_at]" has a null value in JSON.');
         return true;
       }());
 
       return ActivityResponse(
-        category: ActivityResponseCategoryEnum.fromJson(json[r'category'])!,
-        food: FoodEntryResponse.fromJson(json[r'food'])!,
+        category: Category.fromJson(json[r'category'])!,
+        food: FoodEntryResponse.fromJson(json[r'food']),
         id: mapValueOfType<String>(json, r'id')!,
         localDate: mapDateTime(json, r'local_date', r'')!,
         provenance: EntryProvenance.fromJson(json[r'provenance'])!,
         result: EstimatedResult.fromJson(json[r'result'])!,
         revision: mapValueOfType<int>(json, r'revision')!,
         timezone: mapValueOfType<String>(json, r'timezone')!,
+        transport: TransportEntryResponse.fromJson(json[r'transport']),
         updatedAt: mapDateTime(json, r'updated_at', r'')!,
       );
     }
@@ -181,83 +196,8 @@ class ActivityResponse {
     'result',
     'revision',
     'timezone',
+    'transport',
     'updated_at',
   };
 }
-
-
-enum ActivityResponseCategoryEnum {
-  food._(r'food'),
-  ;
-
-  /// Instantiate a new enum with the provided value.
-  const ActivityResponseCategoryEnum._(this._value);
-
-  /// The underlying value of this enum member.
-  final String _value;
-
-  @override
-  String toString() => _value;
-
-  /// Encodes this enum as a value suitable for JSON.
-  String toJson() => _value;
-
-  /// Returns the instance of [ActivityResponseCategoryEnum] that was successfully decoded
-  /// from the passed [value] on success, null otherwise.
-  static ActivityResponseCategoryEnum? fromJson(dynamic value) => ActivityResponseCategoryEnumTypeTransformer().decode(value);
-
-  /// Returns a [List] containing instances of [ActivityResponseCategoryEnum]
-  /// that were successfully decoded from the passed [JSON][json].
-  static List<ActivityResponseCategoryEnum> listFromJson(dynamic json, {bool growable = false,}) {
-    final result = <ActivityResponseCategoryEnum>[];
-    if (json is List && json.isNotEmpty) {
-      for (final row in json) {
-        final value = ActivityResponseCategoryEnum.fromJson(row);
-        if (value != null) {
-          result.add(value);
-        }
-      }
-    }
-    return result.toList(growable: growable);
-  }
-}
-
-/// Transformation class that can [encode] an instance of [ActivityResponseCategoryEnum] to String,
-/// and [decode] dynamic data back to [ActivityResponseCategoryEnum].
-class ActivityResponseCategoryEnumTypeTransformer {
-  factory ActivityResponseCategoryEnumTypeTransformer() => _instance ??= const ActivityResponseCategoryEnumTypeTransformer._();
-
-  const ActivityResponseCategoryEnumTypeTransformer._();
-
-  String encode(ActivityResponseCategoryEnum data) => data._value;
-
-  /// Returns the instance of [ActivityResponseCategoryEnum] that was successfully decoded
-  /// from the passed [data] value on success, null otherwise.
-  ///
-  /// If [allowNull] is true and the [dynamic value][data] cannot be decoded successfully,
-  /// then null is returned. However, if [allowNull] is false and the [dynamic value][data]
-  /// cannot be decoded successfully, then an [UnimplementedError] is thrown.
-  ///
-  /// The [allowNull] is very handy when an API changes and a new enum value is added or removed,
-  /// and users are still using an old app with the old code.
-  ActivityResponseCategoryEnum? decode(dynamic data, {bool allowNull = true}) {
-    if (data is ActivityResponseCategoryEnum) {
-      return data;
-    }
-    if (data != null) {
-      switch (data) {
-        case r'food': return ActivityResponseCategoryEnum.food;
-        default:
-          if (!allowNull) {
-            throw ArgumentError('Unknown enum value to decode: $data');
-          }
-      }
-    }
-    return null;
-  }
-
-  /// The singleton instance of this transformer.
-  static ActivityResponseCategoryEnumTypeTransformer? _instance;
-}
-
 

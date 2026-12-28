@@ -14,17 +14,18 @@ class ActivityUpdate {
   /// Returns a new [ActivityUpdate] instance.
   ActivityUpdate({
     required this.expectedRevision,
-    required this.food,
+    this.food,
     required this.localDate,
     required this.operationId,
     required this.provenance,
     required this.timezone,
+    this.transport,
   });
 
   /// Minimum value: 1
   int expectedRevision;
 
-  FoodEntry food;
+  FoodEntry? food;
 
   DateTime localDate;
 
@@ -35,6 +36,8 @@ class ActivityUpdate {
 
   String timezone;
 
+  TransportEntry? transport;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is ActivityUpdate &&
     other.expectedRevision == expectedRevision &&
@@ -42,29 +45,40 @@ class ActivityUpdate {
     other.localDate == localDate &&
     other.operationId == operationId &&
     other.provenance == provenance &&
-    other.timezone == timezone;
+    other.timezone == timezone &&
+    other.transport == transport;
 
   @override
   int get hashCode =>
     // ignore: unnecessary_parenthesis
     (expectedRevision.hashCode) +
-    (food.hashCode) +
+    (food == null ? 0 : food!.hashCode) +
     (localDate.hashCode) +
     (operationId.hashCode) +
     (provenance.hashCode) +
-    (timezone.hashCode);
+    (timezone.hashCode) +
+    (transport == null ? 0 : transport!.hashCode);
 
   @override
-  String toString() => 'ActivityUpdate[expectedRevision=$expectedRevision, food=$food, localDate=$localDate, operationId=$operationId, provenance=$provenance, timezone=$timezone]';
+  String toString() => 'ActivityUpdate[expectedRevision=$expectedRevision, food=$food, localDate=$localDate, operationId=$operationId, provenance=$provenance, timezone=$timezone, transport=$transport]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
       json[r'expected_revision'] = this.expectedRevision;
+    if (this.food != null) {
       json[r'food'] = this.food;
+    } else {
+      json[r'food'] = null;
+    }
       json[r'local_date'] = _dateFormatter.format(this.localDate);
       json[r'operation_id'] = this.operationId;
       json[r'provenance'] = this.provenance;
       json[r'timezone'] = this.timezone;
+    if (this.transport != null) {
+      json[r'transport'] = this.transport;
+    } else {
+      json[r'transport'] = null;
+    }
     return json;
   }
 
@@ -81,8 +95,6 @@ class ActivityUpdate {
       assert(() {
         assert(json.containsKey(r'expected_revision'), 'Required key "ActivityUpdate[expected_revision]" is missing from JSON.');
         assert(json[r'expected_revision'] != null, 'Required key "ActivityUpdate[expected_revision]" has a null value in JSON.');
-        assert(json.containsKey(r'food'), 'Required key "ActivityUpdate[food]" is missing from JSON.');
-        assert(json[r'food'] != null, 'Required key "ActivityUpdate[food]" has a null value in JSON.');
         assert(json.containsKey(r'local_date'), 'Required key "ActivityUpdate[local_date]" is missing from JSON.');
         assert(json[r'local_date'] != null, 'Required key "ActivityUpdate[local_date]" has a null value in JSON.');
         assert(json.containsKey(r'operation_id'), 'Required key "ActivityUpdate[operation_id]" is missing from JSON.');
@@ -96,11 +108,12 @@ class ActivityUpdate {
 
       return ActivityUpdate(
         expectedRevision: mapValueOfType<int>(json, r'expected_revision')!,
-        food: FoodEntry.fromJson(json[r'food'])!,
+        food: FoodEntry.fromJson(json[r'food']),
         localDate: mapDateTime(json, r'local_date', r'')!,
         operationId: mapValueOfType<String>(json, r'operation_id')!,
         provenance: EntryProvenance.fromJson(json[r'provenance'])!,
         timezone: mapValueOfType<String>(json, r'timezone')!,
+        transport: TransportEntry.fromJson(json[r'transport']),
       );
     }
     return null;
@@ -149,7 +162,6 @@ class ActivityUpdate {
   /// The list of required keys that must be present in a JSON.
   static const requiredKeys = <String>{
     'expected_revision',
-    'food',
     'local_date',
     'operation_id',
     'provenance',
