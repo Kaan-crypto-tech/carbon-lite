@@ -71,3 +71,55 @@ List<api.FoodGroup> searchFoods(List<api.FoodGroup> groups, String query) {
         ),
   ];
 }
+
+/// Kilometres for a trip: above 0, up to 5000, at most two decimals.
+const maximumDistanceKm = 5000;
+
+double? parseDistance(String text) {
+  final normalized = text.trim().replaceAll(',', '.');
+  if (!RegExp(r'^\d{1,4}(\.\d{1,2})?$').hasMatch(normalized)) return null;
+  final value = double.parse(normalized);
+  return value > 0 && value <= maximumDistanceKm ? value : null;
+}
+
+/// The same ranges as the onboarding survey and the server.
+({double min, double max}) consumptionRange(api.ConsumptionUnit unit) =>
+    unit == api.ConsumptionUnit.kWhPer100km
+    ? (min: 5, max: 60)
+    : (min: 1, max: 40);
+
+double? parseConsumption(String text, api.ConsumptionUnit unit) {
+  final normalized = text.trim().replaceAll(',', '.');
+  if (!RegExp(r'^\d{1,2}(\.\d{1,2})?$').hasMatch(normalized)) return null;
+  final value = double.parse(normalized);
+  final range = consumptionRange(unit);
+  return value >= range.min && value <= range.max ? value : null;
+}
+
+/// The car the user described in the onboarding survey, to start a new car
+/// trip with. Unknown answers stay empty.
+({String? fuel, double? consumption, int? occupants}) surveyCar(
+  api.SurveyResponse? response,
+) {
+  String? fuel;
+  double? litres;
+  double? kwh;
+  int? occupants;
+  for (final answer in response?.answers ?? <api.Answer>[]) {
+    switch (answer.questionKey) {
+      case 'car.fuel':
+        fuel = answer.choice;
+      case 'car.consumption_litres':
+        litres = answer.number?.toDouble();
+      case 'car.consumption_kwh':
+        kwh = answer.number?.toDouble();
+      case 'car.occupancy':
+        occupants = answer.number?.round();
+    }
+  }
+  return (
+    fuel: fuel,
+    consumption: fuel == 'electric' ? kwh : litres,
+    occupants: occupants,
+  );
+}

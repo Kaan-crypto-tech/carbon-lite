@@ -20,14 +20,20 @@ class LogTab extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final day = ref.watch(selectedDayProvider);
     final catalog = ref.watch(foodCatalogProvider);
+    final transport = ref.watch(transportCatalogProvider);
     final entries = ref.watch(dayEntriesProvider(day));
-    final names = {
+    final foods = {
       for (final group in catalog.value?.groups ?? <api.FoodGroup>[])
         for (final food in group.foods) food.key: food.name,
     };
-    final error = entries.error ?? catalog.error;
+    final modes = {
+      for (final mode in transport.value?.modes ?? <api.TransportMode>[])
+        mode.key: mode.name,
+    };
+    final error = entries.error ?? catalog.error ?? transport.error;
     void retry() {
       ref.invalidate(foodCatalogProvider);
+      ref.invalidate(transportCatalogProvider);
       ref.invalidate(dayEntriesProvider);
     }
 
@@ -54,17 +60,30 @@ class LogTab extends ConsumerWidget {
             const SizedBox(height: 8),
             _DayBar(day: day),
             const SizedBox(height: 8),
-            FilledButton.icon(
-              onPressed: () => context.push('/log/food'),
-              icon: const Icon(Icons.add),
-              label: Text(l10n.logAdd),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                FilledButton.icon(
+                  onPressed: () => context.push('/log/food'),
+                  icon: const Icon(Icons.restaurant_outlined),
+                  label: Text(l10n.logAdd),
+                ),
+                FilledButton.icon(
+                  onPressed: () => context.push('/log/trip'),
+                  icon: const Icon(Icons.directions_outlined),
+                  label: Text(l10n.logAddTrip),
+                ),
+              ],
             ),
             const SizedBox(height: 16),
             if (error != null) ...[
               ErrorBanner(error is AppFailure ? error : AppFailure.unknown),
               const SizedBox(height: 8),
               OutlinedButton(onPressed: retry, child: Text(l10n.retry)),
-            ] else if (entries.value == null || catalog.value == null)
+            ] else if (entries.value == null ||
+                catalog.value == null ||
+                transport.value == null)
               const Center(child: CircularProgressIndicator())
             else if (entries.requireValue.isEmpty)
               Text(l10n.logEmpty)
@@ -77,21 +96,7 @@ class LogTab extends ConsumerWidget {
                   child: Text(l10n.logNoFactors),
                 ),
               for (final entry in entries.requireValue)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(
-                    names[entry.food.foodKey] == null
-                        ? entry.food.foodKey
-                        : nameText(context, names[entry.food.foodKey]!),
-                  ),
-                  subtitle: Text(
-                    '${l10n.entrySummary(amountText(context, entry.food.amount, entry.food.unit), mealText(l10n, entry.food.meal))}\n'
-                    '${resultText(context, entry.result)}',
-                  ),
-                  isThreeLine: true,
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => context.push('/log/food', extra: entry),
-                ),
+                _EntryTile(entry: entry, foods: foods, modes: modes),
             ],
           ],
         ),
@@ -142,6 +147,48 @@ class _DayBar extends ConsumerWidget {
           tooltip: l10n.logNextDay,
         ),
       ],
+    );
+  }
+}
+
+class _EntryTile extends StatelessWidget {
+  const _EntryTile({
+    required this.entry,
+    required this.foods,
+    required this.modes,
+  });
+
+  final api.ActivityResponse entry;
+  final Map<String, api.LocalizedName> foods;
+  final Map<String, api.LocalizedName> modes;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final food = entry.food;
+    final trip = entry.transport;
+    String name(Map<String, api.LocalizedName> names, String key) =>
+        names[key] == null ? key : nameText(context, names[key]!);
+    final title = food != null
+        ? name(foods, food.foodKey)
+        : name(modes, trip!.mode);
+    final detail = food != null
+        ? l10n.entrySummary(
+            amountText(context, food.amount, food.unit),
+            mealText(l10n, food.meal),
+          )
+        : distanceText(context, trip!.distanceKm);
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: Icon(
+        food != null ? Icons.restaurant_outlined : Icons.directions_outlined,
+      ),
+      title: Text(title),
+      subtitle: Text('$detail\n${resultText(context, entry.result)}'),
+      isThreeLine: true,
+      trailing: const Icon(Icons.chevron_right),
+      onTap: () =>
+          context.push(food != null ? '/log/food' : '/log/trip', extra: entry),
     );
   }
 }

@@ -125,11 +125,35 @@ Future<void> _fillEntry(
   await _scrollAndTap(tester, find.widgetWithText(FilledButton, 'Save'), form);
 }
 
+/// From the Log tab: add a trip without a car.
+Future<void> _logTrip(
+  WidgetTester tester, {
+  required String mode,
+  required String km,
+}) async {
+  final form = find.byType(Scrollable).first;
+  await _tap(tester, find.text('Add trip'));
+  await _tap(
+    tester,
+    find.ancestor(
+      of: find.text('How did you travel?'),
+      matching: find.byWidgetPredicate((w) => w is DropdownButtonFormField),
+    ),
+  );
+  await _tap(tester, find.text(mode).last);
+  final distance = find.widgetWithText(TextField, 'Distance (km)');
+  await tester.scrollUntilVisible(distance, 200, scrollable: form);
+  await tester.enterText(distance, km);
+  await tester.testTextInput.receiveAction(TextInputAction.done);
+  await tester.pump(const Duration(milliseconds: 500));
+  await _scrollAndTap(tester, find.widgetWithText(FilledButton, 'Save'), form);
+}
+
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets(
-    'sign up, set up, survey, sign out, sign in, log food and delete',
+    'sign up, set up, survey, sign out, sign in, log food and trips, delete',
     (tester) async {
       final email =
           'synthetic-${DateTime.now().millisecondsSinceEpoch}@example.test';
@@ -222,6 +246,13 @@ void main() {
       await _fillEntry(tester, grams: '250');
       await _waitFor(tester, find.textContaining('250 g · Lunch'));
       expect(find.textContaining('180.5 g'), findsNothing);
+
+      // Trips (P1-03): a bus has no approved factor yet; walking is zero by
+      // the boundary, and the app says so instead of showing a number.
+      await _logTrip(tester, mode: 'City bus', km: '12');
+      await _waitFor(tester, find.textContaining('12 km'));
+      await _logTrip(tester, mode: 'Walking', km: '2,5');
+      await _waitFor(tester, find.textContaining('No fuel emissions'));
 
       await _tap(tester, find.text('Profile'));
       await _waitFor(tester, find.text(email));

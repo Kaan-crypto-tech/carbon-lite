@@ -287,5 +287,54 @@
   "deleteEntry": "Delete entry",
   "deleteEntryBody": "This removes the entry and its result.",
   "delete": "Delete",
-  "mealChoose": "Choose a meal"
+  "mealChoose": "Choose a meal",
+  "logAddTrip": "Add trip",
+  "tripNewTitle": "Add trip",
+  "tripEditTitle": "Correct trip",
+  "tripMode": "How did you travel?",
+  "tripModeChoose": "Choose how you travelled",
+  "tripDistance": "Distance (km)",
+  "tripDistanceInvalid": "Enter kilometres above 0, up to {maximum}, with at most two decimals.",
+  "@tripDistanceInvalid": {
+    "placeholders": {
+      "maximum": {
+        "type": "String"
+      }
+    }
+  },
+  "tripDistanceApproximate": "The distance is an estimate",
+  "tripFuel": "Fuel",
+  "tripFuelChoose": "Choose the fuel",
+  "tripConsumptionLitres": "Fuel use (L per 100 km)",
+  "tripConsumptionKwh": "Energy use (kWh per 100 km)",
+  "tripConsumptionInvalid": "Enter a number from {minimum} to {maximum}.",
+  "@tripConsumptionInvalid": {
+    "placeholders": {
+      "minimum": {
+        "type": "String"
+      },
+      "maximum": {
+        "type": "String"
+      }
+    }
+  },
+  "tripConsumptionUnknown": "I don't know the fuel use",
+  "tripConsumptionHelp": "Your car's trip computer shows it. Without it the trip cannot be calculated.",
+  "tripFromSurvey": "Filled in from your habits survey. Change it if this trip was different.",
+  "tripOccupants": "People in the car, including you",
+  "tripRiders": "People on the motorcycle, including you",
+  "tripShared": "The emissions are shared equally by everyone on board.",
+  "tripActive": "Walking and cycling burn no fuel, so the counted result is zero. Making the bicycle or your food is not part of this number.",
+  "resultNoOperationalEmissions": "No fuel emissions",
+  "resultUnsupportedMode": "Cannot be calculated yet: there is no reliable factor for this mode in Türkiye",
+  "resultMissingConsumption": "Cannot be calculated: the fuel use is not known",
+  "resultMissingChargingEfficiency": "Cannot be calculated yet: charging losses still need a reliable source",
+  "distanceKm": "{km} km",
+  "@distanceKm": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  }
 }
