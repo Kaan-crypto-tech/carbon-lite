@@ -26,6 +26,12 @@ OWNED_TABLES = [
     "private.consent_states",
     "app.survey_responses",
     "app.survey_answers",
+    "app.activities",
+    "app.food_details",
+    "app.activity_revisions",
+    "app.calculation_runs",
+    "app.emission_components",
+    "private.operations",
 ]
 
 
@@ -74,7 +80,7 @@ async def test_every_table_has_row_level_security(admin: AsyncConnection[DictRow
     cursor = await admin.execute(
         "SELECT c.oid::regclass::text AS name FROM pg_class c"
         " JOIN pg_namespace n ON n.oid = c.relnamespace"
-        " WHERE n.nspname IN ('app', 'private') AND c.relkind IN ('r', 'p')"
+        " WHERE n.nspname IN ('app', 'private', 'science') AND c.relkind IN ('r', 'p')"
         " AND NOT c.relrowsecurity"
     )
     assert await cursor.fetchall() == []
@@ -83,7 +89,7 @@ async def test_every_table_has_row_level_security(admin: AsyncConnection[DictRow
 async def test_public_supabase_roles_have_no_access(admin: AsyncConnection[DictRow]) -> None:
     cursor = await admin.execute(
         "SELECT r.name, n.nspname FROM unnest(ARRAY['anon', 'authenticated']) AS r(name)"
-        " CROSS JOIN pg_namespace n WHERE n.nspname IN ('app', 'private')"
+        " CROSS JOIN pg_namespace n WHERE n.nspname IN ('app', 'private', 'science')"
         " AND has_schema_privilege(r.name, n.oid, 'USAGE')"
     )
     assert await cursor.fetchall() == []
