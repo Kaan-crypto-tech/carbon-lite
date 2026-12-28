@@ -7,9 +7,7 @@
   "tabRecommendations": "Tips",
   "tabProfile": "Profile",
   "placeholderHomeTitle": "Your footprint overview",
-  "placeholderHomeBody": "Nothing is calculated yet. Logging food and transport arrives in a later release, and this page will only show numbers that come from your own entries.",
-  "placeholderLogTitle": "Activity log",
-  "placeholderLogBody": "You will be able to record meals and trips here in a later release.",
+  "placeholderHomeBody": "Nothing is added up yet. Daily totals arrive in a later release, and this page will only show numbers that come from your own entries.",
   "placeholderAnalyticsTitle": "Analytics",
   "placeholderAnalyticsBody": "Charts need your logged activity. Until then there is nothing to show, and we do not show made-up numbers.",
   "placeholderRecommendationsTitle": "Recommendations",
@@ -170,5 +168,124 @@
   "unitLPer100km": "L per 100 km",
   "unitKwhPer100km": "kWh per 100 km",
   "unitPeople": "people",
-  "unitPerYear": "flights a year"
+  "unitPerYear": "flights a year",
+  "errorAlreadySaved": "Your first attempt had already been saved. Check the list before you add it again.",
+  "errorDuplicateConsumption": "This food is already logged for this day. A whole-day total and a meal would count it twice. Correct the existing entry instead.",
+  "errorEditWindowClosed": "Entries can only be added or changed for the last seven days. You can still delete older ones.",
+  "errorNotFound": "This entry no longer exists.",
+  "logTitle": "Food log",
+  "logToday": "Today",
+  "logYesterday": "Yesterday",
+  "logPreviousDay": "Previous day",
+  "logNextDay": "Next day",
+  "logEmpty": "Nothing is logged for this day. That means unknown, not zero.",
+  "logAdd": "Add food",
+  "logNoFactors": "Emissions cannot be calculated yet, because the emission factors are still being reviewed. Your entries are kept and will be calculated later.",
+  "foodNewTitle": "Add food",
+  "foodEditTitle": "Correct entry",
+  "foodField": "Food",
+  "foodChoose": "Choose a food",
+  "foodSearch": "Search foods",
+  "foodNoMatch": "No food matches. Choose the closest group, such as “Vegetables (mixed or unknown)”.",
+  "foodDate": "Date",
+  "mealField": "Meal",
+  "mealBreakfast": "Breakfast",
+  "mealLunch": "Lunch",
+  "mealDinner": "Dinner",
+  "mealSnack": "Snack",
+  "mealWholeDay": "Whole day (total)",
+  "unitGrams": "Grams",
+  "unitPortions": "Portions",
+  "amountField": "Amount",
+  "amountInvalid": "Enter a number above 0, up to {maximum}, with at most two decimals.",
+  "@amountInvalid": {
+    "placeholders": {
+      "maximum": {
+        "type": "String"
+      }
+    }
+  },
+  "portionMass": "1 portion = {grams} g",
+  "@portionMass": {
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
+  "gramsOnly": "There is no sourced portion size for this food yet, so enter grams.",
+  "basisRaw": "Weigh it raw, without bones, shells or peel you do not eat.",
+  "basisCooked": "Use the cooked weight, without bones.",
+  "basisAsSold": "Use the weight as you eat or buy it.",
+  "amountApproximate": "This is an estimate",
+  "amountUnusualTitle": "Is this amount right?",
+  "amountUnusualBody": "{amount} is unusually large for one entry.",
+  "@amountUnusualBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "amountUnusualConfirm": "Yes, save",
+  "amountGrams": "{amount} g",
+  "@amountGrams": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "amountPortions": "{count, plural, one{{amount} portion} other{{amount} portions}}",
+  "@amountPortions": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "entrySummary": "{amount} · {meal}",
+  "@entrySummary": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "meal": {
+        "type": "String"
+      }
+    }
+  },
+  "resultEstimate": "≈ {kg} kg CO₂e (estimate)",
+  "@resultEstimate": {
+    "placeholders": {
+      "kg": {
+        "type": "String"
+      }
+    }
+  },
+  "resultMissingFactor": "Cannot be calculated yet",
+  "resultUnspecified": "Cannot be calculated: the food is not specific enough",
+  "resultUnapprovedPortion": "Cannot be calculated yet: the portion size is still being reviewed",
+  "resultSource": "Source: {source} ({geography}, {year})",
+  "@resultSource": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      },
+      "geography": {
+        "type": "String"
+      },
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "openExisting": "Open the existing entry",
+  "deleteEntry": "Delete entry",
+  "deleteEntryBody": "This removes the entry and its result.",
+  "delete": "Delete",
+  "mealChoose": "Choose a meal"
 }

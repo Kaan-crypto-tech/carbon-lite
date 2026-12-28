@@ -1,0 +1,54 @@
+import 'package:carbonlite_api/api.dart' as api;
+import 'package:flutter/widgets.dart';
+import 'package:intl/intl.dart';
+
+import '../../l10n/app_localizations.dart';
+
+String localeName(BuildContext context) =>
+    Localizations.localeOf(context).toString();
+
+String nameText(BuildContext context, api.LocalizedName name) =>
+    Localizations.localeOf(context).languageCode == 'tr' ? name.tr : name.en;
+
+String numberText(BuildContext context, num value, {int decimals = 2}) =>
+    (NumberFormat.decimalPattern(
+      localeName(context),
+    )..maximumFractionDigits = decimals).format(value);
+
+String mealText(AppLocalizations l10n, api.Meal meal) => switch (meal) {
+  api.Meal.breakfast => l10n.mealBreakfast,
+  api.Meal.lunch => l10n.mealLunch,
+  api.Meal.dinner => l10n.mealDinner,
+  api.Meal.snack => l10n.mealSnack,
+  api.Meal.wholeDay => l10n.mealWholeDay,
+};
+
+String amountText(BuildContext context, num amount, api.FoodUnit unit) {
+  final l10n = AppLocalizations.of(context);
+  final number = numberText(context, amount);
+  return unit == api.FoodUnit.portion
+      ? l10n.amountPortions(amount, number)
+      : l10n.amountGrams(number);
+}
+
+String basisText(AppLocalizations l10n, api.FoodBasis basis) => switch (basis) {
+  api.FoodBasis.raw => l10n.basisRaw,
+  api.FoodBasis.cooked => l10n.basisCooked,
+  api.FoodBasis.asSold => l10n.basisAsSold,
+};
+
+/// Says why there is no number, instead of showing zero (REQ-CALC-010).
+String resultText(BuildContext context, api.EstimatedResult result) {
+  final l10n = AppLocalizations.of(context);
+  final kg = result.kgCo2e;
+  if (kg != null) {
+    // Two significant digits: more would suggest a precision we do not have.
+    final decimals = kg >= 10 ? 0 : (kg >= 1 ? 1 : (kg >= 0.1 ? 2 : 3));
+    return l10n.resultEstimate(numberText(context, kg, decimals: decimals));
+  }
+  return switch (result.reason) {
+    api.UncomputableReason.unspecifiedFood => l10n.resultUnspecified,
+    api.UncomputableReason.unapprovedPortion => l10n.resultUnapprovedPortion,
+    api.UncomputableReason.missingFactor || null => l10n.resultMissingFactor,
+  };
+}

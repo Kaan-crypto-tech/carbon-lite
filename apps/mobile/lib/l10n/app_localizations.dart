@@ -140,20 +140,8 @@ abstract class AppLocalizations {
   /// No description provided for @placeholderHomeBody.
   ///
   /// In en, this message translates to:
-  /// **'Nothing is calculated yet. Logging food and transport arrives in a later release, and this page will only show numbers that come from your own entries.'**
+  /// **'Nothing is added up yet. Daily totals arrive in a later release, and this page will only show numbers that come from your own entries.'**
   String get placeholderHomeBody;
-
-  /// No description provided for @placeholderLogTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Activity log'**
-  String get placeholderLogTitle;
-
-  /// No description provided for @placeholderLogBody.
-  ///
-  /// In en, this message translates to:
-  /// **'You will be able to record meals and trips here in a later release.'**
-  String get placeholderLogBody;
 
   /// No description provided for @placeholderAnalyticsTitle.
   ///
@@ -838,6 +826,312 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'flights a year'**
   String get unitPerYear;
+
+  /// No description provided for @errorAlreadySaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your first attempt had already been saved. Check the list before you add it again.'**
+  String get errorAlreadySaved;
+
+  /// No description provided for @errorDuplicateConsumption.
+  ///
+  /// In en, this message translates to:
+  /// **'This food is already logged for this day. A whole-day total and a meal would count it twice. Correct the existing entry instead.'**
+  String get errorDuplicateConsumption;
+
+  /// No description provided for @errorEditWindowClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Entries can only be added or changed for the last seven days. You can still delete older ones.'**
+  String get errorEditWindowClosed;
+
+  /// No description provided for @errorNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This entry no longer exists.'**
+  String get errorNotFound;
+
+  /// No description provided for @logTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Food log'**
+  String get logTitle;
+
+  /// No description provided for @logToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get logToday;
+
+  /// No description provided for @logYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get logYesterday;
+
+  /// No description provided for @logPreviousDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous day'**
+  String get logPreviousDay;
+
+  /// No description provided for @logNextDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Next day'**
+  String get logNextDay;
+
+  /// No description provided for @logEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is logged for this day. That means unknown, not zero.'**
+  String get logEmpty;
+
+  /// No description provided for @logAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add food'**
+  String get logAdd;
+
+  /// No description provided for @logNoFactors.
+  ///
+  /// In en, this message translates to:
+  /// **'Emissions cannot be calculated yet, because the emission factors are still being reviewed. Your entries are kept and will be calculated later.'**
+  String get logNoFactors;
+
+  /// No description provided for @foodNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add food'**
+  String get foodNewTitle;
+
+  /// No description provided for @foodEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct entry'**
+  String get foodEditTitle;
+
+  /// No description provided for @foodField.
+  ///
+  /// In en, this message translates to:
+  /// **'Food'**
+  String get foodField;
+
+  /// No description provided for @foodChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a food'**
+  String get foodChoose;
+
+  /// No description provided for @foodSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search foods'**
+  String get foodSearch;
+
+  /// No description provided for @foodNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No food matches. Choose the closest group, such as “Vegetables (mixed or unknown)”.'**
+  String get foodNoMatch;
+
+  /// No description provided for @foodDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get foodDate;
+
+  /// No description provided for @mealField.
+  ///
+  /// In en, this message translates to:
+  /// **'Meal'**
+  String get mealField;
+
+  /// No description provided for @mealBreakfast.
+  ///
+  /// In en, this message translates to:
+  /// **'Breakfast'**
+  String get mealBreakfast;
+
+  /// No description provided for @mealLunch.
+  ///
+  /// In en, this message translates to:
+  /// **'Lunch'**
+  String get mealLunch;
+
+  /// No description provided for @mealDinner.
+  ///
+  /// In en, this message translates to:
+  /// **'Dinner'**
+  String get mealDinner;
+
+  /// No description provided for @mealSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Snack'**
+  String get mealSnack;
+
+  /// No description provided for @mealWholeDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole day (total)'**
+  String get mealWholeDay;
+
+  /// No description provided for @unitGrams.
+  ///
+  /// In en, this message translates to:
+  /// **'Grams'**
+  String get unitGrams;
+
+  /// No description provided for @unitPortions.
+  ///
+  /// In en, this message translates to:
+  /// **'Portions'**
+  String get unitPortions;
+
+  /// No description provided for @amountField.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get amountField;
+
+  /// No description provided for @amountInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number above 0, up to {maximum}, with at most two decimals.'**
+  String amountInvalid(String maximum);
+
+  /// No description provided for @portionMass.
+  ///
+  /// In en, this message translates to:
+  /// **'1 portion = {grams} g'**
+  String portionMass(String grams);
+
+  /// No description provided for @gramsOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no sourced portion size for this food yet, so enter grams.'**
+  String get gramsOnly;
+
+  /// No description provided for @basisRaw.
+  ///
+  /// In en, this message translates to:
+  /// **'Weigh it raw, without bones, shells or peel you do not eat.'**
+  String get basisRaw;
+
+  /// No description provided for @basisCooked.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the cooked weight, without bones.'**
+  String get basisCooked;
+
+  /// No description provided for @basisAsSold.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the weight as you eat or buy it.'**
+  String get basisAsSold;
+
+  /// No description provided for @amountApproximate.
+  ///
+  /// In en, this message translates to:
+  /// **'This is an estimate'**
+  String get amountApproximate;
+
+  /// No description provided for @amountUnusualTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Is this amount right?'**
+  String get amountUnusualTitle;
+
+  /// No description provided for @amountUnusualBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} is unusually large for one entry.'**
+  String amountUnusualBody(String amount);
+
+  /// No description provided for @amountUnusualConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, save'**
+  String get amountUnusualConfirm;
+
+  /// No description provided for @amountGrams.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} g'**
+  String amountGrams(String amount);
+
+  /// No description provided for @amountPortions.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{amount} portion} other{{amount} portions}}'**
+  String amountPortions(num count, String amount);
+
+  /// No description provided for @entrySummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} · {meal}'**
+  String entrySummary(String amount, String meal);
+
+  /// No description provided for @resultEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'≈ {kg} kg CO₂e (estimate)'**
+  String resultEstimate(String kg);
+
+  /// No description provided for @resultMissingFactor.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot be calculated yet'**
+  String get resultMissingFactor;
+
+  /// No description provided for @resultUnspecified.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot be calculated: the food is not specific enough'**
+  String get resultUnspecified;
+
+  /// No description provided for @resultUnapprovedPortion.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot be calculated yet: the portion size is still being reviewed'**
+  String get resultUnapprovedPortion;
+
+  /// No description provided for @resultSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Source: {source} ({geography}, {year})'**
+  String resultSource(String source, String geography, String year);
+
+  /// No description provided for @openExisting.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the existing entry'**
+  String get openExisting;
+
+  /// No description provided for @deleteEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete entry'**
+  String get deleteEntry;
+
+  /// No description provided for @deleteEntryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This removes the entry and its result.'**
+  String get deleteEntryBody;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @mealChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a meal'**
+  String get mealChoose;
 }
 
 class _AppLocalizationsDelegate

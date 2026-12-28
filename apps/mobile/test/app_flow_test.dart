@@ -288,7 +288,7 @@ void main() {
         );
       }
       expect(find.byType(NavigationDestination), findsNWidgets(5));
-      expect(find.textContaining('Nothing is calculated yet'), findsOneWidget);
+      expect(find.textContaining('Nothing is added up yet'), findsOneWidget);
       await tester.tap(find.text('Analytics'));
       await tester.pumpAndSettle();
       expect(find.textContaining('made-up numbers'), findsOneWidget);

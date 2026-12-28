@@ -23,6 +23,8 @@ class ApiGateway {
     consent = api.ConsentApi(client);
     deletion = api.DeletionApi(client);
     onboarding = api.OnboardingApi(client);
+    catalogs = api.CatalogsApi(client);
+    consumption = api.ConsumptionApi(client);
   }
 
   final AuthRepository _auth;
@@ -32,6 +34,8 @@ class ApiGateway {
   late final api.ConsentApi consent;
   late final api.DeletionApi deletion;
   late final api.OnboardingApi onboarding;
+  late final api.CatalogsApi catalogs;
+  late final api.ConsumptionApi consumption;
 
   Future<T> call<T>(Future<T?> Function() request) async {
     try {

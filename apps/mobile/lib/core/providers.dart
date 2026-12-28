@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'api/account_repository.dart';
 import 'api/api_gateway.dart';
+import 'api/consumption_repository.dart';
 import 'api/onboarding_repository.dart';
 import 'auth/auth_repository.dart';
 import 'config.dart';
@@ -34,6 +35,10 @@ final accountRepositoryProvider = Provider<AccountRepository>(
 
 final onboardingRepositoryProvider = Provider<OnboardingRepository>(
   (ref) => ApiOnboardingRepository(ref.watch(apiGatewayProvider)),
+);
+
+final consumptionRepositoryProvider = Provider<ConsumptionRepository>(
+  (ref) => ApiConsumptionRepository(ref.watch(apiGatewayProvider)),
 );
 
 /// The session, or null when signed out. The router listens to this.

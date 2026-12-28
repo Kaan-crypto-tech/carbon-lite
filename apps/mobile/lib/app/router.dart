@@ -1,3 +1,4 @@
+import 'package:carbonlite_api/api.dart' as api;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -9,6 +10,8 @@ import '../features/auth/sign_in_page.dart';
 import '../features/auth/sign_up_page.dart';
 import '../features/auth/verify_code_page.dart';
 import '../features/auth/welcome_page.dart';
+import '../features/log/food_entry_page.dart';
+import '../features/log/log_tab.dart';
 import '../features/onboarding/setup_page.dart';
 import '../features/placeholders/placeholder_page.dart';
 import '../features/profile/consents_page.dart';
@@ -108,6 +111,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, _) => const EditProfilePage(),
       ),
       GoRoute(
+        path: '/log/food',
+        // Without an entry it creates a new one.
+        builder: (_, state) =>
+            FoodEntryPage(entry: state.extra as api.ActivityResponse?),
+      ),
+      GoRoute(
         path: '/profile/consents',
         builder: (_, _) => const ConsentsPage(),
       ),
@@ -130,19 +139,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             ],
           ),
           StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: '/log',
-                builder: (context, _) {
-                  final l10n = AppLocalizations.of(context);
-                  return PlaceholderPage(
-                    icon: Icons.edit_note_outlined,
-                    title: l10n.placeholderLogTitle,
-                    body: l10n.placeholderLogBody,
-                  );
-                },
-              ),
-            ],
+            routes: [GoRoute(path: '/log', builder: (_, _) => const LogTab())],
           ),
           StatefulShellBranch(
             routes: [

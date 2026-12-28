@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:carbonlite_api/api.dart' as api;
 import 'package:carbonlite/core/api/account_repository.dart';
+import 'package:carbonlite/core/api/consumption_repository.dart';
 import 'package:carbonlite/core/api/onboarding_repository.dart';
 import 'package:carbonlite/core/api/patches.dart';
 import 'package:carbonlite/core/auth/auth_repository.dart';
@@ -11,6 +12,7 @@ import 'package:carbonlite/core/config.dart';
 import 'package:carbonlite/core/failure.dart';
 import 'package:carbonlite/core/providers.dart';
 import 'package:carbonlite/app/app.dart';
+import 'package:carbonlite/features/log/log_providers.dart';
 import 'package:carbonlite/features/onboarding/timezone_providers.dart';
 import 'package:carbonlite/features/survey/survey_draft.dart';
 import 'package:carbonlite/features/survey/survey_providers.dart';
@@ -285,6 +287,162 @@ class FakeOnboarding implements OnboardingRepository {
   }
 }
 
+api.Food _food(
+  String key,
+  String tr,
+  String en,
+  api.FoodBasis basis, [
+  double? portion,
+]) => api.Food(
+  key: key,
+  name: api.LocalizedName(tr: tr, en: en),
+  basis: basis,
+  portionMassG: portion,
+  calculable: false,
+);
+
+/// Behaves like the server: revisions, retries and the double-counting rule.
+class FakeConsumption implements ConsumptionRepository {
+  final entries = <api.ActivityResponse>[];
+  final creates = <api.ActivityCreate>[];
+  final updates = <api.ActivityUpdate>[];
+  final deletes = <String>[];
+  final _operations = <String>{};
+
+  /// Thrown once by the next change, before or after it is stored.
+  AppFailure? failure;
+  bool failAfterSaving = false;
+  AppFailure? listFailure;
+  api.EstimatedResult result = unknownResult;
+
+  static final unknownResult = api.EstimatedResult(
+    status: api.ResultStatus.uncomputable,
+    kgCo2e: null,
+    reason: api.UncomputableReason.missingFactor,
+    factor: null,
+    methodVersion: 1,
+    calculatedAt: DateTime.utc(2026, 12, 21),
+  );
+
+  @override
+  Future<api.FoodCatalog> getFoodCatalog() async => api.FoodCatalog(
+    groups: [
+      api.FoodGroup(
+        key: 'fish_seafood',
+        name: api.LocalizedName(tr: 'Balık', en: 'Fish'),
+        foods: [
+          _food('horse_mackerel', 'İstavrit', 'Horse mackerel', .raw),
+          _food('salmon', 'Somon', 'Salmon', .cooked, 150),
+        ],
+      ),
+      api.FoodGroup(
+        key: 'fruit',
+        name: api.LocalizedName(tr: 'Meyveler', en: 'Fruit'),
+        foods: [_food('apple', 'Elma', 'Apple', .raw, 150)],
+      ),
+    ],
+  );
+
+  void add(
+    String id,
+    api.FoodEntry food, {
+    int revision = 1,
+    DateTime? day,
+    api.EntryProvenance provenance = .userReported,
+  }) {
+    entries
+      ..removeWhere((entry) => entry.id == id)
+      ..add(
+        api.ActivityResponse(
+          id: id,
+          category: .food,
+          localDate: day ?? DateTime.utc(2026, 12, 21),
+          timezone: 'Europe/Istanbul',
+          provenance: provenance,
+          food: api.FoodEntryResponse(
+            foodKey: food.foodKey,
+            meal: food.meal,
+            amount: food.amount,
+            unit: food.unit,
+            massG: food.amount,
+          ),
+          result: result,
+          revision: revision,
+          updatedAt: DateTime.utc(2026, 12, 21),
+        ),
+      );
+  }
+
+  Future<void> _change(String operationId, void Function() apply) async {
+    final pending = failure;
+    failure = null;
+    if (pending != null && !failAfterSaving) throw pending;
+    if (_operations.add(operationId)) apply();
+    if (pending != null) throw pending;
+  }
+
+  @override
+  Future<List<api.ActivityResponse>> list(DateTime start, DateTime end) async {
+    if (listFailure != null) throw listFailure!;
+    return [
+      for (final entry in entries)
+        if (!entry.localDate.isBefore(start) && entry.localDate.isBefore(end))
+          entry,
+    ];
+  }
+
+  @override
+  Future<api.ActivityResponse> create(api.ActivityCreate request) async {
+    creates.add(request);
+    await _change(
+      request.operationId,
+      () => add(
+        request.id,
+        request.food,
+        day: request.localDate,
+        provenance: request.provenance,
+      ),
+    );
+    return entries.last;
+  }
+
+  @override
+  Future<api.ActivityResponse> update(
+    String id,
+    api.ActivityUpdate request,
+  ) async {
+    updates.add(request);
+    final current = entries.singleWhere((entry) => entry.id == id);
+    if (current.revision != request.expectedRevision) {
+      throw const AppFailure(FailureKind.conflict, code: 'REVISION_CONFLICT');
+    }
+    await _change(
+      request.operationId,
+      () => add(
+        id,
+        request.food,
+        revision: current.revision + 1,
+        day: request.localDate,
+        provenance: request.provenance,
+      ),
+    );
+    return entries.last;
+  }
+
+  @override
+  Future<void> delete(
+    String id, {
+    required String operationId,
+    required int expectedRevision,
+  }) async {
+    deletes.add(operationId);
+    await _change(
+      operationId,
+      () => entries.removeWhere((entry) => entry.id == id),
+    );
+  }
+}
+
 /// Keeps the draft encoded, as the device does, so the encoding is tested too.
 class FakeDraftStore implements SurveyDraftStore {
   String? encoded;
@@ -311,6 +469,7 @@ Future<List<Override>> testOverrides({
   required FakeAccount account,
   FakeOnboarding? onboarding,
   FakeDraftStore? drafts,
+  FakeConsumption? consumption,
   Map<String, Object> initialPreferences = const {},
 }) async {
   SharedPreferences.setMockInitialValues(initialPreferences);
@@ -329,6 +488,10 @@ Future<List<Override>> testOverrides({
     onboardingRepositoryProvider.overrideWithValue(
       onboarding ?? FakeOnboarding(),
     ),
+    consumptionRepositoryProvider.overrideWithValue(
+      consumption ?? FakeConsumption(),
+    ),
+    clockProvider.overrideWithValue(() => DateTime(2026, 12, 21, 12)),
     surveyDraftStoreProvider.overrideWithValue(drafts ?? FakeDraftStore()),
     deviceTimezoneProvider.overrideWith((ref) async => 'Europe/Istanbul'),
     availableTimezonesProvider.overrideWith(

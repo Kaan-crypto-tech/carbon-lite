@@ -32,14 +32,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get placeholderHomeBody =>
-      'Nothing is calculated yet. Logging food and transport arrives in a later release, and this page will only show numbers that come from your own entries.';
-
-  @override
-  String get placeholderLogTitle => 'Activity log';
-
-  @override
-  String get placeholderLogBody =>
-      'You will be able to record meals and trips here in a later release.';
+      'Nothing is added up yet. Daily totals arrive in a later release, and this page will only show numbers that come from your own entries.';
 
   @override
   String get placeholderAnalyticsTitle => 'Analytics';
@@ -418,4 +411,189 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get unitPerYear => 'flights a year';
+
+  @override
+  String get errorAlreadySaved =>
+      'Your first attempt had already been saved. Check the list before you add it again.';
+
+  @override
+  String get errorDuplicateConsumption =>
+      'This food is already logged for this day. A whole-day total and a meal would count it twice. Correct the existing entry instead.';
+
+  @override
+  String get errorEditWindowClosed =>
+      'Entries can only be added or changed for the last seven days. You can still delete older ones.';
+
+  @override
+  String get errorNotFound => 'This entry no longer exists.';
+
+  @override
+  String get logTitle => 'Food log';
+
+  @override
+  String get logToday => 'Today';
+
+  @override
+  String get logYesterday => 'Yesterday';
+
+  @override
+  String get logPreviousDay => 'Previous day';
+
+  @override
+  String get logNextDay => 'Next day';
+
+  @override
+  String get logEmpty =>
+      'Nothing is logged for this day. That means unknown, not zero.';
+
+  @override
+  String get logAdd => 'Add food';
+
+  @override
+  String get logNoFactors =>
+      'Emissions cannot be calculated yet, because the emission factors are still being reviewed. Your entries are kept and will be calculated later.';
+
+  @override
+  String get foodNewTitle => 'Add food';
+
+  @override
+  String get foodEditTitle => 'Correct entry';
+
+  @override
+  String get foodField => 'Food';
+
+  @override
+  String get foodChoose => 'Choose a food';
+
+  @override
+  String get foodSearch => 'Search foods';
+
+  @override
+  String get foodNoMatch =>
+      'No food matches. Choose the closest group, such as “Vegetables (mixed or unknown)”.';
+
+  @override
+  String get foodDate => 'Date';
+
+  @override
+  String get mealField => 'Meal';
+
+  @override
+  String get mealBreakfast => 'Breakfast';
+
+  @override
+  String get mealLunch => 'Lunch';
+
+  @override
+  String get mealDinner => 'Dinner';
+
+  @override
+  String get mealSnack => 'Snack';
+
+  @override
+  String get mealWholeDay => 'Whole day (total)';
+
+  @override
+  String get unitGrams => 'Grams';
+
+  @override
+  String get unitPortions => 'Portions';
+
+  @override
+  String get amountField => 'Amount';
+
+  @override
+  String amountInvalid(String maximum) {
+    return 'Enter a number above 0, up to $maximum, with at most two decimals.';
+  }
+
+  @override
+  String portionMass(String grams) {
+    return '1 portion = $grams g';
+  }
+
+  @override
+  String get gramsOnly =>
+      'There is no sourced portion size for this food yet, so enter grams.';
+
+  @override
+  String get basisRaw =>
+      'Weigh it raw, without bones, shells or peel you do not eat.';
+
+  @override
+  String get basisCooked => 'Use the cooked weight, without bones.';
+
+  @override
+  String get basisAsSold => 'Use the weight as you eat or buy it.';
+
+  @override
+  String get amountApproximate => 'This is an estimate';
+
+  @override
+  String get amountUnusualTitle => 'Is this amount right?';
+
+  @override
+  String amountUnusualBody(String amount) {
+    return '$amount is unusually large for one entry.';
+  }
+
+  @override
+  String get amountUnusualConfirm => 'Yes, save';
+
+  @override
+  String amountGrams(String amount) {
+    return '$amount g';
+  }
+
+  @override
+  String amountPortions(num count, String amount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$amount portions',
+      one: '$amount portion',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String entrySummary(String amount, String meal) {
+    return '$amount · $meal';
+  }
+
+  @override
+  String resultEstimate(String kg) {
+    return '≈ $kg kg CO₂e (estimate)';
+  }
+
+  @override
+  String get resultMissingFactor => 'Cannot be calculated yet';
+
+  @override
+  String get resultUnspecified =>
+      'Cannot be calculated: the food is not specific enough';
+
+  @override
+  String get resultUnapprovedPortion =>
+      'Cannot be calculated yet: the portion size is still being reviewed';
+
+  @override
+  String resultSource(String source, String geography, String year) {
+    return 'Source: $source ($geography, $year)';
+  }
+
+  @override
+  String get openExisting => 'Open the existing entry';
+
+  @override
+  String get deleteEntry => 'Delete entry';
+
+  @override
+  String get deleteEntryBody => 'This removes the entry and its result.';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get mealChoose => 'Choose a meal';
 }
