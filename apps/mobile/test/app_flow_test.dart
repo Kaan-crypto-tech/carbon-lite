@@ -70,6 +70,9 @@ Future<void> _tapAfterScroll(WidgetTester tester, Finder target) async {
     200,
     scrollable: find.byType(Scrollable).first,
   );
+  // Visible can mean a sliver at the edge; bring it fully into view.
+  await tester.ensureVisible(target);
+  await tester.pumpAndSettle();
   await tester.tap(target);
   await tester.pumpAndSettle();
 }
@@ -285,7 +288,7 @@ void main() {
         );
       }
       expect(find.byType(NavigationDestination), findsNWidgets(5));
-      expect(find.textContaining('Nothing is calculated yet'), findsOneWidget);
+      expect(find.textContaining('Nothing is added up yet'), findsOneWidget);
       await tester.tap(find.text('Analytics'));
       await tester.pumpAndSettle();
       expect(find.textContaining('made-up numbers'), findsOneWidget);

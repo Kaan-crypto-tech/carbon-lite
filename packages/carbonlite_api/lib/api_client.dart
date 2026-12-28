@@ -183,8 +183,20 @@ class ApiClient {
           return valueString == 'true' || valueString == '1';
         case 'DateTime':
           return value is DateTime ? value : DateTime.tryParse(value);
+        case 'ActivityCreate':
+          return ActivityCreate.fromJson(value);
+        case 'ActivityList':
+          return ActivityList.fromJson(value);
+        case 'ActivityResponse':
+          return ActivityResponse.fromJson(value);
+        case 'ActivityUpdate':
+          return ActivityUpdate.fromJson(value);
         case 'AgeBand':
           return AgeBandTypeTransformer().decode(value);
+        case 'Answer':
+          return Answer.fromJson(value);
+        case 'Condition':
+          return Condition.fromJson(value);
         case 'ConsentDocument':
           return ConsentDocument.fromJson(value);
         case 'ConsentGrant':
@@ -199,12 +211,40 @@ class ApiClient {
           return DeletionRequest.fromJson(value);
         case 'DeletionResponse':
           return DeletionResponse.fromJson(value);
+        case 'EntryProvenance':
+          return EntryProvenanceTypeTransformer().decode(value);
         case 'ErrorBody':
           return ErrorBody.fromJson(value);
         case 'ErrorResponse':
           return ErrorResponse.fromJson(value);
+        case 'EstimatedResult':
+          return EstimatedResult.fromJson(value);
+        case 'FactorReference':
+          return FactorReference.fromJson(value);
+        case 'Food':
+          return Food.fromJson(value);
+        case 'FoodBasis':
+          return FoodBasisTypeTransformer().decode(value);
+        case 'FoodCatalog':
+          return FoodCatalog.fromJson(value);
+        case 'FoodEntry':
+          return FoodEntry.fromJson(value);
+        case 'FoodEntryResponse':
+          return FoodEntryResponse.fromJson(value);
+        case 'FoodGroup':
+          return FoodGroup.fromJson(value);
+        case 'FoodUnit':
+          return FoodUnitTypeTransformer().decode(value);
         case 'Language':
           return LanguageTypeTransformer().decode(value);
+        case 'LocalizedName':
+          return LocalizedName.fromJson(value);
+        case 'LocalizedText':
+          return LocalizedText.fromJson(value);
+        case 'Meal':
+          return MealTypeTransformer().decode(value);
+        case 'Option':
+          return Option.fromJson(value);
         case 'PreferencesResponse':
           return PreferencesResponse.fromJson(value);
         case 'PreferencesUpdate':
@@ -213,10 +253,26 @@ class ApiClient {
           return ProfileResponse.fromJson(value);
         case 'ProfileUpdate':
           return ProfileUpdate.fromJson(value);
+        case 'Question':
+          return Question.fromJson(value);
+        case 'QuestionType':
+          return QuestionTypeTypeTransformer().decode(value);
+        case 'ResponseSubmission':
+          return ResponseSubmission.fromJson(value);
+        case 'ResultStatus':
+          return ResultStatusTypeTransformer().decode(value);
+        case 'Section':
+          return Section.fromJson(value);
         case 'StatusResponse':
           return StatusResponse.fromJson(value);
+        case 'SurveyDefinition':
+          return SurveyDefinition.fromJson(value);
+        case 'SurveyResponse':
+          return SurveyResponse.fromJson(value);
         case 'Theme':
           return ThemeTypeTransformer().decode(value);
+        case 'UncomputableReason':
+          return UncomputableReasonTypeTransformer().decode(value);
         default:
           dynamic match;
           if (value is List && (match = _regList.firstMatch(targetType)?.group(1)) != null) {

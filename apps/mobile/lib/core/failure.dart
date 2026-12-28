@@ -11,6 +11,12 @@ enum FailureKind {
   weakPassword,
   rateLimited,
   conflict,
+
+  /// A retry whose first attempt had already reached the server.
+  alreadySaved,
+  duplicateConsumption,
+  editWindowClosed,
+  notFound,
   validation,
   unavailable,
   cancelled,
@@ -66,7 +72,16 @@ class AppFailure implements Exception {
         return FailureKind.unauthenticated;
       case 'REVISION_CONFLICT':
       case 'CONSENT_DOCUMENT_OUTDATED':
+      case 'SURVEY_DEFINITION_OUTDATED':
         return FailureKind.conflict;
+      case 'IDEMPOTENCY_CONFLICT':
+        return FailureKind.alreadySaved;
+      case 'DUPLICATE_CONSUMPTION':
+        return FailureKind.duplicateConsumption;
+      case 'EDIT_WINDOW_CLOSED':
+        return FailureKind.editWindowClosed;
+      case 'NOT_FOUND':
+        return FailureKind.notFound;
       case 'VALIDATION_ERROR':
       case 'INVALID_REQUEST':
         return FailureKind.validation;
@@ -92,6 +107,9 @@ class AppFailure implements Exception {
 
   /// The revision to reload after a conflict, when the server reported it.
   int? get currentRevision => details?['current_revision'] as int?;
+
+  /// The entry that already covers this food and day, when reported.
+  String? get existingActivityId => details?['existing_activity_id'] as String?;
 
   @override
   String toString() => 'AppFailure($kind, $code)';

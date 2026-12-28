@@ -1,0 +1,19 @@
+from fastapi import APIRouter
+
+from app.core.auth import CurrentPrincipal
+from app.core.database import CurrentDatabase
+from app.core.schemas import AUTHENTICATED_RESPONSES
+from app.modules.science import service
+from app.modules.science.schemas import FoodCatalog
+
+router = APIRouter(prefix="/v1/catalogs", tags=["catalogs"], responses=AUTHENTICATED_RESPONSES)
+
+
+@router.get("/food")
+async def get_food_catalog(
+    principal: CurrentPrincipal,
+    database: CurrentDatabase,
+) -> FoodCatalog:
+    """Foods that can be logged, by group."""
+    async with database.user_transaction(principal) as connection:
+        return await service.food_catalog(connection)

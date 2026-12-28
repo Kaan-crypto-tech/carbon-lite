@@ -39,6 +39,27 @@ Future<void> _scrollAndTap(
   await _tap(tester, finder);
 }
 
+/// One survey screen: tap or type the answer, then go on.
+Future<void> _answer(
+  WidgetTester tester, {
+  String? choose,
+  String? type,
+  String button = 'Next',
+}) async {
+  final list = find.byType(Scrollable).first;
+  if (choose != null) await _scrollAndTap(tester, find.text(choose), list);
+  if (type != null) {
+    await tester.scrollUntilVisible(
+      find.byType(TextField),
+      200,
+      scrollable: list,
+    );
+    await tester.enterText(find.byType(TextField), type);
+    await tester.pump();
+  }
+  await _tap(tester, find.widgetWithText(FilledButton, button));
+}
+
 AppLocalizations _text(WidgetTester tester) =>
     AppLocalizations.of(tester.element(find.byType(Scaffold).first));
 
@@ -63,74 +84,150 @@ Future<String> _confirmationCode(String email) async {
   fail('No confirmation email arrived');
 }
 
+/// From the Log tab: add an apple in grams. On a small screen the keyboard
+/// hides part of the form, so every control is scrolled to first.
+Future<void> _logApple(
+  WidgetTester tester, {
+  required String meal,
+  required String grams,
+}) async {
+  await _tap(tester, find.text('Add food'));
+  await _tap(tester, find.text('Food'));
+  await _waitFor(tester, find.byType(TextField));
+  await tester.enterText(find.byType(TextField), 'elma');
+  await tester.pump();
+  await _tap(tester, find.text('Apple'));
+  await _fillEntry(tester, meal: meal, grams: grams);
+}
+
+Future<void> _fillEntry(
+  WidgetTester tester, {
+  String? meal,
+  required String grams,
+}) async {
+  final form = find.byType(Scrollable).first;
+  if (meal != null) {
+    await _scrollAndTap(
+      tester,
+      find.byWidgetPredicate((w) => w is DropdownButtonFormField),
+      form,
+    );
+    await _tap(tester, find.text(meal).last);
+  }
+  await tester.scrollUntilVisible(
+    find.byType(TextField),
+    200,
+    scrollable: form,
+  );
+  await tester.enterText(find.byType(TextField), grams);
+  await tester.testTextInput.receiveAction(TextInputAction.done);
+  await tester.pump(const Duration(milliseconds: 500));
+  await _scrollAndTap(tester, find.widgetWithText(FilledButton, 'Save'), form);
+}
+
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('sign up, set up, sign out, sign in and delete', (tester) async {
-    final email =
-        'synthetic-${DateTime.now().millisecondsSinceEpoch}@example.test';
-    const password = 'synthetic-only-1';
-    final mainList = find.byType(Scrollable).first;
+  testWidgets(
+    'sign up, set up, survey, sign out, sign in, log food and delete',
+    (tester) async {
+      final email =
+          'synthetic-${DateTime.now().millisecondsSinceEpoch}@example.test';
+      const password = 'synthetic-only-1';
+      final mainList = find.byType(Scrollable).first;
 
-    await app.main();
-    await _waitFor(tester, find.byType(Scaffold));
-    await _waitFor(tester, find.byType(FilledButton));
+      await app.main();
+      await _waitFor(tester, find.byType(Scaffold));
+      await _waitFor(tester, find.byType(FilledButton));
 
-    await _tap(tester, find.text(_text(tester).createAccount));
-    await _tap(tester, find.text(_text(tester).ageBand18Plus));
-    await _tap(tester, find.text(_text(tester).continueAction));
-    await _waitFor(tester, find.byType(TextFormField));
-    await tester.enterText(find.byType(TextFormField).at(0), email);
-    await tester.enterText(find.byType(TextFormField).at(1), password);
-    await _tap(tester, find.byType(FilledButton));
+      await _tap(tester, find.text(_text(tester).createAccount));
+      await _tap(tester, find.text(_text(tester).ageBand18Plus));
+      await _tap(tester, find.text(_text(tester).continueAction));
+      await _waitFor(tester, find.byType(TextFormField));
+      await tester.enterText(find.byType(TextFormField).at(0), email);
+      await tester.enterText(find.byType(TextFormField).at(1), password);
+      await _tap(tester, find.byType(FilledButton));
 
-    await _waitFor(tester, find.text(_text(tester).verifyTitle));
-    final code = await _confirmationCode(email);
-    await tester.enterText(find.byType(TextField), code);
-    await tester.pump();
-    await _tap(tester, find.byType(FilledButton));
+      await _waitFor(tester, find.text(_text(tester).verifyTitle));
+      final code = await _confirmationCode(email);
+      await tester.enterText(find.byType(TextField), code);
+      await tester.pump();
+      await _tap(tester, find.byType(FilledButton));
 
-    await _waitFor(tester, find.text(_text(tester).fieldCountryHint));
-    await _tap(tester, find.text('English'));
-    await _tap(tester, find.text(_text(tester).fieldCountryHint));
-    final turkey = find.textContaining(RegExp(r'^T[uü]rk(ey|iye)$'));
-    await _scrollAndTap(tester, turkey, find.byType(Scrollable).last);
-    await _scrollAndTap(
-      tester,
-      find.widgetWithText(FilledButton, _text(tester).save),
-      mainList,
-    );
+      await _waitFor(tester, find.text(_text(tester).fieldCountryHint));
+      await _tap(tester, find.text('English'));
+      await _tap(tester, find.text(_text(tester).fieldCountryHint));
+      final turkey = find.textContaining(RegExp(r'^T[uü]rk(ey|iye)$'));
+      await _scrollAndTap(tester, turkey, find.byType(Scrollable).last);
+      await _scrollAndTap(
+        tester,
+        find.widgetWithText(FilledButton, _text(tester).save),
+        mainList,
+      );
 
-    // The saved language (English) now applies to the whole app.
-    await _waitFor(tester, find.text('Your footprint overview'));
-    await _tap(tester, find.text('Profile'));
-    // Checked first: reaching the theme buttons may scroll the address away.
-    await _waitFor(tester, find.text(email));
-    await _tap(tester, find.text('Dark'));
-    await _waitFor(
-      tester,
-      find.byWidgetPredicate(
-        (w) => w is MaterialApp && w.themeMode == ThemeMode.dark,
-      ),
-    );
-    await _scrollAndTap(tester, find.text('Sign out'), mainList);
+      // The survey is required before the app opens (REQ-CORE-001). The saved
+      // language (English) already applies.
+      await _waitFor(tester, find.text('Which of these do you usually eat?'));
+      await _answer(tester, choose: 'Chicken');
+      await _answer(tester, type: '3');
+      await _answer(tester, choose: 'A medium amount');
+      await _answer(tester, choose: 'Car');
+      await _answer(tester, type: '10');
+      await _answer(tester, type: '12,5');
+      await _answer(tester, choose: 'Petrol');
+      await _answer(tester, type: '6,5');
+      await _answer(tester, type: '1');
+      await _answer(tester, type: '0');
+      await _answer(tester, choose: "I don't know", button: 'Submit');
 
-    await _waitFor(tester, find.byType(OutlinedButton));
-    await _tap(tester, find.byType(OutlinedButton));
-    await _waitFor(tester, find.byType(TextFormField));
-    await tester.enterText(find.byType(TextFormField).at(0), email);
-    await tester.enterText(find.byType(TextFormField).at(1), password);
-    await _tap(tester, find.byType(FilledButton));
+      await _waitFor(tester, find.text('Your footprint overview'));
+      await _tap(tester, find.text('Profile'));
+      // Checked first: reaching the theme buttons may scroll the address away.
+      await _waitFor(tester, find.text(email));
+      await _tap(tester, find.text('Dark'));
+      await _waitFor(
+        tester,
+        find.byWidgetPredicate(
+          (w) => w is MaterialApp && w.themeMode == ThemeMode.dark,
+        ),
+      );
+      await _scrollAndTap(tester, find.text('Sign out'), mainList);
 
-    // The profile and theme come back from the server.
-    await _waitFor(tester, find.text('Your footprint overview'));
-    final restored = tester.widget<MaterialApp>(find.byType(MaterialApp));
-    expect(restored.themeMode, ThemeMode.dark);
+      await _waitFor(tester, find.byType(OutlinedButton));
+      await _tap(tester, find.byType(OutlinedButton));
+      await _waitFor(tester, find.byType(TextFormField));
+      await tester.enterText(find.byType(TextFormField).at(0), email);
+      await tester.enterText(find.byType(TextFormField).at(1), password);
+      await _tap(tester, find.byType(FilledButton));
 
-    await _tap(tester, find.text('Profile'));
-    await _waitFor(tester, find.text(email));
-    await _scrollAndTap(tester, find.text('Delete account'), mainList);
-    await _tap(tester, find.text('Delete everything'));
-    await _waitFor(tester, find.text(_text(tester).createAccount));
-  });
+      // The profile, theme and submitted survey come back from the server, so
+      // the survey is not asked again.
+      await _waitFor(tester, find.text('Your footprint overview'));
+      final restored = tester.widget<MaterialApp>(find.byType(MaterialApp));
+      expect(restored.themeMode, ThemeMode.dark);
+
+      // Food logging (P1-02): no factor is approved, so the result is unknown.
+      await _tap(tester, find.text('Log'));
+      await _waitFor(tester, find.textContaining('unknown, not zero'));
+      await _logApple(tester, meal: 'Lunch', grams: '180,5');
+      await _waitFor(tester, find.textContaining('180.5 g · Lunch'));
+      expect(find.textContaining('Cannot be calculated yet'), findsWidgets);
+      expect(find.textContaining('CO₂e'), findsNothing);
+
+      // A whole-day total of the same food would count it twice.
+      await _logApple(tester, meal: 'Whole day (total)', grams: '100');
+      await _waitFor(tester, find.textContaining('count it twice'));
+      await _tap(tester, find.text('Open the existing entry'));
+      await _waitFor(tester, find.text('Correct entry'));
+      await _fillEntry(tester, grams: '250');
+      await _waitFor(tester, find.textContaining('250 g · Lunch'));
+      expect(find.textContaining('180.5 g'), findsNothing);
+
+      await _tap(tester, find.text('Profile'));
+      await _waitFor(tester, find.text(email));
+      await _scrollAndTap(tester, find.text('Delete account'), mainList);
+      await _tap(tester, find.text('Delete everything'));
+      await _waitFor(tester, find.text(_text(tester).createAccount));
+    },
+  );
 }

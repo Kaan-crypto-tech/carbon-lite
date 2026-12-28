@@ -12,10 +12,13 @@ from psycopg.rows import DictRow
 
 from tests.database.conftest import PASSWORD, CreateAccount
 from tests.database.test_consent import grant, publish
+from tests.database.test_consumption import correct, log
+from tests.database.test_onboarding import UNKNOWN, submit
 from tests.database.test_profiles import PROFILE
 
 pytestmark = pytest.mark.anyio
 
+ACTIVITY_ID = uuid4()
 ENDPOINTS = [
     ("GET", "/v1/me"),
     ("PATCH", "/v1/me"),
@@ -25,6 +28,14 @@ ENDPOINTS = [
     ("POST", "/v1/consents/telemetry/grant"),
     ("POST", "/v1/consents/telemetry/withdraw"),
     ("POST", "/v1/deletion-requests"),
+    ("GET", "/v1/onboarding/definition"),
+    ("POST", "/v1/onboarding/responses"),
+    ("GET", "/v1/onboarding/responses/current"),
+    ("GET", "/v1/catalogs/food"),
+    ("POST", "/v1/consumption"),
+    ("GET", "/v1/consumption"),
+    ("PATCH", f"/v1/consumption/{ACTIVITY_ID}"),
+    ("DELETE", f"/v1/consumption/{ACTIVITY_ID}"),
 ]
 
 
@@ -32,7 +43,7 @@ async def places_naming(admin: AsyncConnection[DictRow], *values: str) -> set[st
     """Search every table of the relevant schemas for any of the values."""
     cursor = await admin.execute(
         "SELECT schemaname, tablename FROM pg_tables"
-        " WHERE schemaname IN ('app', 'private', 'auth', 'public')"
+        " WHERE schemaname IN ('app', 'private', 'science', 'auth', 'public')"
     )
     found = set()
     for table in await cursor.fetchall():
@@ -50,7 +61,7 @@ async def places_naming(admin: AsyncConnection[DictRow], *values: str) -> set[st
 
 async def test_every_endpoint_needs_a_session(client: AsyncClient, app: FastAPI) -> None:
     documented = {
-        (method.upper(), path.replace("{purpose}", "telemetry"))
+        (method.upper(), path.format(purpose="telemetry", activity_id=ACTIVITY_ID))
         for path, methods in app.openapi()["paths"].items()
         for method in methods
         if path.startswith("/v1/")
@@ -97,6 +108,9 @@ async def test_account_deletion_removes_every_trace(
             await grant(client, account, "telemetry", document),
         ):
             assert response.status_code == 200
+        await submit(client, account, UNKNOWN)
+        entry = await log(client, account)
+        await correct(client, account, entry, amount=50)
     # A record that Auth itself would not remove together with the user.
     await admin.execute(
         "INSERT INTO auth.audit_log_entries (id, payload, created_at, ip_address)"
@@ -110,6 +124,14 @@ async def test_account_deletion_removes_every_trace(
         "app.preferences",
         "private.consent_events",
         "private.consent_states",
+        "app.survey_responses",
+        "app.survey_answers",
+        "app.activities",
+        "app.food_details",
+        "app.activity_revisions",
+        "app.calculation_runs",
+        "app.emission_components",
+        "private.operations",
         "auth.users",
         "auth.sessions",
         "auth.audit_log_entries",

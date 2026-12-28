@@ -133,6 +133,7 @@ def test_rejects_net_credits_bad_versions_and_duplicates() -> None:
 
 def test_application_code_contains_no_factors_and_never_allows_synthetic_ones() -> None:
     """Factors come from the approved registry, not from constants in the code."""
+    registry_loader = Path(app.__path__[0]) / "modules/science/service.py"
     calls = [
         (path, node)
         for path in Path(app.__path__[0]).rglob("*.py")
@@ -143,5 +144,14 @@ def test_application_code_contains_no_factors_and_never_allows_synthetic_ones() 
     for path, call in calls:
         name = call.func.attr if isinstance(call.func, ast.Attribute) else None
         name = call.func.id if isinstance(call.func, ast.Name) else name
-        assert name != "Factor", f"{path} defines a factor"
+        if name == "Factor":
+            assert path == registry_loader, f"{path} defines a factor"
+            # The loader copies database rows. A literal would be an invented value.
+            assert not call.args
+            literals = [
+                k.arg
+                for k in call.keywords
+                if not any(isinstance(n, ast.Name) and n.id == "row" for n in ast.walk(k.value))
+            ]
+            assert not literals, f"{path} sets {literals} without the registry"
         assert all(k.arg != "allow_synthetic" for k in call.keywords), f"{path} allows test factors"

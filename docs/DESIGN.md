@@ -44,6 +44,17 @@ Organize the initial questionnaire into category-based sections. REQ-CORE-001 ta
 
 Use concise questions, suitable input controls, clear units and examples that do not bias answers. Keep validation close to the input. Preserve answers when a user returns to a previous step. The progress calculation must account for conditional questions without misleading jumps. For draft persistence and synchronization, follow the architecture and database policies; protect drafts and avoid storing unnecessary sensitive data.
 
+### 5.1 Onboarding survey v1 (P1-01, 2026-12-17)
+
+The content source is `backend/app/modules/onboarding/definitions/onboarding_v1.json`; the database holds the same published copy. Wording is provisional until usability testing. Food questions may change when P1-02 fixes the food catalog; that would be a new version, and earlier answers keep their version.
+
+| Section | Questions (asked when) |
+|---|---|
+| Food | Usual food groups (multi-choice: beef, lamb, chicken, fish/seafood, eggs, cheese, milk/yoghurt, pulses, grains, vegetables, fruit); for each chosen group, times per week (1–35) and usual amount (small/medium/large) |
+| Transport | Modes used in a typical week (car, motorcycle, taxi, bus, shared minibus, metro/tram, train, ferry, walking, cycling); for each chosen mode, trips per week (1–70) and km per trip (0.1–1000). Car only: fuel (petrol, diesel, LPG, non-plug-in hybrid, electric); L/100 km (1–40) for fuels or kWh/100 km (5–60) for electric; usual occupants including the user (1–9). Everyone: short (<3 h) and long flights in the last 12 months (0–100 each) |
+
+Behaviour decided by the owner on 2026-12-17: the first survey is required before the app opens, and every question offers "I don't know", so nobody is blocked and no answer is invented. Multi-choice questions also offer an explicit "None of these". One question per screen, with category and question progress computed over the questions currently asked, Back that keeps answers, and range or whole-number hints at the field. Unsent answers are kept encrypted on the device for the signed-in account, so the survey resumes after an interruption; they are removed on submit and sign-out. "Update your habits" on the Profile tab opens the survey prefilled with the latest submission (REQ-LOG-003). Not yet built: educational interludes and the mascot (their content and assets are separate tasks), and a measured completion time.
+
 Approximately every 5–10 answered questions, present an optional, category-relevant educational interlude with the original mascot. Provide a visible Continue or Skip action; never block progress behind an animation or timer. Do not count an interlude as an answered survey question. A short fact should have a verified source, appropriate context and no unsupported numerical claims. Keep fact content versioned and localizable. The exact pacing and wording are subject to usability testing. A factual interlude must not reveal the expected answer or prime the next measurement question.
 
 In the research experience, follow the approved protocol: common onboarding, measurement burden, reminders and feedback prompts across arms, with differences restricted to the authorized intervention. If educational content could affect the baseline, suppress it until the protocol permits it, or use identical neutral content in all arms as approved. Record relevant content versions and changes under the protocol. Do not independently introduce an experimental design difference through UX.
@@ -59,6 +70,10 @@ Use category-specific dynamic forms, quick entry, repeat-from-history and favori
 Suggested common flow: choose category → enter relevant activity details → review estimated or reported values → save → see confirmation and updated status. Quick logging should reduce repetitive data entry without silently inventing fields. Repeating a record or selecting a favorite creates a new draft with appropriate defaults; the user can edit date, quantity and other relevant details before saving. Do not clone IDs or accidentally duplicate saved records. Users must be able to inspect and correct prior entries.
 
 Handle invalid input with a clear actionable message; unusual but plausible data may be confirmed under the methodology rules. Show explicit saving, saved, queued offline, sync failure and conflict states. Never present a queued record as confirmed server synchronization. Use server-supported idempotency and conflict handling rather than duplicating business logic in the client.
+
+### 6.1 Food logging v1 (P1-02, 2026-12-21)
+
+The Log tab shows one day, from today back to seven days ago, with "Add food" and that day's entries. The form asks for food (searchable, by survey group), date, meal or whole day, and grams or portions. Portions appear only for foods with a sourced size; the form says whether to weigh the food raw, cooked or as sold. Amounts in portions start as "estimate". Amounts above 1,500 g or 5 portions are confirmed first; these two limits are provisional. Without a result the app says why and never shows zero. After a connection failure the form stays filled and "Save" repeats the same request safely. A change made elsewhere is loaded, not overwritten. If a whole-day total and a meal would count a food twice, the app offers to open the existing entry. Not yet built: favourites, routines, repeating an entry, the offline queue, purchase context and weekly food waste.
 
 ## 7. Estimated inputs and result transparency (DES-008)
 

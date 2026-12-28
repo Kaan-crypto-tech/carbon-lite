@@ -32,14 +32,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get placeholderHomeBody =>
-      'Henüz hesaplanmış bir şey yok. Yemek ve ulaşım kaydı sonraki sürümde gelecek; bu sayfa yalnızca kendi girdilerinden çıkan sayıları gösterecek.';
-
-  @override
-  String get placeholderLogTitle => 'Etkinlik kaydı';
-
-  @override
-  String get placeholderLogBody =>
-      'Öğünlerini ve yolculuklarını sonraki sürümde buradan kaydedebileceksin.';
+      'Henüz toplanmış bir şey yok. Günlük toplamlar sonraki sürümde gelecek; bu sayfa yalnızca kendi girdilerinden çıkan sayıları gösterecek.';
 
   @override
   String get placeholderAnalyticsTitle => 'Analiz';
@@ -339,4 +332,261 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get deleteConfirm => 'Her şeyi sil';
+
+  @override
+  String get surveyTitle => 'Alışkanlıkların';
+
+  @override
+  String get surveyIntro =>
+      'Yaklaşık cevaplar yeterli. Emin değilsen “Bilmiyorum”u seç.';
+
+  @override
+  String surveyProgress(int current, int total) {
+    return 'Soru $current / $total';
+  }
+
+  @override
+  String surveySection(String name, int index, int total) {
+    return '$name · bölüm $index / $total';
+  }
+
+  @override
+  String get surveyUnknown => 'Bilmiyorum';
+
+  @override
+  String get surveyNone => 'Hiçbiri';
+
+  @override
+  String get surveyNext => 'İleri';
+
+  @override
+  String get surveyBack => 'Geri';
+
+  @override
+  String get surveySubmit => 'Gönder';
+
+  @override
+  String surveyRange(String minimum, String maximum) {
+    return '$minimum ile $maximum arasında bir sayı gir';
+  }
+
+  @override
+  String get surveyWholeNumber => 'Tam sayı gir';
+
+  @override
+  String get surveyNumberLabel => 'Cevabın';
+
+  @override
+  String get surveyOutdated =>
+      'Anket güncellendi. Hâlâ geçerli olan cevapların korundu; lütfen diğerlerini kontrol et.';
+
+  @override
+  String get surveySaved => 'Alışkanlıkların kaydedildi.';
+
+  @override
+  String get surveyClose => 'Kapat';
+
+  @override
+  String get habitsUpdate => 'Alışkanlıklarını güncelle';
+
+  @override
+  String get habitsUpdateBody => 'Yemek ve ulaşım cevaplarını gözden geçir';
+
+  @override
+  String get unitPerWeek => 'kez / hafta';
+
+  @override
+  String get unitKm => 'km';
+
+  @override
+  String get unitLPer100km => 'L / 100 km';
+
+  @override
+  String get unitKwhPer100km => 'kWh / 100 km';
+
+  @override
+  String get unitPeople => 'kişi';
+
+  @override
+  String get unitPerYear => 'uçuş / yıl';
+
+  @override
+  String get errorAlreadySaved =>
+      'İlk denemen zaten kaydedilmiş. Yeniden eklemeden önce listeyi kontrol et.';
+
+  @override
+  String get errorDuplicateConsumption =>
+      'Bu yiyecek bu gün için zaten kayıtlı. Günlük toplam ve öğün birlikte iki kez sayılır. Bunun yerine mevcut kaydı düzelt.';
+
+  @override
+  String get errorEditWindowClosed =>
+      'Yalnızca son yedi günün kayıtları eklenebilir veya değiştirilebilir. Daha eskileri silebilirsin.';
+
+  @override
+  String get errorNotFound => 'Bu kayıt artık yok.';
+
+  @override
+  String get logTitle => 'Yemek kaydı';
+
+  @override
+  String get logToday => 'Bugün';
+
+  @override
+  String get logYesterday => 'Dün';
+
+  @override
+  String get logPreviousDay => 'Önceki gün';
+
+  @override
+  String get logNextDay => 'Sonraki gün';
+
+  @override
+  String get logEmpty =>
+      'Bu gün için kayıt yok. Bu, sıfır değil, bilinmiyor demektir.';
+
+  @override
+  String get logAdd => 'Yemek ekle';
+
+  @override
+  String get logNoFactors =>
+      'Emisyonlar henüz hesaplanamıyor, çünkü emisyon faktörleri hâlâ inceleniyor. Kayıtların saklanır ve sonra hesaplanır.';
+
+  @override
+  String get foodNewTitle => 'Yemek ekle';
+
+  @override
+  String get foodEditTitle => 'Kaydı düzelt';
+
+  @override
+  String get foodField => 'Yiyecek';
+
+  @override
+  String get foodChoose => 'Yiyecek seç';
+
+  @override
+  String get foodSearch => 'Yiyecek ara';
+
+  @override
+  String get foodNoMatch =>
+      'Eşleşen yiyecek yok. En yakın grubu seç, örneğin “Sebze (karışık veya bilmiyorum)”.';
+
+  @override
+  String get foodDate => 'Tarih';
+
+  @override
+  String get mealField => 'Öğün';
+
+  @override
+  String get mealBreakfast => 'Kahvaltı';
+
+  @override
+  String get mealLunch => 'Öğle';
+
+  @override
+  String get mealDinner => 'Akşam';
+
+  @override
+  String get mealSnack => 'Ara öğün';
+
+  @override
+  String get mealWholeDay => 'Tüm gün (toplam)';
+
+  @override
+  String get unitGrams => 'Gram';
+
+  @override
+  String get unitPortions => 'Porsiyon';
+
+  @override
+  String get amountField => 'Miktar';
+
+  @override
+  String amountInvalid(String maximum) {
+    return '0\'dan büyük, en fazla $maximum olan bir sayı gir; en çok iki ondalık.';
+  }
+
+  @override
+  String portionMass(String grams) {
+    return '1 porsiyon = $grams g';
+  }
+
+  @override
+  String get gramsOnly =>
+      'Bu yiyecek için henüz kaynaklı bir porsiyon ölçüsü yok; gram gir.';
+
+  @override
+  String get basisRaw =>
+      'Çiğ olarak tart; yemediğin kemik, kabuk gibi kısımları katma.';
+
+  @override
+  String get basisCooked => 'Pişmiş ağırlığını kullan, kemiksiz.';
+
+  @override
+  String get basisAsSold =>
+      'Yediğin veya satın aldığın haldeki ağırlığını kullan.';
+
+  @override
+  String get amountApproximate => 'Bu tahmini bir miktar';
+
+  @override
+  String get amountUnusualTitle => 'Bu miktar doğru mu?';
+
+  @override
+  String amountUnusualBody(String amount) {
+    return '$amount tek bir kayıt için alışılmadık derecede büyük.';
+  }
+
+  @override
+  String get amountUnusualConfirm => 'Evet, kaydet';
+
+  @override
+  String amountGrams(String amount) {
+    return '$amount g';
+  }
+
+  @override
+  String amountPortions(num count, String amount) {
+    return '$amount porsiyon';
+  }
+
+  @override
+  String entrySummary(String amount, String meal) {
+    return '$amount · $meal';
+  }
+
+  @override
+  String resultEstimate(String kg) {
+    return '≈ $kg kg CO₂e (tahmin)';
+  }
+
+  @override
+  String get resultMissingFactor => 'Henüz hesaplanamıyor';
+
+  @override
+  String get resultUnspecified =>
+      'Hesaplanamıyor: yiyecek yeterince belirli değil';
+
+  @override
+  String get resultUnapprovedPortion =>
+      'Henüz hesaplanamıyor: porsiyon ölçüsü hâlâ inceleniyor';
+
+  @override
+  String resultSource(String source, String geography, String year) {
+    return 'Kaynak: $source ($geography, $year)';
+  }
+
+  @override
+  String get openExisting => 'Mevcut kaydı aç';
+
+  @override
+  String get deleteEntry => 'Kaydı sil';
+
+  @override
+  String get deleteEntryBody => 'Bu, kaydı ve sonucunu siler.';
+
+  @override
+  String get delete => 'Sil';
+
+  @override
+  String get mealChoose => 'Bir öğün seç';
 }

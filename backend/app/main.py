@@ -15,8 +15,11 @@ from app.core.errors import register_error_handlers
 from app.core.logging import configure_logging
 from app.core.middleware import RequestContextMiddleware
 from app.modules.consent.router import router as consent_router
+from app.modules.consumption.router import router as consumption_router
 from app.modules.deletion.router import router as deletion_router
+from app.modules.onboarding.router import router as onboarding_router
 from app.modules.profiles.router import router as profiles_router
+from app.modules.science.router import router as science_router
 
 
 def _operation_id(route: APIRoute) -> str:
@@ -55,6 +58,9 @@ def create_app(settings: Settings) -> FastAPI:
     app.include_router(profiles_router)
     app.include_router(consent_router)
     app.include_router(deletion_router)
+    app.include_router(onboarding_router)
+    app.include_router(science_router)
+    app.include_router(consumption_router)
     return app
 
 

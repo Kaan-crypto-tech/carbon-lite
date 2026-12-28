@@ -1,0 +1,67 @@
+import 'package:carbonlite_api/api.dart' as api;
+
+import 'api_gateway.dart';
+
+/// The food catalog and the user's logged entries.
+///
+/// Days are midnight UTC values that stand for a calendar date, so converting
+/// them can never move an entry to another day.
+abstract class ConsumptionRepository {
+  Future<api.FoodCatalog> getFoodCatalog();
+
+  /// Entries from [start] up to, but not including, [end], newest first.
+  Future<List<api.ActivityResponse>> list(DateTime start, DateTime end);
+
+  Future<api.ActivityResponse> create(api.ActivityCreate request);
+
+  Future<api.ActivityResponse> update(String id, api.ActivityUpdate request);
+
+  Future<void> delete(
+    String id, {
+    required String operationId,
+    required int expectedRevision,
+  });
+}
+
+class ApiConsumptionRepository implements ConsumptionRepository {
+  ApiConsumptionRepository(this._gateway);
+
+  final ApiGateway _gateway;
+
+  @override
+  Future<api.FoodCatalog> getFoodCatalog() =>
+      _gateway.call(() => _gateway.catalogs.getFoodCatalog());
+
+  @override
+  Future<List<api.ActivityResponse>> list(DateTime start, DateTime end) async {
+    assert(start.isUtc && end.isUtc, 'days are midnight UTC');
+    final result = await _gateway.call(
+      () => _gateway.consumption.listActivities(start, end),
+    );
+    return result.items;
+  }
+
+  @override
+  Future<api.ActivityResponse> create(api.ActivityCreate request) =>
+      _gateway.call(() => _gateway.consumption.createActivity(request));
+
+  @override
+  Future<api.ActivityResponse> update(String id, api.ActivityUpdate request) =>
+      _gateway.call(() => _gateway.consumption.updateActivity(id, request));
+
+  @override
+  Future<void> delete(
+    String id, {
+    required String operationId,
+    required int expectedRevision,
+  }) async {
+    await _gateway.call(() async {
+      await _gateway.consumption.deleteActivity(
+        id,
+        operationId,
+        expectedRevision,
+      );
+      return true;
+    });
+  }
+}

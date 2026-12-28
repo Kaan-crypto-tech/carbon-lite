@@ -1,6 +1,168 @@
 {
   "components": {
     "schemas": {
+      "ActivityCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "category": {
+            "const": "food",
+            "title": "Category",
+            "type": "string"
+          },
+          "food": {
+            "$ref": "#/components/schemas/FoodEntry"
+          },
+          "id": {
+            "description": "Chosen by the client, so a retry cannot create a duplicate.",
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "local_date": {
+            "format": "date",
+            "title": "Local Date",
+            "type": "string"
+          },
+          "operation_id": {
+            "description": "New for every change. Repeat it unchanged when retrying the same request.",
+            "format": "uuid",
+            "title": "Operation Id",
+            "type": "string"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/EntryProvenance"
+          },
+          "timezone": {
+            "maxLength": 64,
+            "title": "Timezone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation_id",
+          "local_date",
+          "timezone",
+          "provenance",
+          "food",
+          "id",
+          "category"
+        ],
+        "title": "ActivityCreate",
+        "type": "object"
+      },
+      "ActivityList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ActivityResponse"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "ActivityList",
+        "type": "object"
+      },
+      "ActivityResponse": {
+        "properties": {
+          "category": {
+            "const": "food",
+            "title": "Category",
+            "type": "string"
+          },
+          "food": {
+            "$ref": "#/components/schemas/FoodEntryResponse"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "local_date": {
+            "format": "date",
+            "title": "Local Date",
+            "type": "string"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/EntryProvenance"
+          },
+          "result": {
+            "$ref": "#/components/schemas/EstimatedResult"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "timezone": {
+            "title": "Timezone",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "category",
+          "local_date",
+          "timezone",
+          "provenance",
+          "food",
+          "result",
+          "revision",
+          "updated_at"
+        ],
+        "title": "ActivityResponse",
+        "type": "object"
+      },
+      "ActivityUpdate": {
+        "additionalProperties": false,
+        "description": "Replaces every editable field.",
+        "properties": {
+          "expected_revision": {
+            "minimum": 1.0,
+            "title": "Expected Revision",
+            "type": "integer"
+          },
+          "food": {
+            "$ref": "#/components/schemas/FoodEntry"
+          },
+          "local_date": {
+            "format": "date",
+            "title": "Local Date",
+            "type": "string"
+          },
+          "operation_id": {
+            "description": "New for every change. Repeat it unchanged when retrying the same request.",
+            "format": "uuid",
+            "title": "Operation Id",
+            "type": "string"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/EntryProvenance"
+          },
+          "timezone": {
+            "maxLength": 64,
+            "title": "Timezone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation_id",
+          "local_date",
+          "timezone",
+          "provenance",
+          "food",
+          "expected_revision"
+        ],
+        "title": "ActivityUpdate",
+        "type": "object"
+      },
       "AgeBand": {
         "description": "Self-declared. Younger users have no valid choice (REQ-PRIV-001).",
         "enum": [
@@ -9,6 +171,104 @@
         ],
         "title": "AgeBand",
         "type": "string"
+      },
+      "Answer": {
+        "additionalProperties": false,
+        "description": "One answer. Exactly one of choice, choices, number or unknown is given.\n\n`unknown` is \"I don't know\". It is never turned into zero, and an empty\n`choices` list (\"none of these\") is a real answer, unlike `unknown`.",
+        "properties": {
+          "choice": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z][a-z0-9_.]{0,63}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Choice"
+          },
+          "choices": {
+            "anyOf": [
+              {
+                "items": {
+                  "pattern": "^[a-z][a-z0-9_.]{0,63}$",
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Choices"
+          },
+          "item": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z][a-z0-9_.]{0,63}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The option a repeated (for_each) question is about.",
+            "title": "Item"
+          },
+          "number": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Number"
+          },
+          "question_key": {
+            "pattern": "^[a-z][a-z0-9_.]{0,63}$",
+            "title": "Question Key",
+            "type": "string"
+          },
+          "unknown": {
+            "default": false,
+            "title": "Unknown",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "question_key"
+        ],
+        "title": "Answer",
+        "type": "object"
+      },
+      "Condition": {
+        "additionalProperties": false,
+        "description": "Shown only if the earlier question's answer includes one of the options.",
+        "properties": {
+          "any_of": {
+            "items": {
+              "pattern": "^[a-z][a-z0-9_.]{0,63}$",
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Any Of",
+            "type": "array"
+          },
+          "question": {
+            "pattern": "^[a-z][a-z0-9_.]{0,63}$",
+            "title": "Question",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question",
+          "any_of"
+        ],
+        "title": "Condition",
+        "type": "object"
       },
       "ConsentDocument": {
         "properties": {
@@ -179,6 +439,15 @@
         "title": "DeletionResponse",
         "type": "object"
       },
+      "EntryProvenance": {
+        "description": "How sure the user is of the amount. The app never claims a measurement.",
+        "enum": [
+          "user_reported",
+          "approximate"
+        ],
+        "title": "EntryProvenance",
+        "type": "string"
+      },
       "ErrorBody": {
         "properties": {
           "code": {
@@ -226,6 +495,264 @@
         "title": "ErrorResponse",
         "type": "object"
       },
+      "EstimatedResult": {
+        "description": "An estimate, never a measurement. Null emissions are unknown, not zero.",
+        "properties": {
+          "calculated_at": {
+            "format": "date-time",
+            "title": "Calculated At",
+            "type": "string"
+          },
+          "factor": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FactorReference"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kg_co2e": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kg Co2E"
+          },
+          "method_version": {
+            "title": "Method Version",
+            "type": "integer"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UncomputableReason"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/ResultStatus"
+          }
+        },
+        "required": [
+          "status",
+          "kg_co2e",
+          "reason",
+          "factor",
+          "method_version",
+          "calculated_at"
+        ],
+        "title": "EstimatedResult",
+        "type": "object"
+      },
+      "FactorReference": {
+        "description": "Where the emission factor of a result comes from.",
+        "properties": {
+          "geography": {
+            "title": "Geography",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "limitations": {
+            "title": "Limitations",
+            "type": "string"
+          },
+          "reference_year": {
+            "title": "Reference Year",
+            "type": "integer"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key",
+          "version",
+          "source",
+          "geography",
+          "reference_year",
+          "limitations"
+        ],
+        "title": "FactorReference",
+        "type": "object"
+      },
+      "Food": {
+        "properties": {
+          "basis": {
+            "$ref": "#/components/schemas/FoodBasis"
+          },
+          "calculable": {
+            "description": "Whether an approved emission factor is in use.",
+            "title": "Calculable",
+            "type": "boolean"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "name": {
+            "$ref": "#/components/schemas/LocalizedName"
+          },
+          "portion_mass_g": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Grams in one standard portion. Null: enter grams, no portion is sourced.",
+            "title": "Portion Mass G"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "basis",
+          "portion_mass_g",
+          "calculable"
+        ],
+        "title": "Food",
+        "type": "object"
+      },
+      "FoodBasis": {
+        "description": "The state in which the food is weighed.",
+        "enum": [
+          "raw",
+          "cooked",
+          "as_sold"
+        ],
+        "title": "FoodBasis",
+        "type": "string"
+      },
+      "FoodCatalog": {
+        "properties": {
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/FoodGroup"
+            },
+            "title": "Groups",
+            "type": "array"
+          }
+        },
+        "required": [
+          "groups"
+        ],
+        "title": "FoodCatalog",
+        "type": "object"
+      },
+      "FoodEntry": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "description": "At most two decimals.",
+            "exclusiveMinimum": 0.0,
+            "maximum": 10000.0,
+            "title": "Amount",
+            "type": "number"
+          },
+          "food_key": {
+            "pattern": "^[a-z][a-z0-9_]{0,63}$",
+            "title": "Food Key",
+            "type": "string"
+          },
+          "meal": {
+            "$ref": "#/components/schemas/Meal"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/FoodUnit"
+          }
+        },
+        "required": [
+          "food_key",
+          "meal",
+          "amount",
+          "unit"
+        ],
+        "title": "FoodEntry",
+        "type": "object"
+      },
+      "FoodEntryResponse": {
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "number"
+          },
+          "food_key": {
+            "title": "Food Key",
+            "type": "string"
+          },
+          "mass_g": {
+            "title": "Mass G",
+            "type": "number"
+          },
+          "meal": {
+            "$ref": "#/components/schemas/Meal"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/FoodUnit"
+          }
+        },
+        "required": [
+          "food_key",
+          "meal",
+          "amount",
+          "unit",
+          "mass_g"
+        ],
+        "title": "FoodEntryResponse",
+        "type": "object"
+      },
+      "FoodGroup": {
+        "properties": {
+          "foods": {
+            "items": {
+              "$ref": "#/components/schemas/Food"
+            },
+            "title": "Foods",
+            "type": "array"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "name": {
+            "$ref": "#/components/schemas/LocalizedName"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "foods"
+        ],
+        "title": "FoodGroup",
+        "type": "object"
+      },
+      "FoodUnit": {
+        "enum": [
+          "g",
+          "portion"
+        ],
+        "title": "FoodUnit",
+        "type": "string"
+      },
       "Language": {
         "enum": [
           "tr",
@@ -233,6 +760,75 @@
         ],
         "title": "Language",
         "type": "string"
+      },
+      "LocalizedName": {
+        "properties": {
+          "en": {
+            "title": "En",
+            "type": "string"
+          },
+          "tr": {
+            "title": "Tr",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tr",
+          "en"
+        ],
+        "title": "LocalizedName",
+        "type": "object"
+      },
+      "LocalizedText": {
+        "additionalProperties": false,
+        "properties": {
+          "en": {
+            "minLength": 1,
+            "title": "En",
+            "type": "string"
+          },
+          "tr": {
+            "minLength": 1,
+            "title": "Tr",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tr",
+          "en"
+        ],
+        "title": "LocalizedText",
+        "type": "object"
+      },
+      "Meal": {
+        "enum": [
+          "breakfast",
+          "lunch",
+          "dinner",
+          "snack",
+          "whole_day"
+        ],
+        "title": "Meal",
+        "type": "string"
+      },
+      "Option": {
+        "additionalProperties": false,
+        "properties": {
+          "key": {
+            "pattern": "^[a-z][a-z0-9_.]{0,63}$",
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "$ref": "#/components/schemas/LocalizedText"
+          }
+        },
+        "required": [
+          "key",
+          "label"
+        ],
+        "title": "Option",
+        "type": "object"
       },
       "PreferencesResponse": {
         "description": "Defaults are returned with revision 0 until preferences are saved.",
@@ -474,6 +1070,179 @@
         "title": "ProfileUpdate",
         "type": "object"
       },
+      "Question": {
+        "additionalProperties": false,
+        "properties": {
+          "for_each": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z][a-z0-9_.]{0,63}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Asked once for every option chosen in this earlier multi-choice question.",
+            "title": "For Each"
+          },
+          "help": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedText"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "key": {
+            "pattern": "^[a-z][a-z0-9_.]{0,63}$",
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "$ref": "#/components/schemas/LocalizedText"
+          },
+          "maximum": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maximum"
+          },
+          "minimum": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minimum"
+          },
+          "options": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Option"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Options"
+          },
+          "show_if": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Condition"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "type": {
+            "$ref": "#/components/schemas/QuestionType"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          }
+        },
+        "required": [
+          "key",
+          "type",
+          "label"
+        ],
+        "title": "Question",
+        "type": "object"
+      },
+      "QuestionType": {
+        "enum": [
+          "single_choice",
+          "multi_choice",
+          "count",
+          "number"
+        ],
+        "title": "QuestionType",
+        "type": "string"
+      },
+      "ResponseSubmission": {
+        "additionalProperties": false,
+        "properties": {
+          "answers": {
+            "items": {
+              "$ref": "#/components/schemas/Answer"
+            },
+            "maxItems": 500,
+            "title": "Answers",
+            "type": "array"
+          },
+          "definition_id": {
+            "format": "uuid",
+            "title": "Definition Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "definition_id",
+          "answers"
+        ],
+        "title": "ResponseSubmission",
+        "type": "object"
+      },
+      "ResultStatus": {
+        "enum": [
+          "calculated",
+          "uncomputable"
+        ],
+        "title": "ResultStatus",
+        "type": "string"
+      },
+      "Section": {
+        "additionalProperties": false,
+        "properties": {
+          "key": {
+            "pattern": "^[a-z][a-z0-9_.]{0,63}$",
+            "title": "Key",
+            "type": "string"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/Question"
+            },
+            "minItems": 1,
+            "title": "Questions",
+            "type": "array"
+          },
+          "title": {
+            "$ref": "#/components/schemas/LocalizedText"
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "questions"
+        ],
+        "title": "Section",
+        "type": "object"
+      },
       "StatusResponse": {
         "properties": {
           "status": {
@@ -488,6 +1257,92 @@
         "title": "StatusResponse",
         "type": "object"
       },
+      "SurveyDefinition": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "published_at": {
+            "format": "date-time",
+            "title": "Published At",
+            "type": "string"
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/Section"
+            },
+            "minItems": 1,
+            "title": "Sections",
+            "type": "array"
+          },
+          "survey_key": {
+            "pattern": "^[a-z][a-z0-9_.]{0,63}$",
+            "title": "Survey Key",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "survey_key",
+          "version",
+          "sections",
+          "id",
+          "published_at"
+        ],
+        "title": "SurveyDefinition",
+        "type": "object"
+      },
+      "SurveyResponse": {
+        "properties": {
+          "answers": {
+            "items": {
+              "$ref": "#/components/schemas/Answer"
+            },
+            "title": "Answers",
+            "type": "array"
+          },
+          "definition_id": {
+            "format": "uuid",
+            "title": "Definition Id",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "submitted_at": {
+            "format": "date-time",
+            "title": "Submitted At",
+            "type": "string"
+          },
+          "survey_key": {
+            "title": "Survey Key",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "definition_id",
+          "survey_key",
+          "version",
+          "submitted_at",
+          "answers"
+        ],
+        "title": "SurveyResponse",
+        "type": "object"
+      },
       "Theme": {
         "enum": [
           "system",
@@ -495,6 +1350,15 @@
           "dark"
         ],
         "title": "Theme",
+        "type": "string"
+      },
+      "UncomputableReason": {
+        "enum": [
+          "missing_factor",
+          "unspecified_food",
+          "unapproved_portion"
+        ],
+        "title": "UncomputableReason",
         "type": "string"
       }
     },
@@ -563,6 +1427,73 @@
         "summary": "Get Readiness",
         "tags": [
           "health"
+        ]
+      }
+    },
+    "/v1/catalogs/food": {
+      "get": {
+        "description": "Foods that can be logged, by group.",
+        "operationId": "get_food_catalog",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FoodCatalog"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Food Catalog",
+        "tags": [
+          "catalogs"
         ]
       }
     },
@@ -831,6 +1762,411 @@
         "summary": "Withdraw Consent",
         "tags": [
           "consent"
+        ]
+      }
+    },
+    "/v1/consumption": {
+      "get": {
+        "description": "The user's entries in a period, newest first.",
+        "operationId": "list_activities",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "start_date",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "Start Date",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Exclusive. At most 31 days after the start.",
+            "in": "query",
+            "name": "end_date",
+            "required": true,
+            "schema": {
+              "description": "Exclusive. At most 31 days after the start.",
+              "format": "date",
+              "title": "End Date",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActivityList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Activities",
+        "tags": [
+          "consumption"
+        ]
+      },
+      "post": {
+        "description": "Log a food for today or one of the seven days before it.",
+        "operationId": "create_activity",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActivityCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActivityResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Activity",
+        "tags": [
+          "consumption"
+        ]
+      }
+    },
+    "/v1/consumption/{activity_id}": {
+      "delete": {
+        "description": "Delete an entry of any age, with its history and results.",
+        "operationId": "delete_activity",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "activity_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Activity Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "operation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Operation Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "expected_revision",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "title": "Expected Revision",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Activity",
+        "tags": [
+          "consumption"
+        ]
+      },
+      "patch": {
+        "description": "Correct an entry of the last seven days and calculate it again.",
+        "operationId": "update_activity",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "activity_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Activity Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActivityUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActivityResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Activity",
+        "tags": [
+          "consumption"
         ]
       }
     },
@@ -1209,6 +2545,257 @@
         "summary": "Update Preferences",
         "tags": [
           "profile"
+        ]
+      }
+    },
+    "/v1/onboarding/definition": {
+      "get": {
+        "description": "The current published survey with its questions in Turkish and English.",
+        "operationId": "get_definition",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SurveyDefinition"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Definition",
+        "tags": [
+          "onboarding"
+        ]
+      }
+    },
+    "/v1/onboarding/responses": {
+      "post": {
+        "description": "Submit answers to every asked question; \"unknown\" is a valid answer.\n\nThe submission becomes the current answers. Earlier ones are kept.",
+        "operationId": "submit_response",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResponseSubmission"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SurveyResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Submit Response",
+        "tags": [
+          "onboarding"
+        ]
+      }
+    },
+    "/v1/onboarding/responses/current": {
+      "get": {
+        "description": "The latest submitted answers. 404 until the survey has been completed.",
+        "operationId": "get_current_response",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SurveyResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Current Response",
+        "tags": [
+          "onboarding"
         ]
       }
     }

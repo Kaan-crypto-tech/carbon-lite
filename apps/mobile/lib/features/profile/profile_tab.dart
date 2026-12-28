@@ -167,6 +167,13 @@ class _ProfileTabState extends ConsumerState<ProfileTab> {
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => context.push('/profile/edit'),
               ),
+              ListTile(
+                leading: const Icon(Icons.checklist_outlined),
+                title: Text(l10n.habitsUpdate),
+                subtitle: Text(l10n.habitsUpdateBody),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push('/profile/habits'),
+              ),
               const Divider(),
               _Section(l10n.settingsAppearance),
               SegmentedButton<api.Theme>(
