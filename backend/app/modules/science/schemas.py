@@ -34,3 +34,41 @@ class FoodGroup(BaseModel):
 
 class FoodCatalog(BaseModel):
     groups: list[FoodGroup]
+
+
+class TransportKind(StrEnum):
+    """Which formula applies (METHODOLOGY.md, section 5)."""
+
+    CAR = "car"
+    VEHICLE = "vehicle"
+    PASSENGER = "passenger"
+    ACTIVE = "active"
+
+
+class ConsumptionUnit(StrEnum):
+    LITRES_PER_100_KM = "L_per_100km"
+    KWH_PER_100_KM = "kWh_per_100km"
+
+
+class CarFuel(BaseModel):
+    key: str
+    name: LocalizedName
+    consumption_unit: ConsumptionUnit
+    calculable: bool
+
+
+class TransportMode(BaseModel):
+    key: str
+    name: LocalizedName
+    kind: TransportKind
+    max_occupants: int | None = Field(
+        description="Cars and motorcycles: how many people the trip can be shared by."
+    )
+    fuels: list[CarFuel] | None = Field(description="Cars only.")
+    calculable: bool = Field(
+        description="Whether a result is possible now. A car needs a calculable fuel."
+    )
+
+
+class TransportCatalog(BaseModel):
+    modes: list[TransportMode]

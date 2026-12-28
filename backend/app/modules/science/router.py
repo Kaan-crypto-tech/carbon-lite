@@ -3,8 +3,8 @@ from fastapi import APIRouter
 from app.core.auth import CurrentPrincipal
 from app.core.database import CurrentDatabase
 from app.core.schemas import AUTHENTICATED_RESPONSES
-from app.modules.science import service
-from app.modules.science.schemas import FoodCatalog
+from app.modules.science import service, transport
+from app.modules.science.schemas import FoodCatalog, TransportCatalog
 
 router = APIRouter(prefix="/v1/catalogs", tags=["catalogs"], responses=AUTHENTICATED_RESPONSES)
 
@@ -17,3 +17,14 @@ async def get_food_catalog(
     """Foods that can be logged, by group."""
     async with database.user_transaction(principal) as connection:
         return await service.food_catalog(connection)
+
+
+@router.get("/transport")
+async def get_transport_catalog(
+    principal: CurrentPrincipal,
+    database: CurrentDatabase,
+) -> TransportCatalog:
+    """Transport modes and car fuels that can be logged."""
+    async with database.user_transaction(principal) as connection:
+        active = await service.active_factors(connection)
+        return await transport.catalog(connection, active)

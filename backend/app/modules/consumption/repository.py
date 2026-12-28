@@ -12,17 +12,39 @@ _ACTIVITY = """
 SELECT a.id, a.category, a.local_date, a.timezone, a.quantity, a.unit_code, a.provenance,
        a.revision, a.updated_at,
        d.food_key, d.meal, d.mass_g, d.portion_version_id,
+       t.mode, t.distance_km, t.fuel, t.consumption, t.occupants,
        r.id AS run_id, r.factor_set_id, r.method_version, r.calculated_at,
-       c.kg_co2e, c.uncomputable,
+       c.kg_co2e, c.uncomputable, c.method,
        f.factor_key, f.version AS factor_version, f.geography, f.reference_year, f.limitations,
        s.title AS source
 FROM app.activities a
-JOIN app.food_details d ON d.activity_id = a.id
+LEFT JOIN app.food_details d ON d.activity_id = a.id
+LEFT JOIN app.transport_details t ON t.activity_id = a.id
 JOIN app.calculation_runs r ON r.activity_id = a.id AND r.is_current
 JOIN app.emission_components c ON c.run_id = r.id
 LEFT JOIN science.factor_versions f ON f.id = c.factor_version_id
 LEFT JOIN science.sources s ON s.id = f.source_id
 """
+
+# One detail table per category (DB-001). Parent and details change together.
+_INSERT_DETAILS = {
+    "food": "INSERT INTO app.food_details"
+    " (activity_id, user_id, food_key, meal, portion_version_id, mass_g)"
+    " VALUES (%(id)s, app.current_user_id(), %(food_key)s, %(meal)s,"
+    " %(portion_version_id)s, %(mass_g)s)",
+    "transport": "INSERT INTO app.transport_details"
+    " (activity_id, user_id, mode, distance_km, fuel, consumption, occupants)"
+    " VALUES (%(id)s, app.current_user_id(), %(mode)s, %(distance_km)s, %(fuel)s,"
+    " %(consumption)s, %(occupants)s)",
+}
+_UPDATE_DETAILS = {
+    "food": "UPDATE app.food_details SET food_key = %(food_key)s, meal = %(meal)s,"
+    " portion_version_id = %(portion_version_id)s, mass_g = %(mass_g)s"
+    " WHERE activity_id = %(id)s",
+    "transport": "UPDATE app.transport_details SET mode = %(mode)s,"
+    " distance_km = %(distance_km)s, fuel = %(fuel)s, consumption = %(consumption)s,"
+    " occupants = %(occupants)s WHERE activity_id = %(id)s",
+}
 
 
 async def start_operation(connection: Connection, operation_id: UUID, request_hash: str) -> bool:
@@ -80,7 +102,8 @@ async def in_period(connection: Connection, start: date, end: date) -> list[dict
 
 async def lock(connection: Connection, activity_id: UUID) -> dict[str, Any] | None:
     cursor = await connection.execute(
-        "SELECT local_date, revision FROM app.activities WHERE id = %s FOR UPDATE", [activity_id]
+        "SELECT category, local_date, revision FROM app.activities WHERE id = %s FOR UPDATE",
+        [activity_id],
     )
     return await cursor.fetchone()
 
@@ -90,19 +113,13 @@ async def insert(connection: Connection, values: dict[str, Any]) -> bool:
     cursor = await connection.execute(
         "INSERT INTO app.activities"
         " (id, user_id, category, local_date, timezone, quantity, unit_code, provenance)"
-        " VALUES (%(id)s, app.current_user_id(), 'food', %(local_date)s, %(timezone)s,"
+        " VALUES (%(id)s, app.current_user_id(), %(category)s, %(local_date)s, %(timezone)s,"
         " %(quantity)s, %(unit_code)s, %(provenance)s) ON CONFLICT (id) DO NOTHING",
         values,
     )
     if cursor.rowcount == 0:
         return False
-    await connection.execute(
-        "INSERT INTO app.food_details"
-        " (activity_id, user_id, food_key, meal, portion_version_id, mass_g)"
-        " VALUES (%(id)s, app.current_user_id(), %(food_key)s, %(meal)s,"
-        " %(portion_version_id)s, %(mass_g)s)",
-        values,
-    )
+    await connection.execute(_INSERT_DETAILS[values["category"]], values)
     return True
 
 
@@ -118,12 +135,7 @@ async def replace(connection: Connection, values: dict[str, Any], previous: dict
         " revision = revision + 1, updated_at = now() WHERE id = %(id)s",
         values,
     )
-    await connection.execute(
-        "UPDATE app.food_details SET food_key = %(food_key)s, meal = %(meal)s,"
-        " portion_version_id = %(portion_version_id)s, mass_g = %(mass_g)s"
-        " WHERE activity_id = %(id)s",
-        values,
-    )
+    await connection.execute(_UPDATE_DETAILS[values["category"]], values)
 
 
 async def delete(connection: Connection, activity_id: UUID) -> None:
@@ -145,9 +157,10 @@ async def save_result(connection: Connection, values: dict[str, Any]) -> None:
         " FROM app.activities WHERE id = %(activity_id)s RETURNING id, user_id)"
         " INSERT INTO app.emission_components"
         " (run_id, user_id, component_key, category, local_date, quantity, unit, share,"
-        " provenance, factor_version_id, kg_co2e, uncomputable)"
-        " SELECT id, user_id, %(component_key)s, 'food', %(local_date)s, %(quantity)s, %(unit)s,"
-        " %(share)s, %(provenance)s, %(factor_version_id)s, %(kg_co2e)s, %(uncomputable)s"
+        " provenance, factor_version_id, kg_co2e, uncomputable, method)"
+        " SELECT id, user_id, %(component_key)s, %(category)s, %(local_date)s,"
+        " %(quantity)s, %(unit)s, %(share)s, %(provenance)s, %(factor_version_id)s,"
+        " %(kg_co2e)s, %(uncomputable)s, %(method)s"
         " FROM run",
         values,
     )

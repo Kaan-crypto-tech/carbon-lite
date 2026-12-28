@@ -1,10 +1,10 @@
 from datetime import date, datetime
 from decimal import Decimal
 from enum import StrEnum
-from typing import Annotated, Literal
+from typing import Annotated, Self
 from uuid import UUID
 
-from pydantic import AfterValidator, BaseModel, Field, StringConstraints
+from pydantic import AfterValidator, BaseModel, Field, StringConstraints, model_validator
 
 from app.core.schemas import RequestModel
 from app.modules.profiles.schemas import Timezone
@@ -45,7 +45,13 @@ Amount = Annotated[
     Field(gt=0, le=10_000, allow_inf_nan=False, description="At most two decimals."),
     AfterValidator(_two_decimals),
 ]
-FoodKey = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]{0,63}$")]
+Key = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]{0,63}$")]
+FoodKey = Key
+Distance = Annotated[
+    float,
+    Field(gt=0, le=5_000, allow_inf_nan=False, description="Kilometres, at most two decimals."),
+    AfterValidator(_two_decimals),
+]
 
 
 class FoodEntry(RequestModel):
@@ -55,6 +61,27 @@ class FoodEntry(RequestModel):
     unit: FoodUnit
 
 
+class Category(StrEnum):
+    FOOD = "food"
+    TRANSPORT = "transport"
+
+
+class TransportEntry(RequestModel):
+    mode: Key
+    distance_km: Distance
+    fuel: Key | None = Field(default=None, description="Cars only.")
+    consumption: float | None = Field(
+        default=None,
+        gt=0,
+        le=60,
+        allow_inf_nan=False,
+        description="Cars only, per 100 km in the fuel's unit. Null: not known.",
+    )
+    occupants: int | None = Field(
+        default=None, ge=1, le=9, description="People in the car or on the motorcycle."
+    )
+
+
 class ActivityFields(RequestModel):
     operation_id: UUID = Field(
         description="New for every change. Repeat it unchanged when retrying the same request."
@@ -62,12 +89,29 @@ class ActivityFields(RequestModel):
     local_date: date
     timezone: Timezone
     provenance: EntryProvenance
-    food: FoodEntry
+    food: FoodEntry | None = None
+    transport: TransportEntry | None = None
+
+    @model_validator(mode="after")
+    def _one_entry(self) -> Self:
+        if (self.food is None) == (self.transport is None):
+            raise ValueError("give exactly one of food or transport")
+        return self
+
+    @property
+    def entry_category(self) -> Category:
+        return Category.FOOD if self.food is not None else Category.TRANSPORT
 
 
 class ActivityCreate(ActivityFields):
     id: UUID = Field(description="Chosen by the client, so a retry cannot create a duplicate.")
-    category: Literal["food"]
+    category: Category = Field(description="Names the entry that is given.")
+
+    @model_validator(mode="after")
+    def _category_matches(self) -> Self:
+        if self.category != self.entry_category:
+            raise ValueError("the category does not match the entry")
+        return self
 
 
 class ActivityUpdate(ActivityFields):
@@ -84,6 +128,14 @@ class FoodEntryResponse(BaseModel):
     mass_g: float
 
 
+class TransportEntryResponse(BaseModel):
+    mode: str
+    distance_km: float
+    fuel: str | None
+    consumption: float | None
+    occupants: int | None
+
+
 class ResultStatus(StrEnum):
     CALCULATED = "calculated"
     UNCOMPUTABLE = "uncomputable"
@@ -93,6 +145,16 @@ class UncomputableReason(StrEnum):
     MISSING_FACTOR = "missing_factor"
     UNSPECIFIED_FOOD = "unspecified_food"
     UNAPPROVED_PORTION = "unapproved_portion"
+    UNSUPPORTED_MODE = "unsupported_mode"
+    MISSING_FUEL_CONSUMPTION = "missing_fuel_consumption"
+    MISSING_CHARGING_EFFICIENCY = "missing_charging_efficiency"
+
+
+class CalculationMethod(StrEnum):
+    EMISSION_FACTOR = "emission_factor"
+    # Walking and cycling burn no fuel within the boundary (MET-011). This does
+    # not claim that their whole life cycle is free of emissions.
+    NO_OPERATIONAL_EMISSIONS = "no_operational_emissions"
 
 
 class FactorReference(BaseModel):
@@ -110,6 +172,7 @@ class EstimatedResult(BaseModel):
     """An estimate, never a measurement. Null emissions are unknown, not zero."""
 
     status: ResultStatus
+    method: CalculationMethod
     kg_co2e: float | None
     reason: UncomputableReason | None
     factor: FactorReference | None
@@ -119,11 +182,12 @@ class EstimatedResult(BaseModel):
 
 class ActivityResponse(BaseModel):
     id: UUID
-    category: Literal["food"]
+    category: Category
     local_date: date
     timezone: str
     provenance: EntryProvenance
-    food: FoodEntryResponse
+    food: FoodEntryResponse | None
+    transport: TransportEntryResponse | None
     result: EstimatedResult
     revision: int
     updated_at: datetime
