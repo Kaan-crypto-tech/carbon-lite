@@ -78,6 +78,8 @@ P1-02 (food logging; REQ-FOOD-001/003, REQ-LOG-002, REQ-ACCOUNT-003, REQ-DATA-00
 
 P1-03 source review started on 2026-12-28. [TRANSPORT-FACTOR-CANDIDATES.md](evidence/TRANSPORT-FACTOR-CANDIDATES.md) proposes the official ETKB electricity factor and UK DESNZ 2026 proxies for fuels, buses, taxis, motorcycles, ferries and flights, and finds no usable factor for metro, tram, electric train or dolmuş. The owner accepted the sources and methods the same day, with UK proxies for buses, taxis, motorcycles and ferries shown with a limitation note, and electric cars uncomputable until a charging efficiency is sourced. No factor value is approved yet.
 
+P1-03 (trip logging; REQ-TRANS-002 to 005, REQ-TRANS-007 logging only, REQ-CALC-001/007/010, REQ-SCI-005/008, REQ-ACCOUNT-003, REQ-NFR-007; MET-011 to 013 and 015) is written on branch `feature/p1-03-transport-logging`, on top of the unmerged P1-01, P1-02 and the transport source review. Status on 2026-12-28: `scripts/check.sh backend mobile secrets database` pass (241 backend tests with the database, 98.6% coverage; 108 Flutter tests, `flutter analyze` and formatting; no leaks). On the Huawei STK-L21 with Android 10, `scripts/run_mobile_dev.sh --test` passed: the account flow with food logging as before, then a city bus trip (shown as not yet calculated) and a walking trip (shown as no fuel emissions). Car trips, motorcycles and trip corrections were tested in widget and database tests only. No transport factor is approved, so only walking and cycling show a result. Flights and savings against another mode are planned as P1-03b.
+
 ### Phase 0 exit gate evidence (2026-12-16)
 
 | Exit criterion | Evidence | Not checked |
