@@ -71,6 +71,10 @@ Suggested common flow: choose category → enter relevant activity details → r
 
 Handle invalid input with a clear actionable message; unusual but plausible data may be confirmed under the methodology rules. Show explicit saving, saved, queued offline, sync failure and conflict states. Never present a queued record as confirmed server synchronization. Use server-supported idempotency and conflict handling rather than duplicating business logic in the client.
 
+### 6.1 Food logging v1 (P1-02, 2026-12-21)
+
+The Log tab shows one day, from today back to seven days ago, with "Add food" and that day's entries. The form asks for food (searchable, by survey group), date, meal or whole day, and grams or portions. Portions appear only for foods with a sourced size; the form says whether to weigh the food raw, cooked or as sold. Amounts in portions start as "estimate". Amounts above 1,500 g or 5 portions are confirmed first; these two limits are provisional. Without a result the app says why and never shows zero. After a connection failure the form stays filled and "Save" repeats the same request safely. A change made elsewhere is loaded, not overwritten. If a whole-day total and a meal would count a food twice, the app offers to open the existing entry. Not yet built: favourites, routines, repeating an entry, the offline queue, purchase context and weekly food waste.
+
 ## 7. Estimated inputs and result transparency (DES-008)
 
 Clearly distinguish user-reported, measured, estimated and missing values. For an ML-estimated quantity, display an Estimate label, a short truthful explanation and an easy way to confirm or correct it. A confirmation of an estimate does not make it a direct measurement; preserve provenance as specified in the data model. If a model is unavailable or unreliable, use only the approved fallback and label its origin. If no justified value exists, display that an estimate is unavailable.

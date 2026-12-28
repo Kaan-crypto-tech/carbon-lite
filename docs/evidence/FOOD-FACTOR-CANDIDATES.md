@@ -88,22 +88,22 @@ Notes:
 
 ## 3. Portions
 
-Source: Ministry of Health of Türkiye, *Turkey Dietary Guidelines 2015 (TÜBER)*, publication 1046, Ankara 2016 (English edition), PDF pages 149–151, 181, 183 and 208.
+Source: Ministry of Health of Türkiye, *Turkey Dietary Guidelines 2015 (TÜBER)*, publication 1046, Ankara 2016 (English edition), PDF pages 138, 139, 149–151, 181, 183 and 208.
 
 | Food | Standard portion | Basis |
 |---|---|---|
 | Red meat, poultry | 80 g | Cooked |
 | Fish / shrimp and other sea products | 150 g / 100 g | Cooked |
-| Eggs | 100 g (2 small eggs) | Not stated |
+| Eggs | 50 g for one egg (100 g is the standard portion of two) | Not stated |
 | White cheese / kashar | 60 g / 40 g | As eaten |
-| Milk, yoghurt | 240 mL | As eaten |
+| Milk, yoghurt | 240 mL; Table 9.7 also gives yoghurt as 240 g | As eaten |
 | Pulses | 130 g | Cooked (50 g raw) |
 | Bread | 50 g | As eaten |
-| Rice, pasta / bulgur | 30 g / 25 g | Raw |
-| Vegetables | 150 g (75 g for leafy) | Raw or cooked |
+| Rice / pasta / bulgur | 90 g / 75 g / 90 g | Cooked (30 g / 30 g / 25 g raw) |
+| Vegetables | 150 g (75 g for raw leafy, 90 g for potato) | Raw or cooked, edible part |
 | Fruit | 150 g | Fresh |
 
-These are dietary reference portions, not measurements of what people eat. The publication allows quotation with a reference but forbids reproducing it, so only single values are cited. A 2022 edition exists; its portion table was not found and should be compared before approval. The survey's small, medium and large amounts have no gram values yet.
+These are dietary reference portions, not measurements of what people eat. The publication allows quotation with a reference but forbids reproducing it, so only single values are cited. The app offers no portion where the basis would not match the factor (raw fish, mussels, shrimp), where no size was found (mozzarella, lemon), for milk (volume), or for cabbage (not clearly leafy in the source). A 2022 edition exists; its portion table was not found and should be compared before approval. The survey's small, medium and large amounts have no gram values yet.
 
 ## 4. Why not AGRIBALYSE 4
 
@@ -155,6 +155,7 @@ These decisions choose the source and method. They do not approve the individual
 
 ## 7. Before activation
 
+- Portions are already in the database, marked unapproved. An entry in portions gives no result until its portion is approved.
 - Second person checks each value, code and stage sum against ADEME's file (MET-005, REQ-SCI-009).
 - Ask ADEME (agribalyse@ademe.fr) to confirm the AR6 GWP100 basis of version 3.2.
 - Compare with the official version 4 file.
