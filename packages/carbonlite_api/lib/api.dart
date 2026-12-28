@@ -28,12 +28,18 @@ part 'auth/oauth.dart';
 part 'auth/http_basic_auth.dart';
 part 'auth/http_bearer_auth.dart';
 
+part 'api/catalogs_api.dart';
 part 'api/consent_api.dart';
+part 'api/consumption_api.dart';
 part 'api/deletion_api.dart';
 part 'api/health_api.dart';
 part 'api/onboarding_api.dart';
 part 'api/profile_api.dart';
 
+part 'model/activity_create.dart';
+part 'model/activity_list.dart';
+part 'model/activity_response.dart';
+part 'model/activity_update.dart';
 part 'model/age_band.dart';
 part 'model/answer.dart';
 part 'model/condition.dart';
@@ -44,10 +50,22 @@ part 'model/consent_purpose.dart';
 part 'model/consent_response.dart';
 part 'model/deletion_request.dart';
 part 'model/deletion_response.dart';
+part 'model/entry_provenance.dart';
 part 'model/error_body.dart';
 part 'model/error_response.dart';
+part 'model/estimated_result.dart';
+part 'model/factor_reference.dart';
+part 'model/food.dart';
+part 'model/food_basis.dart';
+part 'model/food_catalog.dart';
+part 'model/food_entry.dart';
+part 'model/food_entry_response.dart';
+part 'model/food_group.dart';
+part 'model/food_unit.dart';
 part 'model/language.dart';
+part 'model/localized_name.dart';
 part 'model/localized_text.dart';
+part 'model/meal.dart';
 part 'model/option.dart';
 part 'model/preferences_response.dart';
 part 'model/preferences_update.dart';
@@ -56,11 +74,13 @@ part 'model/profile_update.dart';
 part 'model/question.dart';
 part 'model/question_type.dart';
 part 'model/response_submission.dart';
+part 'model/result_status.dart';
 part 'model/section.dart';
 part 'model/status_response.dart';
 part 'model/survey_definition.dart';
 part 'model/survey_response.dart';
 part 'model/theme.dart';
+part 'model/uncomputable_reason.dart';
 
 
 /// An [ApiClient] instance that uses the default values obtained from

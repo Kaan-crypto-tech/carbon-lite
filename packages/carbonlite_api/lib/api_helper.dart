@@ -61,14 +61,32 @@ String parameterToString(dynamic value) {
   if (value is ConsentPurpose) {
     return ConsentPurposeTypeTransformer().encode(value).toString();
   }
+  if (value is EntryProvenance) {
+    return EntryProvenanceTypeTransformer().encode(value).toString();
+  }
+  if (value is FoodBasis) {
+    return FoodBasisTypeTransformer().encode(value).toString();
+  }
+  if (value is FoodUnit) {
+    return FoodUnitTypeTransformer().encode(value).toString();
+  }
   if (value is Language) {
     return LanguageTypeTransformer().encode(value).toString();
+  }
+  if (value is Meal) {
+    return MealTypeTransformer().encode(value).toString();
   }
   if (value is QuestionType) {
     return QuestionTypeTypeTransformer().encode(value).toString();
   }
+  if (value is ResultStatus) {
+    return ResultStatusTypeTransformer().encode(value).toString();
+  }
   if (value is Theme) {
     return ThemeTypeTransformer().encode(value).toString();
+  }
+  if (value is UncomputableReason) {
+    return UncomputableReasonTypeTransformer().encode(value).toString();
   }
   return value.toString();
 }

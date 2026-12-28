@@ -47,16 +47,13 @@ import 'package:carbonlite_api/api.dart';
 // String yourTokenGeneratorFunction() { ... }
 //defaultApiClient.getAuthentication<HttpBearerAuth>('HTTPBearer').setAccessToken(yourTokenGeneratorFunction);
 
-final api_instance = ConsentApi();
-final purpose = ; // ConsentPurpose | 
-final consentGrant = ConsentGrant(); // ConsentGrant | 
-final locale = ; // Language | 
+final api_instance = CatalogsApi();
 
 try {
-    final result = api_instance.grantConsent(purpose, consentGrant, locale);
+    final result = api_instance.getFoodCatalog();
     print(result);
 } catch (e) {
-    print('Exception when calling ConsentApi->grantConsent: $e\n');
+    print('Exception when calling CatalogsApi->getFoodCatalog: $e\n');
 }
 
 ```
@@ -67,9 +64,14 @@ All URIs are relative to *http://localhost*
 
 Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
+*CatalogsApi* | [**getFoodCatalog**](doc//CatalogsApi.md#getfoodcatalog) | **GET** /v1/catalogs/food | Get Food Catalog
 *ConsentApi* | [**grantConsent**](doc//ConsentApi.md#grantconsent) | **POST** /v1/consents/{purpose}/grant | Grant Consent
 *ConsentApi* | [**listConsents**](doc//ConsentApi.md#listconsents) | **GET** /v1/consents | List Consents
 *ConsentApi* | [**withdrawConsent**](doc//ConsentApi.md#withdrawconsent) | **POST** /v1/consents/{purpose}/withdraw | Withdraw Consent
+*ConsumptionApi* | [**createActivity**](doc//ConsumptionApi.md#createactivity) | **POST** /v1/consumption | Create Activity
+*ConsumptionApi* | [**deleteActivity**](doc//ConsumptionApi.md#deleteactivity) | **DELETE** /v1/consumption/{activity_id} | Delete Activity
+*ConsumptionApi* | [**listActivities**](doc//ConsumptionApi.md#listactivities) | **GET** /v1/consumption | List Activities
+*ConsumptionApi* | [**updateActivity**](doc//ConsumptionApi.md#updateactivity) | **PATCH** /v1/consumption/{activity_id} | Update Activity
 *DeletionApi* | [**requestDeletion**](doc//DeletionApi.md#requestdeletion) | **POST** /v1/deletion-requests | Request Deletion
 *HealthApi* | [**getHealth**](doc//HealthApi.md#gethealth) | **GET** /health | Get Health
 *HealthApi* | [**getReadiness**](doc//HealthApi.md#getreadiness) | **GET** /ready | Get Readiness
@@ -84,6 +86,10 @@ Class | Method | HTTP request | Description
 
 ## Documentation For Models
 
+ - [ActivityCreate](doc//ActivityCreate.md)
+ - [ActivityList](doc//ActivityList.md)
+ - [ActivityResponse](doc//ActivityResponse.md)
+ - [ActivityUpdate](doc//ActivityUpdate.md)
  - [AgeBand](doc//AgeBand.md)
  - [Answer](doc//Answer.md)
  - [Condition](doc//Condition.md)
@@ -94,10 +100,22 @@ Class | Method | HTTP request | Description
  - [ConsentResponse](doc//ConsentResponse.md)
  - [DeletionRequest](doc//DeletionRequest.md)
  - [DeletionResponse](doc//DeletionResponse.md)
+ - [EntryProvenance](doc//EntryProvenance.md)
  - [ErrorBody](doc//ErrorBody.md)
  - [ErrorResponse](doc//ErrorResponse.md)
+ - [EstimatedResult](doc//EstimatedResult.md)
+ - [FactorReference](doc//FactorReference.md)
+ - [Food](doc//Food.md)
+ - [FoodBasis](doc//FoodBasis.md)
+ - [FoodCatalog](doc//FoodCatalog.md)
+ - [FoodEntry](doc//FoodEntry.md)
+ - [FoodEntryResponse](doc//FoodEntryResponse.md)
+ - [FoodGroup](doc//FoodGroup.md)
+ - [FoodUnit](doc//FoodUnit.md)
  - [Language](doc//Language.md)
+ - [LocalizedName](doc//LocalizedName.md)
  - [LocalizedText](doc//LocalizedText.md)
+ - [Meal](doc//Meal.md)
  - [Option](doc//Option.md)
  - [PreferencesResponse](doc//PreferencesResponse.md)
  - [PreferencesUpdate](doc//PreferencesUpdate.md)
@@ -106,11 +124,13 @@ Class | Method | HTTP request | Description
  - [Question](doc//Question.md)
  - [QuestionType](doc//QuestionType.md)
  - [ResponseSubmission](doc//ResponseSubmission.md)
+ - [ResultStatus](doc//ResultStatus.md)
  - [Section](doc//Section.md)
  - [StatusResponse](doc//StatusResponse.md)
  - [SurveyDefinition](doc//SurveyDefinition.md)
  - [SurveyResponse](doc//SurveyResponse.md)
  - [Theme](doc//Theme.md)
+ - [UncomputableReason](doc//UncomputableReason.md)
 
 
 ## Documentation For Authorization
