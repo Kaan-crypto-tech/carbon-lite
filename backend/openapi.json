@@ -5,12 +5,18 @@
         "additionalProperties": false,
         "properties": {
           "category": {
-            "const": "food",
-            "title": "Category",
-            "type": "string"
+            "$ref": "#/components/schemas/Category",
+            "description": "Names the entry that is given."
           },
           "food": {
-            "$ref": "#/components/schemas/FoodEntry"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FoodEntry"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "id": {
             "description": "Chosen by the client, so a retry cannot create a duplicate.",
@@ -36,6 +42,16 @@
             "maxLength": 64,
             "title": "Timezone",
             "type": "string"
+          },
+          "transport": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TransportEntry"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -43,7 +59,6 @@
           "local_date",
           "timezone",
           "provenance",
-          "food",
           "id",
           "category"
         ],
@@ -69,12 +84,17 @@
       "ActivityResponse": {
         "properties": {
           "category": {
-            "const": "food",
-            "title": "Category",
-            "type": "string"
+            "$ref": "#/components/schemas/Category"
           },
           "food": {
-            "$ref": "#/components/schemas/FoodEntryResponse"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FoodEntryResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "id": {
             "format": "uuid",
@@ -100,6 +120,16 @@
             "title": "Timezone",
             "type": "string"
           },
+          "transport": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TransportEntryResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "updated_at": {
             "format": "date-time",
             "title": "Updated At",
@@ -113,6 +143,7 @@
           "timezone",
           "provenance",
           "food",
+          "transport",
           "result",
           "revision",
           "updated_at"
@@ -130,7 +161,14 @@
             "type": "integer"
           },
           "food": {
-            "$ref": "#/components/schemas/FoodEntry"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FoodEntry"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "local_date": {
             "format": "date",
@@ -150,6 +188,16 @@
             "maxLength": 64,
             "title": "Timezone",
             "type": "string"
+          },
+          "transport": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TransportEntry"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -157,7 +205,6 @@
           "local_date",
           "timezone",
           "provenance",
-          "food",
           "expected_revision"
         ],
         "title": "ActivityUpdate",
@@ -243,6 +290,48 @@
         ],
         "title": "Answer",
         "type": "object"
+      },
+      "CalculationMethod": {
+        "enum": [
+          "emission_factor",
+          "no_operational_emissions"
+        ],
+        "title": "CalculationMethod",
+        "type": "string"
+      },
+      "CarFuel": {
+        "properties": {
+          "calculable": {
+            "title": "Calculable",
+            "type": "boolean"
+          },
+          "consumption_unit": {
+            "$ref": "#/components/schemas/ConsumptionUnit"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "name": {
+            "$ref": "#/components/schemas/LocalizedName"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "consumption_unit",
+          "calculable"
+        ],
+        "title": "CarFuel",
+        "type": "object"
+      },
+      "Category": {
+        "enum": [
+          "food",
+          "transport"
+        ],
+        "title": "Category",
+        "type": "string"
       },
       "Condition": {
         "additionalProperties": false,
@@ -391,6 +480,14 @@
         "title": "ConsentResponse",
         "type": "object"
       },
+      "ConsumptionUnit": {
+        "enum": [
+          "L_per_100km",
+          "kWh_per_100km"
+        ],
+        "title": "ConsumptionUnit",
+        "type": "string"
+      },
       "DeletionRequest": {
         "additionalProperties": false,
         "properties": {
@@ -524,6 +621,9 @@
             ],
             "title": "Kg Co2E"
           },
+          "method": {
+            "$ref": "#/components/schemas/CalculationMethod"
+          },
           "method_version": {
             "title": "Method Version",
             "type": "integer"
@@ -544,6 +644,7 @@
         },
         "required": [
           "status",
+          "method",
           "kg_co2e",
           "reason",
           "factor",
@@ -1352,11 +1453,215 @@
         "title": "Theme",
         "type": "string"
       },
+      "TransportCatalog": {
+        "properties": {
+          "modes": {
+            "items": {
+              "$ref": "#/components/schemas/TransportMode"
+            },
+            "title": "Modes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "modes"
+        ],
+        "title": "TransportCatalog",
+        "type": "object"
+      },
+      "TransportEntry": {
+        "additionalProperties": false,
+        "properties": {
+          "consumption": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 60.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Cars only, per 100 km in the fuel's unit. Null: not known.",
+            "title": "Consumption"
+          },
+          "distance_km": {
+            "description": "Kilometres, at most two decimals.",
+            "exclusiveMinimum": 0.0,
+            "maximum": 5000.0,
+            "title": "Distance Km",
+            "type": "number"
+          },
+          "fuel": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z][a-z0-9_]{0,63}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Cars only.",
+            "title": "Fuel"
+          },
+          "mode": {
+            "pattern": "^[a-z][a-z0-9_]{0,63}$",
+            "title": "Mode",
+            "type": "string"
+          },
+          "occupants": {
+            "anyOf": [
+              {
+                "maximum": 9.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "People in the car or on the motorcycle.",
+            "title": "Occupants"
+          }
+        },
+        "required": [
+          "mode",
+          "distance_km"
+        ],
+        "title": "TransportEntry",
+        "type": "object"
+      },
+      "TransportEntryResponse": {
+        "properties": {
+          "consumption": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consumption"
+          },
+          "distance_km": {
+            "title": "Distance Km",
+            "type": "number"
+          },
+          "fuel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fuel"
+          },
+          "mode": {
+            "title": "Mode",
+            "type": "string"
+          },
+          "occupants": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Occupants"
+          }
+        },
+        "required": [
+          "mode",
+          "distance_km",
+          "fuel",
+          "consumption",
+          "occupants"
+        ],
+        "title": "TransportEntryResponse",
+        "type": "object"
+      },
+      "TransportKind": {
+        "description": "Which formula applies (METHODOLOGY.md, section 5).",
+        "enum": [
+          "car",
+          "vehicle",
+          "passenger",
+          "active"
+        ],
+        "title": "TransportKind",
+        "type": "string"
+      },
+      "TransportMode": {
+        "properties": {
+          "calculable": {
+            "description": "Whether a result is possible now. A car needs a calculable fuel.",
+            "title": "Calculable",
+            "type": "boolean"
+          },
+          "fuels": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/CarFuel"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Cars only.",
+            "title": "Fuels"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/TransportKind"
+          },
+          "max_occupants": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Cars and motorcycles: how many people the trip can be shared by.",
+            "title": "Max Occupants"
+          },
+          "name": {
+            "$ref": "#/components/schemas/LocalizedName"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "kind",
+          "max_occupants",
+          "fuels",
+          "calculable"
+        ],
+        "title": "TransportMode",
+        "type": "object"
+      },
       "UncomputableReason": {
         "enum": [
           "missing_factor",
           "unspecified_food",
-          "unapproved_portion"
+          "unapproved_portion",
+          "unsupported_mode",
+          "missing_fuel_consumption",
+          "missing_charging_efficiency"
         ],
         "title": "UncomputableReason",
         "type": "string"
@@ -1492,6 +1797,73 @@
           }
         ],
         "summary": "Get Food Catalog",
+        "tags": [
+          "catalogs"
+        ]
+      }
+    },
+    "/v1/catalogs/transport": {
+      "get": {
+        "description": "Transport modes and car fuels that can be logged.",
+        "operationId": "get_transport_catalog",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransportCatalog"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Transport Catalog",
         "tags": [
           "catalogs"
         ]

@@ -69,7 +69,7 @@ final _amountField = find.byType(TextField);
 final _save = find.widgetWithText(FilledButton, 'Save');
 
 Future<void> _fillApple(WidgetTester tester, String grams) async {
-  await _tap(tester, find.text('Add food'));
+  await _tap(tester, find.text('Add food').first);
   await _chooseFood(tester, 'Apple');
   await _chooseMeal(tester, 'Lunch');
   await tester.enterText(_amountField, grams);
@@ -163,8 +163,8 @@ void main() {
       await _tap(tester, _save);
 
       final sent = consumption.creates.single;
-      expect(sent.food.amount, 180.5);
-      expect(sent.food.unit, api.FoodUnit.g);
+      expect(sent.food!.amount, 180.5);
+      expect(sent.food!.unit, api.FoodUnit.g);
       expect(sent.provenance, api.EntryProvenance.userReported);
       expect(sent.timezone, 'Europe/Istanbul');
       expect(sent.toJson()['local_date'], '2026-12-21');
@@ -178,7 +178,7 @@ void main() {
     ) async {
       final consumption = FakeConsumption();
       await _openLog(tester, consumption);
-      await _tap(tester, find.text('Add food'));
+      await _tap(tester, find.text('Add food').first);
       await _chooseFood(tester, 'Salmon');
       await _tap(tester, find.text('Portions'));
       expect(find.text('1 portion = 150 g'), findsOneWidget);
@@ -194,14 +194,14 @@ void main() {
       await tester.enterText(_amountField, '1');
       await _tap(tester, _save);
       final sent = consumption.creates.single;
-      expect(sent.food.unit, api.FoodUnit.portion);
+      expect(sent.food!.unit, api.FoodUnit.portion);
       expect(sent.provenance, api.EntryProvenance.approximate);
     });
 
     testWidgets('an incomplete form is explained and not sent', (tester) async {
       final consumption = FakeConsumption();
       await _openLog(tester, consumption);
-      await _tap(tester, find.text('Add food'));
+      await _tap(tester, find.text('Add food').first);
       await _tap(tester, _save);
       expect(find.text('Choose a meal'), findsOneWidget);
       expect(find.textContaining('Enter a number above 0'), findsOneWidget);
@@ -278,6 +278,7 @@ void main() {
       final consumption = FakeConsumption()
         ..result = api.EstimatedResult(
           status: api.ResultStatus.calculated,
+          method: api.CalculationMethod.emissionFactor,
           kgCo2e: 0.1234,
           reason: null,
           factor: api.FactorReference(
@@ -317,7 +318,7 @@ void main() {
       await _tap(tester, _save);
       expect(find.textContaining('changed somewhere else'), findsOneWidget);
       expect(find.text('333'), findsOneWidget);
-      expect(consumption.entries.single.food.amount, 333);
+      expect(consumption.entries.single.food!.amount, 333);
     });
 
     testWidgets('deletes after confirming', (tester) async {

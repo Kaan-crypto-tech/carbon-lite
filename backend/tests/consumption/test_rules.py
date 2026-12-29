@@ -71,3 +71,33 @@ def test_refuses_invalid_entries(food: dict[str, Any]) -> None:
 def test_a_client_cannot_claim_a_measurement() -> None:
     with pytest.raises(ValidationError):
         ActivityCreate.model_validate(request() | {"provenance": "measured"})
+
+
+def trip(**transport: Any) -> dict[str, Any]:  # noqa: ANN401 - may be invalid on purpose
+    body = request()
+    del body["food"]
+    return body | {
+        "category": "transport",
+        "transport": {"mode": "bus", "distance_km": 12.5} | transport,
+    }
+
+
+def test_accepts_a_trip() -> None:
+    assert ActivityCreate.model_validate(trip()).transport is not None
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"transport": {"mode": "bus", "distance_km": 0}},
+        {"transport": {"mode": "bus", "distance_km": 5001}},
+        {"transport": {"mode": "bus", "distance_km": 1.001}},
+        {"transport": {"mode": "car", "distance_km": 1, "occupants": 0}},
+        {"transport": {"mode": "car", "distance_km": 1, "consumption": -1}},
+        {"category": "food"},
+        {"food": {"food_key": "apple", "meal": "snack", "amount": 1, "unit": "g"}},
+    ],
+)
+def test_refuses_invalid_trips(change: dict[str, Any]) -> None:
+    with pytest.raises(ValidationError):
+        ActivityCreate.model_validate(trip() | change)

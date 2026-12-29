@@ -195,6 +195,12 @@ class ApiClient {
           return AgeBandTypeTransformer().decode(value);
         case 'Answer':
           return Answer.fromJson(value);
+        case 'CalculationMethod':
+          return CalculationMethodTypeTransformer().decode(value);
+        case 'CarFuel':
+          return CarFuel.fromJson(value);
+        case 'Category':
+          return CategoryTypeTransformer().decode(value);
         case 'Condition':
           return Condition.fromJson(value);
         case 'ConsentDocument':
@@ -207,6 +213,8 @@ class ApiClient {
           return ConsentPurposeTypeTransformer().decode(value);
         case 'ConsentResponse':
           return ConsentResponse.fromJson(value);
+        case 'ConsumptionUnit':
+          return ConsumptionUnitTypeTransformer().decode(value);
         case 'DeletionRequest':
           return DeletionRequest.fromJson(value);
         case 'DeletionResponse':
@@ -271,6 +279,16 @@ class ApiClient {
           return SurveyResponse.fromJson(value);
         case 'Theme':
           return ThemeTypeTransformer().decode(value);
+        case 'TransportCatalog':
+          return TransportCatalog.fromJson(value);
+        case 'TransportEntry':
+          return TransportEntry.fromJson(value);
+        case 'TransportEntryResponse':
+          return TransportEntryResponse.fromJson(value);
+        case 'TransportKind':
+          return TransportKindTypeTransformer().decode(value);
+        case 'TransportMode':
+          return TransportMode.fromJson(value);
         case 'UncomputableReason':
           return UncomputableReasonTypeTransformer().decode(value);
         default:

@@ -12,6 +12,7 @@ import '../features/auth/verify_code_page.dart';
 import '../features/auth/welcome_page.dart';
 import '../features/log/food_entry_page.dart';
 import '../features/log/log_tab.dart';
+import '../features/log/trip_entry_page.dart';
 import '../features/onboarding/setup_page.dart';
 import '../features/placeholders/placeholder_page.dart';
 import '../features/profile/consents_page.dart';
@@ -115,6 +116,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         // Without an entry it creates a new one.
         builder: (_, state) =>
             FoodEntryPage(entry: state.extra as api.ActivityResponse?),
+      ),
+      GoRoute(
+        path: '/log/trip',
+        builder: (_, state) =>
+            TripEntryPage(entry: state.extra as api.ActivityResponse?),
       ),
       GoRoute(
         path: '/profile/consents',

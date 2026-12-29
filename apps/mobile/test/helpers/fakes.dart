@@ -317,6 +317,7 @@ class FakeConsumption implements ConsumptionRepository {
 
   static final unknownResult = api.EstimatedResult(
     status: api.ResultStatus.uncomputable,
+    method: api.CalculationMethod.emissionFactor,
     kgCo2e: null,
     reason: api.UncomputableReason.missingFactor,
     factor: null,
@@ -343,9 +344,63 @@ class FakeConsumption implements ConsumptionRepository {
     ],
   );
 
+  @override
+  Future<api.TransportCatalog> getTransportCatalog() async => transportCatalog;
+
+  static final petrol = api.CarFuel(
+    key: 'petrol',
+    name: api.LocalizedName(tr: 'Benzin', en: 'Petrol'),
+    consumptionUnit: api.ConsumptionUnit.lPer100km,
+    calculable: false,
+  );
+  static final electric = api.CarFuel(
+    key: 'electric',
+    name: api.LocalizedName(tr: 'Elektrik', en: 'Electric'),
+    consumptionUnit: api.ConsumptionUnit.kWhPer100km,
+    calculable: false,
+  );
+
+  api.TransportCatalog transportCatalog = api.TransportCatalog(
+    modes: [
+      api.TransportMode(
+        key: 'car',
+        name: api.LocalizedName(tr: 'Araba', en: 'Car'),
+        kind: api.TransportKind.car,
+        maxOccupants: 9,
+        fuels: [petrol, electric],
+        calculable: false,
+      ),
+      api.TransportMode(
+        key: 'motorcycle',
+        name: api.LocalizedName(tr: 'Motosiklet', en: 'Motorcycle'),
+        kind: api.TransportKind.vehicle,
+        maxOccupants: 2,
+        fuels: null,
+        calculable: false,
+      ),
+      api.TransportMode(
+        key: 'bus',
+        name: api.LocalizedName(tr: 'Şehir içi otobüs', en: 'City bus'),
+        kind: api.TransportKind.passenger,
+        maxOccupants: null,
+        fuels: null,
+        calculable: false,
+      ),
+      api.TransportMode(
+        key: 'walking',
+        name: api.LocalizedName(tr: 'Yürüme', en: 'Walking'),
+        kind: api.TransportKind.active,
+        maxOccupants: null,
+        fuels: null,
+        calculable: true,
+      ),
+    ],
+  );
+
+  /// Stores a food entry or a trip, as the server would return it.
   void add(
     String id,
-    api.FoodEntry food, {
+    Object detail, {
     int revision = 1,
     DateTime? day,
     api.EntryProvenance provenance = .userReported,
@@ -355,17 +410,30 @@ class FakeConsumption implements ConsumptionRepository {
       ..add(
         api.ActivityResponse(
           id: id,
-          category: .food,
           localDate: day ?? DateTime.utc(2026, 12, 21),
           timezone: 'Europe/Istanbul',
           provenance: provenance,
-          food: api.FoodEntryResponse(
-            foodKey: food.foodKey,
-            meal: food.meal,
-            amount: food.amount,
-            unit: food.unit,
-            massG: food.amount,
-          ),
+          category: detail is api.FoodEntry
+              ? api.Category.food
+              : api.Category.transport,
+          food: detail is api.FoodEntry
+              ? api.FoodEntryResponse(
+                  foodKey: detail.foodKey,
+                  meal: detail.meal,
+                  amount: detail.amount,
+                  unit: detail.unit,
+                  massG: detail.amount,
+                )
+              : null,
+          transport: detail is api.TransportEntry
+              ? api.TransportEntryResponse(
+                  mode: detail.mode,
+                  distanceKm: detail.distanceKm,
+                  fuel: detail.fuel,
+                  consumption: detail.consumption,
+                  occupants: detail.occupants,
+                )
+              : null,
           result: result,
           revision: revision,
           updatedAt: DateTime.utc(2026, 12, 21),
@@ -398,7 +466,7 @@ class FakeConsumption implements ConsumptionRepository {
       request.operationId,
       () => add(
         request.id,
-        request.food,
+        (request.food ?? request.transport)!,
         day: request.localDate,
         provenance: request.provenance,
       ),
@@ -420,7 +488,7 @@ class FakeConsumption implements ConsumptionRepository {
       request.operationId,
       () => add(
         id,
-        request.food,
+        (request.food ?? request.transport)!,
         revision: current.revision + 1,
         day: request.localDate,
         provenance: request.provenance,

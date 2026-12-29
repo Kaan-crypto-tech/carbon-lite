@@ -41,6 +41,9 @@ String basisText(AppLocalizations l10n, api.FoodBasis basis) => switch (basis) {
 String resultText(BuildContext context, api.EstimatedResult result) {
   final l10n = AppLocalizations.of(context);
   final kg = result.kgCo2e;
+  if (result.method == api.CalculationMethod.noOperationalEmissions) {
+    return l10n.resultNoOperationalEmissions;
+  }
   if (kg != null) {
     // Two significant digits: more would suggest a precision we do not have.
     final decimals = kg >= 10 ? 0 : (kg >= 1 ? 1 : (kg >= 0.1 ? 2 : 3));
@@ -49,6 +52,21 @@ String resultText(BuildContext context, api.EstimatedResult result) {
   return switch (result.reason) {
     api.UncomputableReason.unspecifiedFood => l10n.resultUnspecified,
     api.UncomputableReason.unapprovedPortion => l10n.resultUnapprovedPortion,
+    api.UncomputableReason.unsupportedMode => l10n.resultUnsupportedMode,
+    api.UncomputableReason.missingFuelConsumption =>
+      l10n.resultMissingConsumption,
+    api.UncomputableReason.missingChargingEfficiency =>
+      l10n.resultMissingChargingEfficiency,
     api.UncomputableReason.missingFactor || null => l10n.resultMissingFactor,
   };
 }
+
+/// A stored number as the user would type it again.
+String numberInput(num value) =>
+    value == value.roundToDouble() ? '${value.round()}' : '$value';
+
+String dayText(BuildContext context, DateTime day) =>
+    DateFormat.yMMMEd(localeName(context)).format(day);
+
+String distanceText(BuildContext context, num km) =>
+    AppLocalizations.of(context).distanceKm(numberText(context, km));

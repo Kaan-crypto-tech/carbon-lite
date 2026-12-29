@@ -4,9 +4,7 @@ Emission factors here are invented. They are marked synthetic, which the
 application refuses; only the `synthetic_factors` fixture lets them through.
 """
 
-from collections.abc import AsyncIterator, Awaitable, Callable
 from datetime import UTC, date, datetime, timedelta
-from functools import partial
 from typing import Any
 from uuid import uuid4
 
@@ -19,14 +17,11 @@ from psycopg.rows import DictRow
 from app.core.auth import TokenVerifier
 from app.core.config import Settings
 from app.core.database import Database
-from app.modules.carbon.factors import FactorSet
-from app.modules.science import service as science
-from tests.database.conftest import Account, CreateAccount
+from tests.database.conftest import Account, Activate, CreateAccount
 
 pytestmark = pytest.mark.anyio
 
 type Json = dict[str, Any]
-type Activate = Callable[[dict[str, tuple[str, str]]], Awaitable[None]]
 
 
 def today() -> date:
@@ -91,58 +86,6 @@ async def entries(client: AsyncClient, account: Account) -> list[Json]:
 
 def code(response: Response) -> tuple[int, str]:
     return response.status_code, response.json()["error"]["code"]
-
-
-@pytest.fixture
-async def activate(admin: AsyncConnection[DictRow]) -> AsyncIterator[Activate]:
-    """Put a set of invented factors in use, and none when the test ends."""
-
-    async def use(values: dict[str, tuple[str, str]]) -> None:
-        cursor = await admin.execute("SELECT id FROM science.sources LIMIT 1")
-        source = await cursor.fetchone()
-        assert source is not None
-        cursor = await admin.execute(
-            "INSERT INTO science.factor_sets (key, approved_by, approved_on)"
-            " VALUES (%s, 'synthetic', '2000-01-01') RETURNING id",
-            (f"synthetic-{uuid4().hex}",),
-        )
-        factor_set = await cursor.fetchone()
-        assert factor_set is not None
-        for key, (value, basis) in values.items():
-            cursor = await admin.execute(
-                "INSERT INTO science.factor_versions (factor_key, version, value, unit, activity,"
-                " status, geography, reference_year, source_id, source_locator, boundary,"
-                " gwp_basis, methodology, limitations, approved_by, approved_on)"
-                " SELECT %(key)s::text, coalesce(max(version), 0) + 1, %(value)s, 'kg',"
-                " %(activity)s, 'synthetic', 'nowhere', 2000, %(source)s, 'none', 'none',"
-                " 'AR6 GWP100', 'none', 'Invented for tests', 'synthetic', '2000-01-01'"
-                " FROM science.factor_versions WHERE factor_key = %(key)s RETURNING id",
-                {
-                    "key": key,
-                    "value": value,
-                    "activity": f"food_mass_{basis}",
-                    "source": source["id"],
-                },
-            )
-            version = await cursor.fetchone()
-            assert version is not None
-            await admin.execute(
-                "INSERT INTO science.factor_set_members VALUES (%s, %s, %s)",
-                (factor_set["id"], key, version["id"]),
-            )
-        await admin.execute(
-            "INSERT INTO science.factor_set_activations (factor_set_id) VALUES (%s)",
-            (factor_set["id"],),
-        )
-
-    yield use
-    await admin.execute("INSERT INTO science.factor_set_activations (factor_set_id) VALUES (NULL)")
-
-
-@pytest.fixture
-def synthetic_factors(monkeypatch: pytest.MonkeyPatch, activate: Activate) -> Activate:
-    monkeypatch.setattr(science, "FactorSet", partial(FactorSet, allow_synthetic=True))
-    return activate
 
 
 async def test_the_catalog_lists_foods_without_claiming_a_factor(

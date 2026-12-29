@@ -14,17 +14,19 @@ class ActivityCreate {
   /// Returns a new [ActivityCreate] instance.
   ActivityCreate({
     required this.category,
-    required this.food,
+    this.food,
     required this.id,
     required this.localDate,
     required this.operationId,
     required this.provenance,
     required this.timezone,
+    this.transport,
   });
 
-  ActivityCreateCategoryEnum category;
+  /// Names the entry that is given.
+  Category category;
 
-  FoodEntry food;
+  FoodEntry? food;
 
   /// Chosen by the client, so a retry cannot create a duplicate.
   String id;
@@ -38,6 +40,8 @@ class ActivityCreate {
 
   String timezone;
 
+  TransportEntry? transport;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is ActivityCreate &&
     other.category == category &&
@@ -46,31 +50,42 @@ class ActivityCreate {
     other.localDate == localDate &&
     other.operationId == operationId &&
     other.provenance == provenance &&
-    other.timezone == timezone;
+    other.timezone == timezone &&
+    other.transport == transport;
 
   @override
   int get hashCode =>
     // ignore: unnecessary_parenthesis
     (category.hashCode) +
-    (food.hashCode) +
+    (food == null ? 0 : food!.hashCode) +
     (id.hashCode) +
     (localDate.hashCode) +
     (operationId.hashCode) +
     (provenance.hashCode) +
-    (timezone.hashCode);
+    (timezone.hashCode) +
+    (transport == null ? 0 : transport!.hashCode);
 
   @override
-  String toString() => 'ActivityCreate[category=$category, food=$food, id=$id, localDate=$localDate, operationId=$operationId, provenance=$provenance, timezone=$timezone]';
+  String toString() => 'ActivityCreate[category=$category, food=$food, id=$id, localDate=$localDate, operationId=$operationId, provenance=$provenance, timezone=$timezone, transport=$transport]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
       json[r'category'] = this.category;
+    if (this.food != null) {
       json[r'food'] = this.food;
+    } else {
+      json[r'food'] = null;
+    }
       json[r'id'] = this.id;
       json[r'local_date'] = _dateFormatter.format(this.localDate);
       json[r'operation_id'] = this.operationId;
       json[r'provenance'] = this.provenance;
       json[r'timezone'] = this.timezone;
+    if (this.transport != null) {
+      json[r'transport'] = this.transport;
+    } else {
+      json[r'transport'] = null;
+    }
     return json;
   }
 
@@ -87,8 +102,6 @@ class ActivityCreate {
       assert(() {
         assert(json.containsKey(r'category'), 'Required key "ActivityCreate[category]" is missing from JSON.');
         assert(json[r'category'] != null, 'Required key "ActivityCreate[category]" has a null value in JSON.');
-        assert(json.containsKey(r'food'), 'Required key "ActivityCreate[food]" is missing from JSON.');
-        assert(json[r'food'] != null, 'Required key "ActivityCreate[food]" has a null value in JSON.');
         assert(json.containsKey(r'id'), 'Required key "ActivityCreate[id]" is missing from JSON.');
         assert(json[r'id'] != null, 'Required key "ActivityCreate[id]" has a null value in JSON.');
         assert(json.containsKey(r'local_date'), 'Required key "ActivityCreate[local_date]" is missing from JSON.');
@@ -103,13 +116,14 @@ class ActivityCreate {
       }());
 
       return ActivityCreate(
-        category: ActivityCreateCategoryEnum.fromJson(json[r'category'])!,
-        food: FoodEntry.fromJson(json[r'food'])!,
+        category: Category.fromJson(json[r'category'])!,
+        food: FoodEntry.fromJson(json[r'food']),
         id: mapValueOfType<String>(json, r'id')!,
         localDate: mapDateTime(json, r'local_date', r'')!,
         operationId: mapValueOfType<String>(json, r'operation_id')!,
         provenance: EntryProvenance.fromJson(json[r'provenance'])!,
         timezone: mapValueOfType<String>(json, r'timezone')!,
+        transport: TransportEntry.fromJson(json[r'transport']),
       );
     }
     return null;
@@ -158,7 +172,6 @@ class ActivityCreate {
   /// The list of required keys that must be present in a JSON.
   static const requiredKeys = <String>{
     'category',
-    'food',
     'id',
     'local_date',
     'operation_id',
@@ -166,80 +179,4 @@ class ActivityCreate {
     'timezone',
   };
 }
-
-
-enum ActivityCreateCategoryEnum {
-  food._(r'food'),
-  ;
-
-  /// Instantiate a new enum with the provided value.
-  const ActivityCreateCategoryEnum._(this._value);
-
-  /// The underlying value of this enum member.
-  final String _value;
-
-  @override
-  String toString() => _value;
-
-  /// Encodes this enum as a value suitable for JSON.
-  String toJson() => _value;
-
-  /// Returns the instance of [ActivityCreateCategoryEnum] that was successfully decoded
-  /// from the passed [value] on success, null otherwise.
-  static ActivityCreateCategoryEnum? fromJson(dynamic value) => ActivityCreateCategoryEnumTypeTransformer().decode(value);
-
-  /// Returns a [List] containing instances of [ActivityCreateCategoryEnum]
-  /// that were successfully decoded from the passed [JSON][json].
-  static List<ActivityCreateCategoryEnum> listFromJson(dynamic json, {bool growable = false,}) {
-    final result = <ActivityCreateCategoryEnum>[];
-    if (json is List && json.isNotEmpty) {
-      for (final row in json) {
-        final value = ActivityCreateCategoryEnum.fromJson(row);
-        if (value != null) {
-          result.add(value);
-        }
-      }
-    }
-    return result.toList(growable: growable);
-  }
-}
-
-/// Transformation class that can [encode] an instance of [ActivityCreateCategoryEnum] to String,
-/// and [decode] dynamic data back to [ActivityCreateCategoryEnum].
-class ActivityCreateCategoryEnumTypeTransformer {
-  factory ActivityCreateCategoryEnumTypeTransformer() => _instance ??= const ActivityCreateCategoryEnumTypeTransformer._();
-
-  const ActivityCreateCategoryEnumTypeTransformer._();
-
-  String encode(ActivityCreateCategoryEnum data) => data._value;
-
-  /// Returns the instance of [ActivityCreateCategoryEnum] that was successfully decoded
-  /// from the passed [data] value on success, null otherwise.
-  ///
-  /// If [allowNull] is true and the [dynamic value][data] cannot be decoded successfully,
-  /// then null is returned. However, if [allowNull] is false and the [dynamic value][data]
-  /// cannot be decoded successfully, then an [UnimplementedError] is thrown.
-  ///
-  /// The [allowNull] is very handy when an API changes and a new enum value is added or removed,
-  /// and users are still using an old app with the old code.
-  ActivityCreateCategoryEnum? decode(dynamic data, {bool allowNull = true}) {
-    if (data is ActivityCreateCategoryEnum) {
-      return data;
-    }
-    if (data != null) {
-      switch (data) {
-        case r'food': return ActivityCreateCategoryEnum.food;
-        default:
-          if (!allowNull) {
-            throw ArgumentError('Unknown enum value to decode: $data');
-          }
-      }
-    }
-    return null;
-  }
-
-  /// The singleton instance of this transformer.
-  static ActivityCreateCategoryEnumTypeTransformer? _instance;
-}
-
 

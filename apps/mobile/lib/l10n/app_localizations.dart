@@ -1132,6 +1132,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose a meal'**
   String get mealChoose;
+
+  /// No description provided for @logAddTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Add trip'**
+  String get logAddTrip;
+
+  /// No description provided for @tripNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add trip'**
+  String get tripNewTitle;
+
+  /// No description provided for @tripEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct trip'**
+  String get tripEditTitle;
+
+  /// No description provided for @tripMode.
+  ///
+  /// In en, this message translates to:
+  /// **'How did you travel?'**
+  String get tripMode;
+
+  /// No description provided for @tripModeChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose how you travelled'**
+  String get tripModeChoose;
+
+  /// No description provided for @tripDistance.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance (km)'**
+  String get tripDistance;
+
+  /// No description provided for @tripDistanceInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter kilometres above 0, up to {maximum}, with at most two decimals.'**
+  String tripDistanceInvalid(String maximum);
+
+  /// No description provided for @tripDistanceApproximate.
+  ///
+  /// In en, this message translates to:
+  /// **'The distance is an estimate'**
+  String get tripDistanceApproximate;
+
+  /// No description provided for @tripFuel.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuel'**
+  String get tripFuel;
+
+  /// No description provided for @tripFuelChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the fuel'**
+  String get tripFuelChoose;
+
+  /// No description provided for @tripConsumptionLitres.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuel use (L per 100 km)'**
+  String get tripConsumptionLitres;
+
+  /// No description provided for @tripConsumptionKwh.
+  ///
+  /// In en, this message translates to:
+  /// **'Energy use (kWh per 100 km)'**
+  String get tripConsumptionKwh;
+
+  /// No description provided for @tripConsumptionInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number from {minimum} to {maximum}.'**
+  String tripConsumptionInvalid(String minimum, String maximum);
+
+  /// No description provided for @tripConsumptionUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'I don\'t know the fuel use'**
+  String get tripConsumptionUnknown;
+
+  /// No description provided for @tripConsumptionHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Your car\'s trip computer shows it. Without it the trip cannot be calculated.'**
+  String get tripConsumptionHelp;
+
+  /// No description provided for @tripFromSurvey.
+  ///
+  /// In en, this message translates to:
+  /// **'Filled in from your habits survey. Change it if this trip was different.'**
+  String get tripFromSurvey;
+
+  /// No description provided for @tripOccupants.
+  ///
+  /// In en, this message translates to:
+  /// **'People in the car, including you'**
+  String get tripOccupants;
+
+  /// No description provided for @tripRiders.
+  ///
+  /// In en, this message translates to:
+  /// **'People on the motorcycle, including you'**
+  String get tripRiders;
+
+  /// No description provided for @tripShared.
+  ///
+  /// In en, this message translates to:
+  /// **'The emissions are shared equally by everyone on board.'**
+  String get tripShared;
+
+  /// No description provided for @tripActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Walking and cycling burn no fuel, so the counted result is zero. Making the bicycle or your food is not part of this number.'**
+  String get tripActive;
+
+  /// No description provided for @resultNoOperationalEmissions.
+  ///
+  /// In en, this message translates to:
+  /// **'No fuel emissions'**
+  String get resultNoOperationalEmissions;
+
+  /// No description provided for @resultUnsupportedMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot be calculated yet: there is no reliable factor for this mode in Türkiye'**
+  String get resultUnsupportedMode;
+
+  /// No description provided for @resultMissingConsumption.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot be calculated: the fuel use is not known'**
+  String get resultMissingConsumption;
+
+  /// No description provided for @resultMissingChargingEfficiency.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot be calculated yet: charging losses still need a reliable source'**
+  String get resultMissingChargingEfficiency;
+
+  /// No description provided for @distanceKm.
+  ///
+  /// In en, this message translates to:
+  /// **'{km} km'**
+  String distanceKm(String km);
 }
 
 class _AppLocalizationsDelegate

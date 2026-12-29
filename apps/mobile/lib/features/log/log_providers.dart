@@ -12,6 +12,13 @@ final foodCatalogProvider = FutureProvider<api.FoodCatalog>((ref) async {
   return ref.read(consumptionRepositoryProvider).getFoodCatalog();
 });
 
+final transportCatalogProvider = FutureProvider<api.TransportCatalog>((
+  ref,
+) async {
+  await ref.watch(sessionProvider.selectAsync((session) => session?.userId));
+  return ref.read(consumptionRepositoryProvider).getTransportCatalog();
+});
+
 /// The day shown on the Log tab. Starts at today.
 class SelectedDay extends Notifier<DateTime> {
   @override

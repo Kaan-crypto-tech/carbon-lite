@@ -58,8 +58,17 @@ String parameterToString(dynamic value) {
   if (value is AgeBand) {
     return AgeBandTypeTransformer().encode(value).toString();
   }
+  if (value is CalculationMethod) {
+    return CalculationMethodTypeTransformer().encode(value).toString();
+  }
+  if (value is Category) {
+    return CategoryTypeTransformer().encode(value).toString();
+  }
   if (value is ConsentPurpose) {
     return ConsentPurposeTypeTransformer().encode(value).toString();
+  }
+  if (value is ConsumptionUnit) {
+    return ConsumptionUnitTypeTransformer().encode(value).toString();
   }
   if (value is EntryProvenance) {
     return EntryProvenanceTypeTransformer().encode(value).toString();
@@ -84,6 +93,9 @@ String parameterToString(dynamic value) {
   }
   if (value is Theme) {
     return ThemeTypeTransformer().encode(value).toString();
+  }
+  if (value is TransportKind) {
+    return TransportKindTypeTransformer().encode(value).toString();
   }
   if (value is UncomputableReason) {
     return UncomputableReasonTypeTransformer().encode(value).toString();

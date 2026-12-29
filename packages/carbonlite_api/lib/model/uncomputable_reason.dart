@@ -15,6 +15,9 @@ enum UncomputableReason {
   missingFactor._(r'missing_factor'),
   unspecifiedFood._(r'unspecified_food'),
   unapprovedPortion._(r'unapproved_portion'),
+  unsupportedMode._(r'unsupported_mode'),
+  missingFuelConsumption._(r'missing_fuel_consumption'),
+  missingChargingEfficiency._(r'missing_charging_efficiency'),
   ;
 
   /// Instantiate a new enum with the provided value.
@@ -77,6 +80,9 @@ class UncomputableReasonTypeTransformer {
         case r'missing_factor': return UncomputableReason.missingFactor;
         case r'unspecified_food': return UncomputableReason.unspecifiedFood;
         case r'unapproved_portion': return UncomputableReason.unapprovedPortion;
+        case r'unsupported_mode': return UncomputableReason.unsupportedMode;
+        case r'missing_fuel_consumption': return UncomputableReason.missingFuelConsumption;
+        case r'missing_charging_efficiency': return UncomputableReason.missingChargingEfficiency;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');

@@ -596,4 +596,92 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mealChoose => 'Choose a meal';
+
+  @override
+  String get logAddTrip => 'Add trip';
+
+  @override
+  String get tripNewTitle => 'Add trip';
+
+  @override
+  String get tripEditTitle => 'Correct trip';
+
+  @override
+  String get tripMode => 'How did you travel?';
+
+  @override
+  String get tripModeChoose => 'Choose how you travelled';
+
+  @override
+  String get tripDistance => 'Distance (km)';
+
+  @override
+  String tripDistanceInvalid(String maximum) {
+    return 'Enter kilometres above 0, up to $maximum, with at most two decimals.';
+  }
+
+  @override
+  String get tripDistanceApproximate => 'The distance is an estimate';
+
+  @override
+  String get tripFuel => 'Fuel';
+
+  @override
+  String get tripFuelChoose => 'Choose the fuel';
+
+  @override
+  String get tripConsumptionLitres => 'Fuel use (L per 100 km)';
+
+  @override
+  String get tripConsumptionKwh => 'Energy use (kWh per 100 km)';
+
+  @override
+  String tripConsumptionInvalid(String minimum, String maximum) {
+    return 'Enter a number from $minimum to $maximum.';
+  }
+
+  @override
+  String get tripConsumptionUnknown => 'I don\'t know the fuel use';
+
+  @override
+  String get tripConsumptionHelp =>
+      'Your car\'s trip computer shows it. Without it the trip cannot be calculated.';
+
+  @override
+  String get tripFromSurvey =>
+      'Filled in from your habits survey. Change it if this trip was different.';
+
+  @override
+  String get tripOccupants => 'People in the car, including you';
+
+  @override
+  String get tripRiders => 'People on the motorcycle, including you';
+
+  @override
+  String get tripShared =>
+      'The emissions are shared equally by everyone on board.';
+
+  @override
+  String get tripActive =>
+      'Walking and cycling burn no fuel, so the counted result is zero. Making the bicycle or your food is not part of this number.';
+
+  @override
+  String get resultNoOperationalEmissions => 'No fuel emissions';
+
+  @override
+  String get resultUnsupportedMode =>
+      'Cannot be calculated yet: there is no reliable factor for this mode in Türkiye';
+
+  @override
+  String get resultMissingConsumption =>
+      'Cannot be calculated: the fuel use is not known';
+
+  @override
+  String get resultMissingChargingEfficiency =>
+      'Cannot be calculated yet: charging losses still need a reliable source';
+
+  @override
+  String distanceKm(String km) {
+    return '$km km';
+  }
 }

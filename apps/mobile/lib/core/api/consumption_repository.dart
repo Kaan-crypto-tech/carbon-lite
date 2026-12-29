@@ -9,6 +9,8 @@ import 'api_gateway.dart';
 abstract class ConsumptionRepository {
   Future<api.FoodCatalog> getFoodCatalog();
 
+  Future<api.TransportCatalog> getTransportCatalog();
+
   /// Entries from [start] up to, but not including, [end], newest first.
   Future<List<api.ActivityResponse>> list(DateTime start, DateTime end);
 
@@ -31,6 +33,10 @@ class ApiConsumptionRepository implements ConsumptionRepository {
   @override
   Future<api.FoodCatalog> getFoodCatalog() =>
       _gateway.call(() => _gateway.catalogs.getFoodCatalog());
+
+  @override
+  Future<api.TransportCatalog> getTransportCatalog() =>
+      _gateway.call(() => _gateway.catalogs.getTransportCatalog());
 
   @override
   Future<List<api.ActivityResponse>> list(DateTime start, DateTime end) async {

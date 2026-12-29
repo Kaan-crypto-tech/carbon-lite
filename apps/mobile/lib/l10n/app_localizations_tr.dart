@@ -589,4 +589,91 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get mealChoose => 'Bir öğün seç';
+
+  @override
+  String get logAddTrip => 'Yolculuk ekle';
+
+  @override
+  String get tripNewTitle => 'Yolculuk ekle';
+
+  @override
+  String get tripEditTitle => 'Yolculuğu düzelt';
+
+  @override
+  String get tripMode => 'Nasıl gittin?';
+
+  @override
+  String get tripModeChoose => 'Nasıl gittiğini seç';
+
+  @override
+  String get tripDistance => 'Mesafe (km)';
+
+  @override
+  String tripDistanceInvalid(String maximum) {
+    return '0\'dan büyük, en fazla $maximum km gir; en çok iki ondalık.';
+  }
+
+  @override
+  String get tripDistanceApproximate => 'Mesafe tahmini';
+
+  @override
+  String get tripFuel => 'Yakıt';
+
+  @override
+  String get tripFuelChoose => 'Yakıtı seç';
+
+  @override
+  String get tripConsumptionLitres => 'Yakıt tüketimi (L / 100 km)';
+
+  @override
+  String get tripConsumptionKwh => 'Enerji tüketimi (kWh / 100 km)';
+
+  @override
+  String tripConsumptionInvalid(String minimum, String maximum) {
+    return '$minimum ile $maximum arasında bir sayı gir.';
+  }
+
+  @override
+  String get tripConsumptionUnknown => 'Yakıt tüketimini bilmiyorum';
+
+  @override
+  String get tripConsumptionHelp =>
+      'Aracının yol bilgisayarında görünür. Bu olmadan yolculuk hesaplanamaz.';
+
+  @override
+  String get tripFromSurvey =>
+      'Alışkanlık anketinden dolduruldu. Bu yolculuk farklıysa değiştir.';
+
+  @override
+  String get tripOccupants => 'Sen dahil araçtaki kişi sayısı';
+
+  @override
+  String get tripRiders => 'Sen dahil motosikletteki kişi sayısı';
+
+  @override
+  String get tripShared => 'Emisyon araçtaki herkese eşit paylaştırılır.';
+
+  @override
+  String get tripActive =>
+      'Yürüme ve bisiklet yakıt kullanmaz, bu yüzden sayılan sonuç sıfırdır. Bisikletin üretimi veya yediklerin bu sayıya dahil değildir.';
+
+  @override
+  String get resultNoOperationalEmissions => 'Yakıt emisyonu yok';
+
+  @override
+  String get resultUnsupportedMode =>
+      'Henüz hesaplanamıyor: bu ulaşım türü için Türkiye\'de güvenilir bir faktör yok';
+
+  @override
+  String get resultMissingConsumption =>
+      'Hesaplanamıyor: yakıt tüketimi bilinmiyor';
+
+  @override
+  String get resultMissingChargingEfficiency =>
+      'Henüz hesaplanamıyor: şarj kayıpları için hâlâ güvenilir bir kaynak gerekiyor';
+
+  @override
+  String distanceKm(String km) {
+    return '$km km';
+  }
 }

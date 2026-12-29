@@ -15,6 +15,7 @@ from tests.database.test_consent import grant, publish
 from tests.database.test_consumption import correct, log
 from tests.database.test_onboarding import UNKNOWN, submit
 from tests.database.test_profiles import PROFILE
+from tests.database.test_transport import log_trip
 
 pytestmark = pytest.mark.anyio
 
@@ -32,6 +33,7 @@ ENDPOINTS = [
     ("POST", "/v1/onboarding/responses"),
     ("GET", "/v1/onboarding/responses/current"),
     ("GET", "/v1/catalogs/food"),
+    ("GET", "/v1/catalogs/transport"),
     ("POST", "/v1/consumption"),
     ("GET", "/v1/consumption"),
     ("PATCH", f"/v1/consumption/{ACTIVITY_ID}"),
@@ -111,6 +113,7 @@ async def test_account_deletion_removes_every_trace(
         await submit(client, account, UNKNOWN)
         entry = await log(client, account)
         await correct(client, account, entry, amount=50)
+        await log_trip(client, account)
     # A record that Auth itself would not remove together with the user.
     await admin.execute(
         "INSERT INTO auth.audit_log_entries (id, payload, created_at, ip_address)"
@@ -128,6 +131,7 @@ async def test_account_deletion_removes_every_trace(
         "app.survey_answers",
         "app.activities",
         "app.food_details",
+        "app.transport_details",
         "app.activity_revisions",
         "app.calculation_runs",
         "app.emission_components",

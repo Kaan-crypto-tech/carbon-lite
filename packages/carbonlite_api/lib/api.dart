@@ -42,12 +42,16 @@ part 'model/activity_response.dart';
 part 'model/activity_update.dart';
 part 'model/age_band.dart';
 part 'model/answer.dart';
+part 'model/calculation_method.dart';
+part 'model/car_fuel.dart';
+part 'model/category.dart';
 part 'model/condition.dart';
 part 'model/consent_document.dart';
 part 'model/consent_grant.dart';
 part 'model/consent_list_response.dart';
 part 'model/consent_purpose.dart';
 part 'model/consent_response.dart';
+part 'model/consumption_unit.dart';
 part 'model/deletion_request.dart';
 part 'model/deletion_response.dart';
 part 'model/entry_provenance.dart';
@@ -80,6 +84,11 @@ part 'model/status_response.dart';
 part 'model/survey_definition.dart';
 part 'model/survey_response.dart';
 part 'model/theme.dart';
+part 'model/transport_catalog.dart';
+part 'model/transport_entry.dart';
+part 'model/transport_entry_response.dart';
+part 'model/transport_kind.dart';
+part 'model/transport_mode.dart';
 part 'model/uncomputable_reason.dart';
 
 

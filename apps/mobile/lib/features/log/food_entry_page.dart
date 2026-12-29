@@ -1,18 +1,12 @@
 import 'package:carbonlite_api/api.dart' as api;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/failure_text.dart';
-import '../../core/api/consumption_repository.dart';
 import '../../core/failure.dart';
-import '../../core/profile_controller.dart';
-import '../../core/providers.dart';
-import '../../core/uuid.dart';
 import '../../l10n/app_localizations.dart';
 import '../auth/auth_widgets.dart';
-import '../onboarding/timezone_providers.dart';
+import 'entry_editing.dart';
 import 'food_picker_page.dart';
 import 'log_providers.dart';
 import 'log_rules.dart';
@@ -28,29 +22,19 @@ class FoodEntryPage extends ConsumerStatefulWidget {
   ConsumerState<FoodEntryPage> createState() => _FoodEntryPageState();
 }
 
-class _FoodEntryPageState extends ConsumerState<FoodEntryPage> {
+class _FoodEntryPageState extends ConsumerState<FoodEntryPage>
+    with EntryEditing {
   final _amount = TextEditingController();
-  final _newId = newUuid();
-  late api.ActivityResponse? _entry = widget.entry;
-  late DateTime _day;
   String? _foodKey;
   api.Meal? _meal;
   api.FoodUnit _unit = api.FoodUnit.g;
   bool _approximate = false;
-
-  bool _busy = false;
   bool _showErrors = false;
-  AppFailure? _failure;
-
-  /// The last request. Sending the same content again repeats its operation
-  /// ID, so a lost answer never leads to a second entry.
-  ({String content, String operationId})? _attempt;
 
   @override
   void initState() {
     super.initState();
-    _day = ref.read(selectedDayProvider);
-    if (_entry != null) _fill(_entry!);
+    if (widget.entry != null) fill(widget.entry!);
   }
 
   @override
@@ -59,21 +43,17 @@ class _FoodEntryPageState extends ConsumerState<FoodEntryPage> {
     super.dispose();
   }
 
-  void _fill(api.ActivityResponse entry) {
-    _entry = entry;
-    _day = dayOf(entry.localDate);
-    _foodKey = entry.food.foodKey;
-    _meal = entry.food.meal;
-    _unit = entry.food.unit;
-    _approximate = entry.provenance == api.EntryProvenance.approximate;
-    final amount = entry.food.amount;
-    _amount.text = amount == amount.roundToDouble()
-        ? '${amount.round()}'
-        : '$amount';
+  @override
+  void fill(api.ActivityResponse stored) {
+    final food = stored.food!;
+    entry = stored;
+    day = dayOf(stored.localDate);
+    _foodKey = food.foodKey;
+    _meal = food.meal;
+    _unit = food.unit;
+    _approximate = stored.provenance == api.EntryProvenance.approximate;
+    _amount.text = numberInput(food.amount);
   }
-
-  ConsumptionRepository get _repository =>
-      ref.read(consumptionRepositoryProvider);
 
   Future<void> _choose(List<api.FoodGroup> groups) async {
     final food = await Navigator.of(context).push<api.Food>(
@@ -86,50 +66,6 @@ class _FoodEntryPageState extends ConsumerState<FoodEntryPage> {
     });
   }
 
-  Future<void> _pickDay() async {
-    final today = dayOf(ref.read(clockProvider)());
-    final first = today.subtract(const Duration(days: editWindowDays));
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _day.isBefore(first) ? first : _day,
-      firstDate: first,
-      lastDate: today,
-    );
-    if (picked != null && mounted) setState(() => _day = dayOf(picked));
-  }
-
-  Future<bool> _confirm(String title, String body, String action) async {
-    final l10n = AppLocalizations.of(context);
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(title),
-        content: Text(body),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(action),
-          ),
-        ],
-      ),
-    );
-    return confirmed ?? false;
-  }
-
-  Future<String> _timezone() async {
-    try {
-      return await ref.read(deviceTimezoneProvider.future);
-    } on Object {
-      final profile = ref.read(profileControllerProvider).value?.profile;
-      if (profile?.timezone == null) throw AppFailure.unknown;
-      return profile!.timezone!;
-    }
-  }
-
   Future<void> _save() async {
     final amount = parseAmount(_amount.text, _unit);
     final foodKey = _foodKey;
@@ -140,152 +76,25 @@ class _FoodEntryPageState extends ConsumerState<FoodEntryPage> {
     }
     if (isUnusual(amount, _unit)) {
       final l10n = AppLocalizations.of(context);
-      final sure = await _confirm(
+      final sure = await confirm(
         l10n.amountUnusualTitle,
         l10n.amountUnusualBody(amountText(context, amount, _unit)),
         l10n.amountUnusualConfirm,
       );
       if (!sure || !mounted) return;
     }
-    await _run(() async {
-      final timezone = await _timezone();
-      final provenance = _approximate
+    await saveEntry(
+      provenance: _approximate
           ? api.EntryProvenance.approximate
-          : api.EntryProvenance.userReported;
-      final food = api.FoodEntry(
+          : api.EntryProvenance.userReported,
+      food: api.FoodEntry(
         foodKey: foodKey,
         meal: meal,
         amount: amount,
         unit: _unit,
-      );
-      final current = _entry;
-      final content = [
-        current?.revision,
-        _day,
-        timezone,
-        provenance,
-        foodKey,
-        meal,
-        amount,
-        _unit,
-      ].join('|');
-      if (_attempt?.content != content) {
-        _attempt = (content: content, operationId: newUuid());
-      }
-      final operationId = _attempt!.operationId;
-      if (current == null) {
-        await _repository.create(
-          api.ActivityCreate(
-            id: _newId,
-            operationId: operationId,
-            category: api.ActivityCreateCategoryEnum.food,
-            localDate: _day,
-            timezone: timezone,
-            provenance: provenance,
-            food: food,
-          ),
-        );
-      } else {
-        await _repository.update(
-          current.id,
-          api.ActivityUpdate(
-            operationId: operationId,
-            expectedRevision: current.revision,
-            localDate: _day,
-            timezone: timezone,
-            provenance: provenance,
-            food: food,
-          ),
-        );
-      }
-      // Show the day the entry went to.
-      ref.read(selectedDayProvider.notifier).select(_day);
-    });
-  }
-
-  Future<void> _delete() async {
-    final l10n = AppLocalizations.of(context);
-    final sure = await _confirm(
-      l10n.deleteEntry,
-      l10n.deleteEntryBody,
-      l10n.delete,
+      ),
+      content: [foodKey, meal, amount, _unit],
     );
-    if (!sure || !mounted) return;
-    final current = _entry!;
-    await _run(() {
-      final content = 'delete|${current.revision}';
-      if (_attempt?.content != content) {
-        _attempt = (content: content, operationId: newUuid());
-      }
-      return _repository.delete(
-        current.id,
-        operationId: _attempt!.operationId,
-        expectedRevision: current.revision,
-      );
-    });
-  }
-
-  /// Runs a change and closes the page. On failure the form stays as it is.
-  Future<void> _run(Future<void> Function() change) async {
-    setState(() {
-      _busy = true;
-      _failure = null;
-    });
-    try {
-      await change();
-      ref.invalidate(dayEntriesProvider);
-      if (mounted) context.pop();
-    } on AppFailure catch (failure) {
-      if (failure.kind == FailureKind.conflict) await _loadLatest();
-      if (failure.kind != FailureKind.network) {
-        ref.invalidate(dayEntriesProvider);
-      }
-      if (mounted) setState(() => _failure = failure);
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
-  Future<api.ActivityResponse?> _find(String id) async {
-    final today = dayOf(ref.read(clockProvider)());
-    final entries = await _repository.list(
-      today.subtract(const Duration(days: editWindowDays)),
-      today.add(const Duration(days: 1)),
-    );
-    for (final entry in entries) {
-      if (entry.id == id) return entry;
-    }
-    return null;
-  }
-
-  Future<void> _loadLatest() async {
-    try {
-      final latest = await _find(_entry!.id);
-      if (latest != null && mounted) setState(() => _fill(latest));
-    } on AppFailure {
-      // Keep the form; the original failure is more useful.
-    }
-  }
-
-  Future<void> _openExisting(String id) async {
-    setState(() => _busy = true);
-    try {
-      final existing = await _find(id);
-      if (!mounted) return;
-      if (existing == null) {
-        setState(() => _failure = const AppFailure(FailureKind.notFound));
-      } else {
-        setState(() {
-          _fill(existing);
-          _failure = null;
-          _attempt = null;
-        });
-      }
-    } on AppFailure catch (failure) {
-      if (mounted) setState(() => _failure = failure);
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
   }
 
   @override
@@ -301,20 +110,10 @@ class _FoodEntryPageState extends ConsumerState<FoodEntryPage> {
         if (candidate.key == _foodKey) food = candidate;
       }
     }
-    final existingId = _failure?.existingActivityId;
-    final factor = _entry?.result.factor;
     return AuthPage(
-      title: _entry == null ? l10n.foodNewTitle : l10n.foodEditTitle,
+      title: entry == null ? l10n.foodNewTitle : l10n.foodEditTitle,
       children: [
-        if (_failure != null) ...[
-          ErrorBanner(_failure!),
-          if (existingId != null)
-            TextButton(
-              onPressed: _busy ? null : () => _openExisting(existingId),
-              child: Text(l10n.openExisting),
-            ),
-          const SizedBox(height: 16),
-        ],
+        ...failureWidgets(),
         if (catalog.hasError) ...[
           ErrorBanner(
             catalog.error is AppFailure
@@ -338,18 +137,12 @@ class _FoodEntryPageState extends ConsumerState<FoodEntryPage> {
                   : null,
             ),
             trailing: const Icon(Icons.chevron_right),
-            onTap: _busy ? null : () => _choose(groups),
+            onTap: busy ? null : () => _choose(groups),
           ),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(l10n.foodDate),
-            subtitle: Text(DateFormat.yMMMEd(localeName(context)).format(_day)),
-            trailing: const Icon(Icons.calendar_today_outlined),
-            onTap: _busy ? null : _pickDay,
-          ),
+          dayTile(),
           const SizedBox(height: 8),
           DropdownButtonFormField<api.Meal>(
-            key: ValueKey('meal-${_entry?.id}-${_entry?.revision}'),
+            key: ValueKey('meal-${entry?.id}-${entry?.revision}'),
             initialValue: _meal,
             isExpanded: true,
             decoration: InputDecoration(
@@ -363,7 +156,7 @@ class _FoodEntryPageState extends ConsumerState<FoodEntryPage> {
                   child: Text(mealText(l10n, meal)),
                 ),
             ],
-            onChanged: _busy ? null : (meal) => setState(() => _meal = meal),
+            onChanged: busy ? null : (meal) => setState(() => _meal = meal),
           ),
           const SizedBox(height: 16),
           if (food?.portionMassG != null)
@@ -379,7 +172,7 @@ class _FoodEntryPageState extends ConsumerState<FoodEntryPage> {
                 ),
               ],
               selected: {_unit},
-              onSelectionChanged: _busy
+              onSelectionChanged: busy
                   ? null
                   : (units) => setState(() {
                       _unit = units.first;
@@ -390,7 +183,7 @@ class _FoodEntryPageState extends ConsumerState<FoodEntryPage> {
           const SizedBox(height: 16),
           TextField(
             controller: _amount,
-            enabled: !_busy,
+            enabled: !busy,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             decoration: InputDecoration(
               labelText:
@@ -419,38 +212,11 @@ class _FoodEntryPageState extends ConsumerState<FoodEntryPage> {
             contentPadding: EdgeInsets.zero,
             title: Text(l10n.amountApproximate),
             value: _approximate,
-            onChanged: _busy
+            onChanged: busy
                 ? null
                 : (value) => setState(() => _approximate = value),
           ),
-          if (_entry != null) ...[
-            const SizedBox(height: 8),
-            Text(resultText(context, _entry!.result)),
-            if (factor != null) ...[
-              Text(
-                l10n.resultSource(
-                  factor.source_,
-                  factor.geography,
-                  '${factor.referenceYear}',
-                ),
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-              Text(
-                factor.limitations,
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-            ],
-          ],
-          const SizedBox(height: 16),
-          BusyButton(label: l10n.save, busy: _busy, onPressed: _save),
-          if (_entry != null)
-            TextButton(
-              onPressed: _busy ? null : _delete,
-              child: Text(
-                l10n.deleteEntry,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
-            ),
+          ...resultAndActions(_save),
         ],
       ],
     );
