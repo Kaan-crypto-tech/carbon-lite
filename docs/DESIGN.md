@@ -38,6 +38,10 @@ Prioritize the daily estimated carbon footprint (kg CO₂e), a prominent quick-l
 
 Suggested hierarchy (not a fixed wireframe): greeting/date, footprint summary, quick log, category overview, recommendation preview. Keep the screen usable without requiring a long scroll for routine logging. Show refreshed or stale status when relevant. Do not treat the footprint as a score, a moral judgment or a measure of personal worth.
 
+### 4.1 Home v1 (P1-04, 2026-12-29)
+
+Home shows one day, shared with the Log tab: the total, the add buttons, food and transport, and an expandable explanation with the factor sources. An empty day is "unknown, not zero". If entries lack a result, the heading is "Partial total" and the card gives their number and reasons; shares of the total appear only when every entry has a result. A fixed line says that the other categories are not counted yet. A category opens the day's entries. Not yet built: recommendations, comparisons, goals, longer periods and estimates for days without entries.
+
 ## 5. Onboarding and survey (DES-006, DES-011–012)
 
 Organize the initial questionnaire into category-based sections. REQ-CORE-001 targets 5–10 minutes for onboarding; measure actual completion in an authorized pilot, record interruptions separately, and refine rather than force users to rush. Support monthly survey updates under REQ-LOG-003. Show meaningful progress, support backward navigation and allow save-and-resume. Explain why information is requested at the point of collection where useful. Distinguish required fields, optional questions, unknown answers and separate consent choices. Do not make optional research, telemetry or shared-model training consent a condition of ordinary use. Do not imply that completing a survey grants those permissions.
