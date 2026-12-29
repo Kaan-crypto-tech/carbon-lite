@@ -201,6 +201,8 @@ class ApiClient {
           return CarFuel.fromJson(value);
         case 'Category':
           return CategoryTypeTransformer().decode(value);
+        case 'CategoryTotal':
+          return CategoryTotal.fromJson(value);
         case 'Condition':
           return Condition.fromJson(value);
         case 'ConsentDocument':
@@ -215,6 +217,8 @@ class ApiClient {
           return ConsentResponse.fromJson(value);
         case 'ConsumptionUnit':
           return ConsumptionUnitTypeTransformer().decode(value);
+        case 'DayFootprint':
+          return DayFootprint.fromJson(value);
         case 'DeletionRequest':
           return DeletionRequest.fromJson(value);
         case 'DeletionResponse':
@@ -243,6 +247,8 @@ class ApiClient {
           return FoodGroup.fromJson(value);
         case 'FoodUnit':
           return FoodUnitTypeTransformer().decode(value);
+        case 'FootprintList':
+          return FootprintList.fromJson(value);
         case 'Language':
           return LanguageTypeTransformer().decode(value);
         case 'LocalizedName':
@@ -251,6 +257,8 @@ class ApiClient {
           return LocalizedText.fromJson(value);
         case 'Meal':
           return MealTypeTransformer().decode(value);
+        case 'MissingResults':
+          return MissingResults.fromJson(value);
         case 'Option':
           return Option.fromJson(value);
         case 'PreferencesResponse':
@@ -271,6 +279,8 @@ class ApiClient {
           return ResultStatusTypeTransformer().decode(value);
         case 'Section':
           return Section.fromJson(value);
+        case 'SourceReference':
+          return SourceReference.fromJson(value);
         case 'StatusResponse':
           return StatusResponse.fromJson(value);
         case 'SurveyDefinition':
@@ -279,6 +289,8 @@ class ApiClient {
           return SurveyResponse.fromJson(value);
         case 'Theme':
           return ThemeTypeTransformer().decode(value);
+        case 'TotalStatus':
+          return TotalStatusTypeTransformer().decode(value);
         case 'TransportCatalog':
           return TransportCatalog.fromJson(value);
         case 'TransportEntry':

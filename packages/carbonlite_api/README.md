@@ -74,6 +74,7 @@ Class | Method | HTTP request | Description
 *ConsumptionApi* | [**listActivities**](doc//ConsumptionApi.md#listactivities) | **GET** /v1/consumption | List Activities
 *ConsumptionApi* | [**updateActivity**](doc//ConsumptionApi.md#updateactivity) | **PATCH** /v1/consumption/{activity_id} | Update Activity
 *DeletionApi* | [**requestDeletion**](doc//DeletionApi.md#requestdeletion) | **POST** /v1/deletion-requests | Request Deletion
+*FootprintsApi* | [**listFootprints**](doc//FootprintsApi.md#listfootprints) | **GET** /v1/footprints | List Footprints
 *HealthApi* | [**getHealth**](doc//HealthApi.md#gethealth) | **GET** /health | Get Health
 *HealthApi* | [**getReadiness**](doc//HealthApi.md#getreadiness) | **GET** /ready | Get Readiness
 *OnboardingApi* | [**getCurrentResponse**](doc//OnboardingApi.md#getcurrentresponse) | **GET** /v1/onboarding/responses/current | Get Current Response
@@ -96,6 +97,7 @@ Class | Method | HTTP request | Description
  - [CalculationMethod](doc//CalculationMethod.md)
  - [CarFuel](doc//CarFuel.md)
  - [Category](doc//Category.md)
+ - [CategoryTotal](doc//CategoryTotal.md)
  - [Condition](doc//Condition.md)
  - [ConsentDocument](doc//ConsentDocument.md)
  - [ConsentGrant](doc//ConsentGrant.md)
@@ -103,6 +105,7 @@ Class | Method | HTTP request | Description
  - [ConsentPurpose](doc//ConsentPurpose.md)
  - [ConsentResponse](doc//ConsentResponse.md)
  - [ConsumptionUnit](doc//ConsumptionUnit.md)
+ - [DayFootprint](doc//DayFootprint.md)
  - [DeletionRequest](doc//DeletionRequest.md)
  - [DeletionResponse](doc//DeletionResponse.md)
  - [EntryProvenance](doc//EntryProvenance.md)
@@ -117,10 +120,12 @@ Class | Method | HTTP request | Description
  - [FoodEntryResponse](doc//FoodEntryResponse.md)
  - [FoodGroup](doc//FoodGroup.md)
  - [FoodUnit](doc//FoodUnit.md)
+ - [FootprintList](doc//FootprintList.md)
  - [Language](doc//Language.md)
  - [LocalizedName](doc//LocalizedName.md)
  - [LocalizedText](doc//LocalizedText.md)
  - [Meal](doc//Meal.md)
+ - [MissingResults](doc//MissingResults.md)
  - [Option](doc//Option.md)
  - [PreferencesResponse](doc//PreferencesResponse.md)
  - [PreferencesUpdate](doc//PreferencesUpdate.md)
@@ -131,10 +136,12 @@ Class | Method | HTTP request | Description
  - [ResponseSubmission](doc//ResponseSubmission.md)
  - [ResultStatus](doc//ResultStatus.md)
  - [Section](doc//Section.md)
+ - [SourceReference](doc//SourceReference.md)
  - [StatusResponse](doc//StatusResponse.md)
  - [SurveyDefinition](doc//SurveyDefinition.md)
  - [SurveyResponse](doc//SurveyResponse.md)
  - [Theme](doc//Theme.md)
+ - [TotalStatus](doc//TotalStatus.md)
  - [TransportCatalog](doc//TransportCatalog.md)
  - [TransportEntry](doc//TransportEntry.md)
  - [TransportEntryResponse](doc//TransportEntryResponse.md)

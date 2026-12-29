@@ -94,6 +94,9 @@ String parameterToString(dynamic value) {
   if (value is Theme) {
     return ThemeTypeTransformer().encode(value).toString();
   }
+  if (value is TotalStatus) {
+    return TotalStatusTypeTransformer().encode(value).toString();
+  }
   if (value is TransportKind) {
     return TransportKindTypeTransformer().encode(value).toString();
   }
