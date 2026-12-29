@@ -244,7 +244,8 @@ async def delete(
     await repository.delete(connection, activity_id)
 
 
-async def in_period(connection: Connection, start: date, end: date) -> ActivityList:
+async def rows_in_period(connection: Connection, start: date, end: date) -> list[dict[str, Any]]:
+    """Stored entries with their current results, newest first."""
     days = (end - start).days
     if not 1 <= days <= MAXIMUM_PERIOD_DAYS:
         raise invalid("invalid_period", "query", "end_date")
@@ -259,4 +260,9 @@ async def in_period(connection: Connection, start: date, end: date) -> ActivityL
             await _calculate(connection, row, active)
         if outdated:
             rows = await repository.in_period(connection, start, end)
+    return rows
+
+
+async def in_period(connection: Connection, start: date, end: date) -> ActivityList:
+    rows = await rows_in_period(connection, start, end)
     return ActivityList(items=[_response(row) for row in rows])
