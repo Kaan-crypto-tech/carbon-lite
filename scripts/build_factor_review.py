@@ -49,6 +49,12 @@ parser.add_argument(
 arguments = parser.parse_args()
 OUT = arguments.output
 
+TUBER = "https://hsgm.saglik.gov.tr/depo/birimler/saglikli-beslenme-ve-hareketli-hayat-db/Dokumanlar/Kitaplar/Turkiye-Beslenme-Rehberi-ingilizce.pdf"
+DESNZ = (
+    "https://www.gov.uk/government/publications/greenhouse-gas-reporting-conversion-factors-2026"
+)
+ETKB = "https://enerji.gov.tr/evced-cevre-ve-iklim-elektrik-uretim-tuketim-emisyon-faktorleri"
+
 k = "Changement_climatique"
 P = ["Agriculture", "Transformation", "Emballage", "Transport", "Supermarché_et_distribution"]
 rows = ademe_rows(arguments.ademe)
@@ -87,7 +93,11 @@ text = [
     ("Adımlar", BOLD),
     ("1. Bu sayfanın altına adını ve tarihi yaz.", None),
     (
-        "2. Sarı hücreleri doldur. Sayıları kaynakta gördüğün gibi gir; ondalık ayırıcı olarak bilgisayarın ayarına göre virgül ya da nokta kullan.",
+        "2. Sarı hücreleri doldur. Sayıları kaynakta gördüğün gibi gir; ondalık ayırıcı programın diline göre virgül (35,7) ya da noktadır (35.7). Sarı sayı hücreleri doluyken Sonuç hâlâ beklemede kalıyorsa öbür ayırıcıyı dene. Kaynakta 0 yazıyorsa boş bırakma, 0 yaz.",
+        None,
+    ),
+    (
+        "Bağlantılar: Mavi yazılar kaynağı açar. LibreOffice'te Ctrl tuşunu basılı tutarak tıkla. Sayfa yüklenmezse yenile; ADEME sunucusunun ilk yanıtı gecikebilir. Gıdada açılan sayfadaki LCI_Name dosyadaki ürün adıyla aynı olmalı; değilse Not sütununa yaz.",
         None,
     ),
     (
@@ -172,6 +182,12 @@ def sheet(title: str, headers: list[str], widths: list[int]) -> Worksheet:
     return s
 
 
+def link_to(s: Worksheet, row: int, column: int, url: str) -> None:
+    cell = s.cell(row, column)
+    cell.hyperlink = url
+    cell.font = Font(color="1F5E8A", underline="single")
+
+
 def colour(s: Worksheet, col: str, last: int) -> None:
     rng = f"{col}2:{col}{last}"
     s.conditional_formatting.add(
@@ -211,9 +227,13 @@ s = sheet(
 for i, (g, c, n, v) in enumerate(food, 2):
     for j, x in enumerate([g, c, n], 1):
         s.cell(i, j, x)
-    link = s.cell(i, 4, "Aç")
-    link.hyperlink = f"https://data.ademe.fr/data-fair/api/v1/datasets/agribalyse-31-detail-par-etape/lines?qs=Code_AGB:%22{c}%22&select={SEL}"
-    link.font = Font(color="1F5E8A", underline="single")
+    s.cell(i, 4, "Aç")
+    link_to(
+        s,
+        i,
+        4,
+        f"https://data.ademe.fr/data-fair/api/v1/datasets/agribalyse-31-detail-par-etape/lines?qs=Code_AGB:%22{c}%22&select={SEL}",
+    )
     for j in (5, 6, 7, 8, 9, 12):
         s.cell(i, j).fill = INPUT
     s.cell(i, 10, f'=IF(COUNT(E{i}:I{i})=5,SUM(E{i}:I{i}),"")').number_format = "0.000"
@@ -242,7 +262,7 @@ s = sheet(
     "Porsiyon",
     [
         "Porsiyon",
-        "Bakılacak PDF sayfası",
+        "Bakılacak PDF sayfası (bağlantı)",
         "Kaynaktaki gram",
         "Kaynakta çiğ mi, pişmiş mi yazıyor?",
         "Sonuç",
@@ -253,6 +273,8 @@ s = sheet(
 for i, (n, gm, p) in enumerate(por, 2):
     s.cell(i, 1, n)
     s.cell(i, 2, p)
+    # Opens the PDF on the first page named in the cell.
+    link_to(s, i, 2, f"{TUBER}#page={p[:3]}")
     for j in (3, 4, 6):
         s.cell(i, j).fill = INPUT
     r = refcell(gm)
@@ -366,7 +388,7 @@ s = sheet(
     "Ulaşım (DESNZ)",
     [
         "Faktör",
-        "DESNZ sayfaları",
+        "DESNZ sayfaları (bağlantı)",
         "Satır",
         "kg CO2e of CO2 per unit",
         "kg CO2e of CH4 per unit",
@@ -381,6 +403,7 @@ s = sheet(
 for i, (n, sh, row, co2, ch4, n2o, wtt) in enumerate(tr, 2):
     s.cell(i, 1, n)
     s.cell(i, 2, sh)
+    link_to(s, i, 2, DESNZ)
     s.cell(i, 3, row)
     for j in (4, 5, 6, 7, 10):
         s.cell(i, j).fill = INPUT
@@ -394,7 +417,7 @@ colour(s, "I", len(tr) + 1)
 s = sheet(
     "Elektrik (ETKB)",
     [
-        "Değer (2024 bilgi formu)",
+        "Değer, 2024 bilgi formu (bağlantı)",
         "Kaynaktaki t CO2-eşd./MWh",
         "Kaynaktaki t CO2/MWh",
         "Sonuç",
@@ -411,6 +434,7 @@ for i, (n, v) in enumerate(
     2,
 ):
     s.cell(i, 1, n)
+    link_to(s, i, 1, ETKB)
     for j in (2, 3, 5):
         s.cell(i, j).fill = INPUT
     r = refcell(v)
