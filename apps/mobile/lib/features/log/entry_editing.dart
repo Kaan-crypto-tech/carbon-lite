@@ -157,12 +157,12 @@ mixin EntryEditing<W extends ConsumerStatefulWidget> on ConsumerState<W> {
     });
     try {
       await change();
-      ref.invalidate(dayEntriesProvider);
+      invalidateDays(ref.invalidate);
       if (mounted) context.pop();
     } on AppFailure catch (error) {
       if (error.kind == FailureKind.conflict) await _loadLatest();
       if (error.kind != FailureKind.network) {
-        ref.invalidate(dayEntriesProvider);
+        invalidateDays(ref.invalidate);
       }
       if (mounted) setState(() => failure = error);
     } finally {

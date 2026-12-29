@@ -131,18 +131,6 @@ abstract class AppLocalizations {
   /// **'Profile'**
   String get tabProfile;
 
-  /// No description provided for @placeholderHomeTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Your footprint overview'**
-  String get placeholderHomeTitle;
-
-  /// No description provided for @placeholderHomeBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing is added up yet. Daily totals arrive in a later release, and this page will only show numbers that come from your own entries.'**
-  String get placeholderHomeBody;
-
   /// No description provided for @placeholderAnalyticsTitle.
   ///
   /// In en, this message translates to:
@@ -1282,6 +1270,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{km} km'**
   String distanceKm(String km);
+
+  /// No description provided for @homeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your footprint overview'**
+  String get homeTitle;
+
+  /// No description provided for @homeEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is logged for this day, so its footprint is unknown, not zero.'**
+  String get homeEmpty;
+
+  /// No description provided for @homePartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Partial total'**
+  String get homePartial;
+
+  /// No description provided for @homeUncomputable.
+  ///
+  /// In en, this message translates to:
+  /// **'No total yet'**
+  String get homeUncomputable;
+
+  /// No description provided for @homeTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total of your entries'**
+  String get homeTotal;
+
+  /// No description provided for @homeMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'{missing} of {count, plural, one{1 entry} other{{count} entries}} could not be calculated. The total leaves out whatever they caused.'**
+  String homeMissing(int missing, int count);
+
+  /// No description provided for @homeReason.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} × {reason}'**
+  String homeReason(int count, String reason);
+
+  /// No description provided for @homeApproximate.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 entry uses} other{{count} entries use}} an amount you estimated.'**
+  String homeApproximate(int count);
+
+  /// No description provided for @homeScope.
+  ///
+  /// In en, this message translates to:
+  /// **'Counts only the food and trips you logged. Energy, water, waste, clothing and digital use are not included yet.'**
+  String get homeScope;
+
+  /// No description provided for @homeCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'By category'**
+  String get homeCategories;
+
+  /// No description provided for @categoryFood.
+  ///
+  /// In en, this message translates to:
+  /// **'Food'**
+  String get categoryFood;
+
+  /// No description provided for @categoryTransport.
+  ///
+  /// In en, this message translates to:
+  /// **'Transport'**
+  String get categoryTransport;
+
+  /// No description provided for @homeCategoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No entries'**
+  String get homeCategoryEmpty;
+
+  /// No description provided for @homeEntries.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 entry} other{{count} entries}}'**
+  String homeEntries(int count);
+
+  /// No description provided for @homeShare.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% of the total'**
+  String homeShare(String percent);
+
+  /// No description provided for @homeOpenLog.
+  ///
+  /// In en, this message translates to:
+  /// **'See the entries of this day'**
+  String get homeOpenLog;
+
+  /// No description provided for @homeSources.
+  ///
+  /// In en, this message translates to:
+  /// **'How this is estimated'**
+  String get homeSources;
+
+  /// No description provided for @homeMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Each entry\'s amount is multiplied by a published emission factor. The result is an estimate, not a measurement.'**
+  String get homeMethod;
 }
 
 class _AppLocalizationsDelegate

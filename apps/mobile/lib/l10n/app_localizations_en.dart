@@ -28,13 +28,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabProfile => 'Profile';
 
   @override
-  String get placeholderHomeTitle => 'Your footprint overview';
-
-  @override
-  String get placeholderHomeBody =>
-      'Nothing is added up yet. Daily totals arrive in a later release, and this page will only show numbers that come from your own entries.';
-
-  @override
   String get placeholderAnalyticsTitle => 'Analytics';
 
   @override
@@ -684,4 +677,89 @@ class AppLocalizationsEn extends AppLocalizations {
   String distanceKm(String km) {
     return '$km km';
   }
+
+  @override
+  String get homeTitle => 'Your footprint overview';
+
+  @override
+  String get homeEmpty =>
+      'Nothing is logged for this day, so its footprint is unknown, not zero.';
+
+  @override
+  String get homePartial => 'Partial total';
+
+  @override
+  String get homeUncomputable => 'No total yet';
+
+  @override
+  String get homeTotal => 'Total of your entries';
+
+  @override
+  String homeMissing(int missing, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries',
+      one: '1 entry',
+    );
+    return '$missing of $_temp0 could not be calculated. The total leaves out whatever they caused.';
+  }
+
+  @override
+  String homeReason(int count, String reason) {
+    return '$count × $reason';
+  }
+
+  @override
+  String homeApproximate(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries use',
+      one: '1 entry uses',
+    );
+    return '$_temp0 an amount you estimated.';
+  }
+
+  @override
+  String get homeScope =>
+      'Counts only the food and trips you logged. Energy, water, waste, clothing and digital use are not included yet.';
+
+  @override
+  String get homeCategories => 'By category';
+
+  @override
+  String get categoryFood => 'Food';
+
+  @override
+  String get categoryTransport => 'Transport';
+
+  @override
+  String get homeCategoryEmpty => 'No entries';
+
+  @override
+  String homeEntries(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries',
+      one: '1 entry',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeShare(String percent) {
+    return '$percent% of the total';
+  }
+
+  @override
+  String get homeOpenLog => 'See the entries of this day';
+
+  @override
+  String get homeSources => 'How this is estimated';
+
+  @override
+  String get homeMethod =>
+      'Each entry\'s amount is multiplied by a published emission factor. The result is an estimate, not a measurement.';
 }

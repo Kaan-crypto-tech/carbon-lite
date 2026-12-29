@@ -1,17 +1,16 @@
 import 'package:carbonlite_api/api.dart' as api;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/failure_text.dart';
 import '../../core/failure.dart';
 import '../../l10n/app_localizations.dart';
+import 'day_widgets.dart';
 import 'log_providers.dart';
-import 'log_rules.dart';
 import 'log_text.dart';
 
-/// The food entries of one day.
+/// The food entries and trips of one day.
 class LogTab extends ConsumerWidget {
   const LogTab({super.key});
 
@@ -34,7 +33,7 @@ class LogTab extends ConsumerWidget {
     void retry() {
       ref.invalidate(foodCatalogProvider);
       ref.invalidate(transportCatalogProvider);
-      ref.invalidate(dayEntriesProvider);
+      invalidateDays(ref.invalidate);
     }
 
     return SafeArea(
@@ -58,24 +57,9 @@ class LogTab extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: 8),
-            _DayBar(day: day),
+            DayBar(day: day),
             const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                FilledButton.icon(
-                  onPressed: () => context.push('/log/food'),
-                  icon: const Icon(Icons.restaurant_outlined),
-                  label: Text(l10n.logAdd),
-                ),
-                FilledButton.icon(
-                  onPressed: () => context.push('/log/trip'),
-                  icon: const Icon(Icons.directions_outlined),
-                  label: Text(l10n.logAddTrip),
-                ),
-              ],
-            ),
+            const AddEntryButtons(),
             const SizedBox(height: 16),
             if (error != null) ...[
               ErrorBanner(error is AppFailure ? error : AppFailure.unknown),
@@ -101,52 +85,6 @@ class LogTab extends ConsumerWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-/// Moves between today and the seven days before it.
-class _DayBar extends ConsumerWidget {
-  const _DayBar({required this.day});
-
-  final DateTime day;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final today = dayOf(ref.read(clockProvider)());
-    final age = today.difference(day).inDays;
-    void move(int days) => ref
-        .read(selectedDayProvider.notifier)
-        .select(day.add(Duration(days: days)));
-    final date = DateFormat.MMMEd(localeName(context)).format(day);
-    return Row(
-      children: [
-        IconButton(
-          onPressed: age < editWindowDays ? () => move(-1) : null,
-          icon: const Icon(Icons.chevron_left),
-          tooltip: l10n.logPreviousDay,
-        ),
-        Expanded(
-          child: Semantics(
-            liveRegion: true,
-            child: Text(
-              switch (age) {
-                0 => '${l10n.logToday} · $date',
-                1 => '${l10n.logYesterday} · $date',
-                _ => date,
-              },
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-          ),
-        ),
-        IconButton(
-          onPressed: age > 0 ? () => move(1) : null,
-          icon: const Icon(Icons.chevron_right),
-          tooltip: l10n.logNextDay,
-        ),
-      ],
     );
   }
 }

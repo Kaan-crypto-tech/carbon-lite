@@ -44,12 +44,18 @@ String resultText(BuildContext context, api.EstimatedResult result) {
   if (result.method == api.CalculationMethod.noOperationalEmissions) {
     return l10n.resultNoOperationalEmissions;
   }
-  if (kg != null) {
-    // Two significant digits: more would suggest a precision we do not have.
-    final decimals = kg >= 10 ? 0 : (kg >= 1 ? 1 : (kg >= 0.1 ? 2 : 3));
-    return l10n.resultEstimate(numberText(context, kg, decimals: decimals));
-  }
-  return switch (result.reason) {
+  return kg != null ? kgText(context, kg) : reasonText(l10n, result.reason);
+}
+
+String kgText(BuildContext context, num kg) {
+  // Two significant digits: more would suggest a precision we do not have.
+  final decimals = kg >= 10 ? 0 : (kg >= 1 ? 1 : (kg >= 0.1 ? 2 : 3));
+  return AppLocalizations.of(context)
+      .resultEstimate(numberText(context, kg, decimals: decimals));
+}
+
+String reasonText(AppLocalizations l10n, api.UncomputableReason? reason) {
+  return switch (reason) {
     api.UncomputableReason.unspecifiedFood => l10n.resultUnspecified,
     api.UncomputableReason.unapprovedPortion => l10n.resultUnapprovedPortion,
     api.UncomputableReason.unsupportedMode => l10n.resultUnsupportedMode,

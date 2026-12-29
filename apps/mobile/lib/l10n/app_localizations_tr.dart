@@ -28,13 +28,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get tabProfile => 'Profil';
 
   @override
-  String get placeholderHomeTitle => 'Ayak izine genel bakış';
-
-  @override
-  String get placeholderHomeBody =>
-      'Henüz toplanmış bir şey yok. Günlük toplamlar sonraki sürümde gelecek; bu sayfa yalnızca kendi girdilerinden çıkan sayıları gösterecek.';
-
-  @override
   String get placeholderAnalyticsTitle => 'Analiz';
 
   @override
@@ -676,4 +669,71 @@ class AppLocalizationsTr extends AppLocalizations {
   String distanceKm(String km) {
     return '$km km';
   }
+
+  @override
+  String get homeTitle => 'Ayak izine genel bakış';
+
+  @override
+  String get homeEmpty =>
+      'Bu gün için kayıt yok; yani ayak izi sıfır değil, bilinmiyor.';
+
+  @override
+  String get homePartial => 'Kısmi toplam';
+
+  @override
+  String get homeUncomputable => 'Henüz toplam yok';
+
+  @override
+  String get homeTotal => 'Kayıtlarının toplamı';
+
+  @override
+  String homeMissing(int missing, int count) {
+    return '$count kaydın $missing tanesi hesaplanamadı. Bunların emisyonu toplamda yok.';
+  }
+
+  @override
+  String homeReason(int count, String reason) {
+    return '$count × $reason';
+  }
+
+  @override
+  String homeApproximate(int count) {
+    return '$count kayıtta miktar senin tahminin.';
+  }
+
+  @override
+  String get homeScope =>
+      'Yalnızca kaydettiğin yemek ve yolculukları sayar. Enerji, su, atık, giyim ve dijital kullanım henüz dahil değil.';
+
+  @override
+  String get homeCategories => 'Kategorilere göre';
+
+  @override
+  String get categoryFood => 'Yemek';
+
+  @override
+  String get categoryTransport => 'Ulaşım';
+
+  @override
+  String get homeCategoryEmpty => 'Kayıt yok';
+
+  @override
+  String homeEntries(int count) {
+    return '$count kayıt';
+  }
+
+  @override
+  String homeShare(String percent) {
+    return 'Toplamın %$percent kadarı';
+  }
+
+  @override
+  String get homeOpenLog => 'Bu günün kayıtlarını gör';
+
+  @override
+  String get homeSources => 'Bu nasıl tahmin ediliyor?';
+
+  @override
+  String get homeMethod =>
+      'Her kaydın miktarı yayımlanmış bir emisyon faktörüyle çarpılır. Sonuç bir tahmindir, ölçüm değildir.';
 }

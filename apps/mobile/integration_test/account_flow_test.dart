@@ -153,7 +153,7 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets(
-    'sign up, set up, survey, sign out, sign in, log food and trips, delete',
+    'sign up, set up, survey, sign out, sign in, log food and trips, home total, delete',
     (tester) async {
       final email =
           'synthetic-${DateTime.now().millisecondsSinceEpoch}@example.test';
@@ -253,6 +253,15 @@ void main() {
       await _waitFor(tester, find.textContaining('12 km'));
       await _logTrip(tester, mode: 'Walking', km: '2,5');
       await _waitFor(tester, find.textContaining('No fuel emissions'));
+
+      // Home (P1-04): walking is a known zero, the apple and the bus have no
+      // result yet, so the total is partial and says so.
+      await _tap(tester, find.text('Home'));
+      await _waitFor(tester, find.text('Partial total'));
+      await _waitFor(
+        tester,
+        find.textContaining('2 of 3 entries could not be calculated'),
+      );
 
       await _tap(tester, find.text('Profile'));
       await _waitFor(tester, find.text(email));
