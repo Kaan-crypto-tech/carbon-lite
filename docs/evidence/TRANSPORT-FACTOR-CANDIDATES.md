@@ -96,7 +96,7 @@ These decisions choose the sources and methods. They do not approve the individu
 
 ## 7. Before activation
 
-- A second person checks every value against the DESNZ full set and the ETKB form (MET-005, REQ-SCI-009).
+- A second person checks every value against the DESNZ full set and the ETKB form (MET-005, REQ-SCI-009). The review form is built by `scripts/build_factor_review.py`; it hides the candidates from the reviewer and marks each entry as matching or different.
 - Read the GWP basis of DESNZ well-to-tank factors from methodology table 1.
 - Ask ETKB which GWP values the 2024 form uses, and whether the factor may be reused with attribution.
 - Check the diesel carbon content of Türkiye's NID against DESNZ, and look for a Turkish biofuel blend share.

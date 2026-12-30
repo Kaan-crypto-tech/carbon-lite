@@ -156,7 +156,7 @@ These decisions choose the source and method. They do not approve the individual
 ## 7. Before activation
 
 - Portions are already in the database, marked unapproved. An entry in portions gives no result until its portion is approved.
-- Second person checks each value, code and stage sum against ADEME's file (MET-005, REQ-SCI-009).
+- Second person checks each value, code and stage sum against ADEME's file (MET-005, REQ-SCI-009). The review form is built by `scripts/build_factor_review.py`; it hides the candidates from the reviewer and marks each entry as matching or different.
 - Ask ADEME (agribalyse@ademe.fr) to confirm the AR6 GWP100 basis of version 3.2.
 - Compare with the official version 4 file.
 - Source the milk density, the cooked-fish yields, and the gram values for the survey's small, medium and large amounts.
