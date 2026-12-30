@@ -1,6 +1,6 @@
 """Dates and amounts of logged activities, without a database."""
 
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from typing import Any
 from uuid import uuid4
 
@@ -30,6 +30,36 @@ def test_the_window_follows_the_local_calendar(
     day: date, timezone: str, expected: DateProblem | None
 ) -> None:
     assert date_problem(day, timezone, NOW) is expected
+
+
+@pytest.mark.parametrize(
+    ("now", "timezone", "today"),
+    [
+        # One second before and at midnight in Istanbul.
+        ("2026-12-21T20:59:59+00:00", "Europe/Istanbul", date(2026, 12, 21)),
+        ("2026-12-21T21:00:00+00:00", "Europe/Istanbul", date(2026, 12, 22)),
+        # Berlin: 23 hours on 29 March 2026, 25 hours on 25 October 2026.
+        ("2026-03-29T21:59:59+00:00", "Europe/Berlin", date(2026, 3, 29)),
+        ("2026-03-29T22:00:00+00:00", "Europe/Berlin", date(2026, 3, 30)),
+        ("2026-10-25T22:59:59+00:00", "Europe/Berlin", date(2026, 10, 25)),
+        ("2026-10-25T23:00:00+00:00", "Europe/Berlin", date(2026, 10, 26)),
+        # The same moment is two different days at the ends of the calendar.
+        ("2026-12-31T11:00:00+00:00", "Pacific/Kiritimati", date(2027, 1, 1)),
+        ("2026-12-31T11:00:00+00:00", "Pacific/Pago_Pago", date(2026, 12, 31)),
+    ],
+)
+def test_the_window_has_whole_calendar_days(now: str, timezone: str, today: date) -> None:
+    moment = datetime.fromisoformat(now)
+
+    def problem(days: int) -> DateProblem | None:
+        return date_problem(today + timedelta(days=days), timezone, moment)
+
+    assert [problem(days) for days in (1, 0, -7, -8)] == [
+        DateProblem.FUTURE,
+        None,
+        None,
+        DateProblem.WINDOW_CLOSED,
+    ]
 
 
 def request(**food: Any) -> dict[str, Any]:  # noqa: ANN401 - may be invalid on purpose

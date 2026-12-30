@@ -14,6 +14,13 @@ abstract class ConsumptionRepository {
   /// Entries from [start] up to, but not including, [end], newest first.
   Future<List<api.ActivityResponse>> list(DateTime start, DateTime end);
 
+  /// One page of all entries, newest day first. [cursor] is the `nextCursor`
+  /// of the page before, with the same [category].
+  Future<api.ActivityPage> history({api.Category? category, String? cursor});
+
+  /// The estimated total of one day.
+  Future<api.DayFootprint> footprint(DateTime day);
+
   Future<api.ActivityResponse> create(api.ActivityCreate request);
 
   Future<api.ActivityResponse> update(String id, api.ActivityUpdate request);
@@ -45,6 +52,27 @@ class ApiConsumptionRepository implements ConsumptionRepository {
       () => _gateway.consumption.listActivities(start, end),
     );
     return result.items;
+  }
+
+  @override
+  Future<api.ActivityPage> history({api.Category? category, String? cursor}) =>
+      _gateway.call(
+        () => _gateway.consumption.listHistory(
+          category: category,
+          cursor: cursor,
+        ),
+      );
+
+  @override
+  Future<api.DayFootprint> footprint(DateTime day) async {
+    assert(day.isUtc, 'days are midnight UTC');
+    final result = await _gateway.call(
+      () => _gateway.footprints.listFootprints(
+        day,
+        day.add(const Duration(days: 1)),
+      ),
+    );
+    return result.items.single;
   }
 
   @override

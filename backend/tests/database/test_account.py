@@ -36,6 +36,8 @@ ENDPOINTS = [
     ("GET", "/v1/catalogs/transport"),
     ("POST", "/v1/consumption"),
     ("GET", "/v1/consumption"),
+    ("GET", "/v1/consumption/history"),
+    ("GET", "/v1/footprints"),
     ("PATCH", f"/v1/consumption/{ACTIVITY_ID}"),
     ("DELETE", f"/v1/consumption/{ACTIVITY_ID}"),
 ]

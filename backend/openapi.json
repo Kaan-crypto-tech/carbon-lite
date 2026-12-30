@@ -81,6 +81,35 @@
         "title": "ActivityList",
         "type": "object"
       },
+      "ActivityPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ActivityResponse"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Pass it back with the same filter for the next page. Null: the end.",
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "ActivityPage",
+        "type": "object"
+      },
       "ActivityResponse": {
         "properties": {
           "category": {
@@ -333,6 +362,45 @@
         "title": "Category",
         "type": "string"
       },
+      "CategoryTotal": {
+        "properties": {
+          "category": {
+            "$ref": "#/components/schemas/Category"
+          },
+          "entry_count": {
+            "title": "Entry Count",
+            "type": "integer"
+          },
+          "kg_co2e": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null: unknown, not zero.",
+            "title": "Kg Co2E"
+          },
+          "status": {
+            "$ref": "#/components/schemas/TotalStatus"
+          },
+          "uncomputable_count": {
+            "title": "Uncomputable Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "category",
+          "status",
+          "kg_co2e",
+          "entry_count",
+          "uncomputable_count"
+        ],
+        "title": "CategoryTotal",
+        "type": "object"
+      },
       "Condition": {
         "additionalProperties": false,
         "description": "Shown only if the earlier question's answer includes one of the options.",
@@ -487,6 +555,80 @@
         ],
         "title": "ConsumptionUnit",
         "type": "string"
+      },
+      "DayFootprint": {
+        "description": "An estimate from the user's own entries for one day.",
+        "properties": {
+          "approximate_count": {
+            "description": "Entries whose amount is the user's estimate.",
+            "title": "Approximate Count",
+            "type": "integer"
+          },
+          "categories": {
+            "description": "Every category that can be logged. Others are not part of the total.",
+            "items": {
+              "$ref": "#/components/schemas/CategoryTotal"
+            },
+            "title": "Categories",
+            "type": "array"
+          },
+          "entry_count": {
+            "title": "Entry Count",
+            "type": "integer"
+          },
+          "kg_co2e": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sum of the entries with a result. Null: unknown, not zero.",
+            "title": "Kg Co2E"
+          },
+          "local_date": {
+            "format": "date",
+            "title": "Local Date",
+            "type": "string"
+          },
+          "missing": {
+            "items": {
+              "$ref": "#/components/schemas/MissingResults"
+            },
+            "title": "Missing",
+            "type": "array"
+          },
+          "sources": {
+            "description": "Sources of the factors that were used.",
+            "items": {
+              "$ref": "#/components/schemas/SourceReference"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "status": {
+            "$ref": "#/components/schemas/TotalStatus"
+          },
+          "uncomputable_count": {
+            "title": "Uncomputable Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "local_date",
+          "status",
+          "kg_co2e",
+          "entry_count",
+          "uncomputable_count",
+          "approximate_count",
+          "categories",
+          "missing",
+          "sources"
+        ],
+        "title": "DayFootprint",
+        "type": "object"
       },
       "DeletionRequest": {
         "additionalProperties": false,
@@ -854,6 +996,23 @@
         "title": "FoodUnit",
         "type": "string"
       },
+      "FootprintList": {
+        "properties": {
+          "items": {
+            "description": "One item per day, oldest first.",
+            "items": {
+              "$ref": "#/components/schemas/DayFootprint"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "FootprintList",
+        "type": "object"
+      },
       "Language": {
         "enum": [
           "tr",
@@ -911,6 +1070,23 @@
         ],
         "title": "Meal",
         "type": "string"
+      },
+      "MissingResults": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/UncomputableReason"
+          }
+        },
+        "required": [
+          "reason",
+          "count"
+        ],
+        "title": "MissingResults",
+        "type": "object"
       },
       "Option": {
         "additionalProperties": false,
@@ -1344,6 +1520,29 @@
         "title": "Section",
         "type": "object"
       },
+      "SourceReference": {
+        "properties": {
+          "geography": {
+            "title": "Geography",
+            "type": "string"
+          },
+          "reference_year": {
+            "title": "Reference Year",
+            "type": "integer"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "geography",
+          "reference_year"
+        ],
+        "title": "SourceReference",
+        "type": "object"
+      },
       "StatusResponse": {
         "properties": {
           "status": {
@@ -1451,6 +1650,17 @@
           "dark"
         ],
         "title": "Theme",
+        "type": "string"
+      },
+      "TotalStatus": {
+        "description": "What a total covers. It never claims that the whole day was logged.",
+        "enum": [
+          "empty",
+          "calculated",
+          "partial",
+          "uncomputable"
+        ],
+        "title": "TotalStatus",
         "type": "string"
       },
       "TransportCatalog": {
@@ -2323,6 +2533,120 @@
         ]
       }
     },
+    "/v1/consumption/history": {
+      "get": {
+        "description": "All of the user's entries, however old, newest day first.",
+        "operationId": "list_history",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "category",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Category"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Category"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 300,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActivityPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List History",
+        "tags": [
+          "consumption"
+        ]
+      }
+    },
     "/v1/consumption/{activity_id}": {
       "delete": {
         "description": "Delete an entry of any age, with its history and results.",
@@ -2616,6 +2940,97 @@
         "summary": "Request Deletion",
         "tags": [
           "deletion"
+        ]
+      }
+    },
+    "/v1/footprints": {
+      "get": {
+        "description": "Estimated totals per day, by category, with what is missing from them.",
+        "operationId": "list_footprints",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "start_date",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "Start Date",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Exclusive. At most 31 days after the start.",
+            "in": "query",
+            "name": "end_date",
+            "required": true,
+            "schema": {
+              "description": "Exclusive. At most 31 days after the start.",
+              "format": "date",
+              "title": "End Date",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FootprintList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Footprints",
+        "tags": [
+          "footprints"
         ]
       }
     },

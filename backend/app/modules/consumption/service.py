@@ -11,11 +11,13 @@ from app.core.errors import AppError
 from app.modules.carbon.calculation import METHOD_VERSION, calculate
 from app.modules.consumption import food, repository, transport
 from app.modules.consumption.common import decimal, invalid
+from app.modules.consumption.cursor import decode_cursor, encode_cursor
 from app.modules.consumption.rules import DateProblem, date_problem
 from app.modules.consumption.schemas import (
     ActivityCreate,
     ActivityFields,
     ActivityList,
+    ActivityPage,
     ActivityResponse,
     ActivityUpdate,
     CalculationMethod,
@@ -36,9 +38,10 @@ def _not_found() -> AppError:
     return AppError(HTTPStatus.NOT_FOUND, "NOT_FOUND", "The entry was not found.")
 
 
-def _check_date(local_date: date, timezone: str) -> None:
+def _check_date(local_date: date, timezone: str, *, moving: bool = False) -> None:
+    """`moving` judges the day an entry leaves, which only has to be recent."""
     problem = date_problem(local_date, timezone, datetime.now(UTC))
-    if problem is DateProblem.FUTURE:
+    if problem is DateProblem.FUTURE and not moving:
         raise invalid(problem, "body", "local_date")
     if problem is DateProblem.WINDOW_CLOSED:
         raise AppError(
@@ -217,8 +220,13 @@ async def update(
     current = await _lock_revision(connection, activity_id, request.expected_revision)
     if current["category"] != request.entry_category:
         raise invalid("category_mismatch", "body", request.entry_category)
-    # Neither an old entry nor an old date is open to ordinary edits.
-    _check_date(min(current["local_date"], request.local_date), request.timezone)
+    if request.local_date == current["local_date"]:
+        # The entry keeps the calendar it was logged with. After a journey the
+        # new time zone could otherwise call the same day "tomorrow".
+        request = request.model_copy(update={"timezone": current["timezone"]})
+    else:
+        # Neither an old entry nor an old date is open to ordinary edits.
+        _check_date(current["local_date"], current["timezone"], moving=True)
     _check_date(request.local_date, request.timezone)
     values = await _values(connection, activity_id, request)
     if request.food is not None:
@@ -244,19 +252,57 @@ async def delete(
     await repository.delete(connection, activity_id)
 
 
-async def in_period(connection: Connection, start: date, end: date) -> ActivityList:
+async def rows_in_period(connection: Connection, start: date, end: date) -> list[dict[str, Any]]:
+    """Stored entries with their current results, newest first."""
     days = (end - start).days
     if not 1 <= days <= MAXIMUM_PERIOD_DAYS:
         raise invalid("invalid_period", "query", "end_date")
     rows = await repository.in_period(connection, start, end)
+    if await _retry_unknown(connection, rows):
+        rows = await repository.in_period(connection, start, end)
+    return rows
+
+
+async def _retry_unknown(connection: Connection, rows: list[dict[str, Any]]) -> bool:
+    """Try entries without a result again once another factor set is in use.
+
+    A calculated result is never changed here (REQ-CALC-007). True if the rows
+    have to be read again.
+    """
     waiting = [row for row in rows if row["uncomputable"] is not None]
-    if waiting:
-        # Entries without a result are tried again once another factor set is in
-        # use. A calculated result is never changed here (REQ-CALC-007).
-        active = await active_factors(connection)
-        outdated = [row for row in waiting if row["factor_set_id"] != active.id]
-        for row in outdated:
+    if not waiting:
+        return False
+    active = await active_factors(connection)
+    outdated = [row["id"] for row in waiting if row["factor_set_id"] != active.id]
+    if not outdated:
+        return False
+    # Home and the log load together. Without the locks both would store a result.
+    for row in await repository.lock_unknown(connection, outdated):
+        if row["factor_set_id"] != active.id:
             await _calculate(connection, row, active)
-        if outdated:
-            rows = await repository.in_period(connection, start, end)
+    return True
+
+
+async def in_period(connection: Connection, start: date, end: date) -> ActivityList:
+    rows = await rows_in_period(connection, start, end)
     return ActivityList(items=[_response(row) for row in rows])
+
+
+async def history(
+    connection: Connection, category: Category | None, cursor: str | None, limit: int
+) -> ActivityPage:
+    """All entries of any age, one page at a time (API-003)."""
+    after = decode_cursor(cursor, category) if cursor is not None else None
+    # One more than asked for shows whether another page follows.
+    rows = await repository.history(connection, category, after, limit + 1)
+    if await _retry_unknown(connection, rows):
+        rows = await repository.history(connection, category, after, limit + 1)
+    page = rows[:limit]
+    more = len(rows) > limit
+    last = page[-1] if more else None
+    return ActivityPage(
+        items=[_response(row) for row in page],
+        next_cursor=encode_cursor(category, (last["local_date"], last["created_at"], last["id"]))
+        if last is not None
+        else None,
+    )

@@ -10,7 +10,9 @@ import '../features/auth/sign_in_page.dart';
 import '../features/auth/sign_up_page.dart';
 import '../features/auth/verify_code_page.dart';
 import '../features/auth/welcome_page.dart';
+import '../features/home/home_tab.dart';
 import '../features/log/food_entry_page.dart';
+import '../features/log/history_page.dart';
 import '../features/log/log_tab.dart';
 import '../features/log/trip_entry_page.dart';
 import '../features/onboarding/setup_page.dart';
@@ -117,6 +119,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) =>
             FoodEntryPage(entry: state.extra as api.ActivityResponse?),
       ),
+      GoRoute(path: '/log/history', builder: (_, _) => const HistoryPage()),
       GoRoute(
         path: '/log/trip',
         builder: (_, state) =>
@@ -131,17 +134,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         branches: [
           StatefulShellBranch(
             routes: [
-              GoRoute(
-                path: '/home',
-                builder: (context, _) {
-                  final l10n = AppLocalizations.of(context);
-                  return PlaceholderPage(
-                    icon: Icons.home_outlined,
-                    title: l10n.placeholderHomeTitle,
-                    body: l10n.placeholderHomeBody,
-                  );
-                },
-              ),
+              GoRoute(path: '/home', builder: (_, _) => const HomeTab()),
             ],
           ),
           StatefulShellBranch(

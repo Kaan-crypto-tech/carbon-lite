@@ -6,8 +6,6 @@
   "tabAnalytics": "Analytics",
   "tabRecommendations": "Tips",
   "tabProfile": "Profile",
-  "placeholderHomeTitle": "Your footprint overview",
-  "placeholderHomeBody": "Nothing is added up yet. Daily totals arrive in a later release, and this page will only show numbers that come from your own entries.",
   "placeholderAnalyticsTitle": "Analytics",
   "placeholderAnalyticsBody": "Charts need your logged activity. Until then there is nothing to show, and we do not show made-up numbers.",
   "placeholderRecommendationsTitle": "Recommendations",
@@ -336,5 +334,70 @@
         "type": "String"
       }
     }
-  }
+  },
+  "homeTitle": "Your footprint overview",
+  "homeEmpty": "Nothing is logged for this day, so its footprint is unknown, not zero.",
+  "homePartial": "Partial total",
+  "homeUncomputable": "No total yet",
+  "homeTotal": "Total of your entries",
+  "homeMissing": "{missing} of {count, plural, one{1 entry} other{{count} entries}} could not be calculated. The total leaves out whatever they caused.",
+  "@homeMissing": {
+    "placeholders": {
+      "missing": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeReason": "{count} × {reason}",
+  "@homeReason": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "homeApproximate": "{count, plural, one{1 entry uses} other{{count} entries use}} an amount you estimated.",
+  "@homeApproximate": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeScope": "Counts only the food and trips you logged. Energy, water, waste, clothing and digital use are not included yet.",
+  "homeCategories": "By category",
+  "categoryFood": "Food",
+  "categoryTransport": "Transport",
+  "homeCategoryEmpty": "No entries",
+  "homeEntries": "{count, plural, one{1 entry} other{{count} entries}}",
+  "@homeEntries": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeShare": "{percent}% of the total",
+  "@homeShare": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "homeOpenLog": "See the entries of this day",
+  "homeSources": "How this is estimated",
+  "homeMethod": "Each entry's amount is multiplied by a published emission factor. The result is an estimate, not a measurement.",
+  "historyTitle": "History",
+  "historyAll": "All",
+  "historyEmpty": "No entries yet.",
+  "historyEnd": "That is everything you logged.",
+  "entryTitle": "Entry",
+  "entryReadOnly": "This entry is older than seven days, so it can no longer be changed. You can still delete it."
 }

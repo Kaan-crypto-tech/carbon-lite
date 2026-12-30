@@ -110,6 +110,17 @@ class _FoodEntryPageState extends ConsumerState<FoodEntryPage>
         if (candidate.key == _foodKey) food = candidate;
       }
     }
+    if (isReadOnly) {
+      final stored = entry!.food!;
+      return readOnlyPage([
+        (
+          l10n.foodField,
+          food == null ? stored.foodKey : nameText(context, food.name),
+        ),
+        (l10n.mealField, mealText(l10n, stored.meal)),
+        (l10n.amountField, amountText(context, stored.amount, stored.unit)),
+      ]);
+    }
     return AuthPage(
       title: entry == null ? l10n.foodNewTitle : l10n.foodEditTitle,
       children: [

@@ -9,6 +9,11 @@ const maximumPortions = 50;
 const _unusualGrams = 1500;
 const _unusualPortions = 5;
 
+/// Whether a day is still open to corrections. The server decides in the end;
+/// this only keeps a form from offering what it would refuse.
+bool isEditable(DateTime day, DateTime today) =>
+    today.difference(day).inDays <= editWindowDays;
+
 /// The calendar date of a moment, as midnight UTC.
 DateTime dayOf(DateTime moment) =>
     DateTime.utc(moment.year, moment.month, moment.day);

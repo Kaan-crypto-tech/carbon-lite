@@ -38,6 +38,10 @@ Prioritize the daily estimated carbon footprint (kg CO₂e), a prominent quick-l
 
 Suggested hierarchy (not a fixed wireframe): greeting/date, footprint summary, quick log, category overview, recommendation preview. Keep the screen usable without requiring a long scroll for routine logging. Show refreshed or stale status when relevant. Do not treat the footprint as a score, a moral judgment or a measure of personal worth.
 
+### 4.1 Home v1 (P1-04, 2026-12-29)
+
+Home shows one day, shared with the Log tab: the total, the add buttons, food and transport, and an expandable explanation with the factor sources. An empty day is "unknown, not zero". If entries lack a result, the heading is "Partial total" and the card gives their number and reasons; shares of the total appear only when every entry has a result. A fixed line says that the other categories are not counted yet. A category opens the day's entries. Not yet built: recommendations, comparisons, goals, longer periods and estimates for days without entries.
+
 ## 5. Onboarding and survey (DES-006, DES-011–012)
 
 Organize the initial questionnaire into category-based sections. REQ-CORE-001 targets 5–10 minutes for onboarding; measure actual completion in an authorized pilot, record interruptions separately, and refine rather than force users to rush. Support monthly survey updates under REQ-LOG-003. Show meaningful progress, support backward navigation and allow save-and-resume. Explain why information is requested at the point of collection where useful. Distinguish required fields, optional questions, unknown answers and separate consent choices. Do not make optional research, telemetry or shared-model training consent a condition of ordinary use. Do not imply that completing a survey grants those permissions.
@@ -78,6 +82,10 @@ The Log tab shows one day, from today back to seven days ago, with "Add food" an
 ### 6.2 Trip logging v1 (P1-03, 2026-12-28)
 
 "Add trip" sits next to "Add food" on the Log tab, and both kinds of entry share the day list. The form asks for the mode, the date and the distance in km. For a car it also asks for the fuel, the fuel or energy use per 100 km ("I don't know" is allowed and leaves the trip uncalculated) and the number of people including the user; a new car trip starts from the car described in the habits survey and says so. Motorcycles ask for the riders. Walking and cycling explain that their counted result is zero because they burn no fuel, without claiming a zero life cycle. Not yet built: flights, savings compared with another mode, favourite routes and routines (P1-03b and later).
+
+### 6.3 History v1 (P1-05, 2026-12-29)
+
+"History" on the Log tab lists every entry by day, newest first, with an All / Food / Transport filter; more entries load while scrolling. An entry older than seven days opens as plain text that explains why it can no longer change, with Delete as the only action. After a change the list keeps its place. Not yet built: showing earlier versions of a corrected entry, deleting many entries at once and offline history.
 
 ## 7. Estimated inputs and result transparency (DES-008)
 

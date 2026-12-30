@@ -459,6 +459,103 @@ class FakeConsumption implements ConsumptionRepository {
     ];
   }
 
+  /// Entries per page. The real server sends 50.
+  int pageSize = 50;
+  AppFailure? historyFailure;
+  final historyRequests = <String?>[];
+
+  @override
+  Future<api.ActivityPage> history({
+    api.Category? category,
+    String? cursor,
+  }) async {
+    historyRequests.add(cursor);
+    final failure = historyFailure;
+    historyFailure = null;
+    if (failure != null) throw failure;
+    final rows = [
+      for (final entry in entries)
+        if (category == null || entry.category == category) entry,
+    ]..sort((a, b) => b.localDate.compareTo(a.localDate));
+    final start = cursor == null ? 0 : int.parse(cursor);
+    final end = start + pageSize;
+    return api.ActivityPage(
+      items: rows.skip(start).take(pageSize).toList(),
+      nextCursor: end < rows.length ? '$end' : null,
+    );
+  }
+
+  AppFailure? footprintFailure;
+
+  /// Adds up the stored entries like the server.
+  @override
+  Future<api.DayFootprint> footprint(DateTime day) async {
+    if (footprintFailure != null) throw footprintFailure!;
+    final rows = await list(day, day.add(const Duration(days: 1)));
+    (api.TotalStatus, double?, int) total(List<api.ActivityResponse> of) {
+      final known = [for (final e in of) ?e.result.kgCo2e?.toDouble()];
+      final status = of.isEmpty
+          ? api.TotalStatus.empty
+          : known.isEmpty
+          ? api.TotalStatus.uncomputable
+          : known.length < of.length
+          ? api.TotalStatus.partial
+          : api.TotalStatus.calculated;
+      return (
+        status,
+        known.isEmpty ? null : known.fold<double>(0, (a, b) => a + b),
+        of.length - known.length,
+      );
+    }
+
+    final (status, kg, missing) = total(rows);
+    final reasons = <api.UncomputableReason, int>{};
+    for (final row in rows) {
+      final reason = row.result.reason;
+      if (reason != null) reasons[reason] = (reasons[reason] ?? 0) + 1;
+    }
+    return api.DayFootprint(
+      localDate: day,
+      status: status,
+      kgCo2e: kg,
+      entryCount: rows.length,
+      uncomputableCount: missing,
+      approximateCount: rows
+          .where((e) => e.provenance == api.EntryProvenance.approximate)
+          .length,
+      categories: [
+        for (final category in api.Category.values)
+          () {
+            final own = [
+              for (final row in rows)
+                if (row.category == category) row,
+            ];
+            final (status, kg, missing) = total(own);
+            return api.CategoryTotal(
+              category: category,
+              status: status,
+              kgCo2e: kg,
+              entryCount: own.length,
+              uncomputableCount: missing,
+            );
+          }(),
+      ],
+      missing: [
+        for (final MapEntry(:key, :value) in reasons.entries)
+          api.MissingResults(reason: key, count: value),
+      ],
+      sources: {
+        for (final row in rows)
+          if (row.result.factor case final factor?)
+            factor.source_: api.SourceReference(
+              source_: factor.source_,
+              geography: factor.geography,
+              referenceYear: factor.referenceYear,
+            ),
+      }.values.toList(),
+    );
+  }
+
   @override
   Future<api.ActivityResponse> create(api.ActivityCreate request) async {
     creates.add(request);

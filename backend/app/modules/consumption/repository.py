@@ -1,6 +1,6 @@
 """Queries limited by row level security to the user of the transaction."""
 
-from datetime import date
+from datetime import date, datetime
 from typing import Any
 from uuid import UUID
 
@@ -8,9 +8,12 @@ from psycopg.types.json import Jsonb
 
 from app.core.database import Connection
 
+# Where a page of the history ended: day, creation time and ID of its last entry.
+type Position = tuple[date, datetime, UUID]
+
 _ACTIVITY = """
 SELECT a.id, a.category, a.local_date, a.timezone, a.quantity, a.unit_code, a.provenance,
-       a.revision, a.updated_at,
+       a.revision, a.created_at, a.updated_at,
        d.food_key, d.meal, d.mass_g, d.portion_version_id,
        t.mode, t.distance_km, t.fuel, t.consumption, t.occupants,
        r.id AS run_id, r.factor_set_id, r.method_version, r.calculated_at,
@@ -100,9 +103,45 @@ async def in_period(connection: Connection, start: date, end: date) -> list[dict
     return await cursor.fetchall()
 
 
+async def history(
+    connection: Connection, category: str | None, after: Position | None, limit: int
+) -> list[dict[str, Any]]:
+    """One page, newest day first. The full sort key makes the order unambiguous."""
+    day, created, activity_id = after or (None, None, None)
+    cursor = await connection.execute(
+        _ACTIVITY + " WHERE (%(category)s::text IS NULL OR a.category = %(category)s)"
+        " AND (%(day)s::date IS NULL OR (a.local_date, a.created_at, a.id)"
+        " < (%(day)s, %(created)s::timestamptz, %(id)s::uuid))"
+        " ORDER BY a.local_date DESC, a.created_at DESC, a.id DESC LIMIT %(limit)s",
+        {
+            "category": category,
+            "day": day,
+            "created": created,
+            "id": activity_id,
+            "limit": limit,
+        },
+    )
+    return await cursor.fetchall()
+
+
+async def lock_unknown(connection: Connection, ids: list[UUID]) -> list[dict[str, Any]]:
+    """Hold entries that still have no result, so only one request recalculates them.
+
+    The locks come first: the entries are then read as the previous holder left them.
+    """
+    await connection.execute(
+        "SELECT id FROM app.activities WHERE id = ANY(%s) ORDER BY id FOR UPDATE", [ids]
+    )
+    cursor = await connection.execute(
+        _ACTIVITY + " WHERE a.id = ANY(%s) AND c.uncomputable IS NOT NULL", [ids]
+    )
+    return await cursor.fetchall()
+
+
 async def lock(connection: Connection, activity_id: UUID) -> dict[str, Any] | None:
     cursor = await connection.execute(
-        "SELECT category, local_date, revision FROM app.activities WHERE id = %s FOR UPDATE",
+        "SELECT category, local_date, timezone, revision FROM app.activities"
+        " WHERE id = %s FOR UPDATE",
         [activity_id],
     )
     return await cursor.fetchone()

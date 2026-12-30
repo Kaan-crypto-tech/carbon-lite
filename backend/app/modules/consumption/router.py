@@ -12,8 +12,10 @@ from app.modules.consumption import service
 from app.modules.consumption.schemas import (
     ActivityCreate,
     ActivityList,
+    ActivityPage,
     ActivityResponse,
     ActivityUpdate,
+    Category,
 )
 
 router = APIRouter(
@@ -43,6 +45,19 @@ async def list_activities(
     """The user's entries in a period, newest first."""
     async with database.user_transaction(principal) as connection:
         return await service.in_period(connection, start_date, end_date)
+
+
+@router.get("/history")
+async def list_history(
+    principal: CurrentPrincipal,
+    database: CurrentDatabase,
+    category: Category | None = None,
+    cursor: Annotated[str | None, Query(max_length=300)] = None,
+    limit: Annotated[int, Query(ge=1, le=100)] = 50,
+) -> ActivityPage:
+    """All of the user's entries, however old, newest day first."""
+    async with database.user_transaction(principal) as connection:
+        return await service.history(connection, category, cursor, limit)
 
 
 @router.patch("/{activity_id}", responses=CONFLICT_RESPONSE | _NOT_FOUND)

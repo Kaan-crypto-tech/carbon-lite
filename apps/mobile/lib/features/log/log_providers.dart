@@ -1,7 +1,9 @@
 import 'package:carbonlite_api/api.dart' as api;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 
 import '../../core/providers.dart';
+import 'history_providers.dart';
 import 'log_rules.dart';
 
 /// Replaced in tests.
@@ -19,7 +21,7 @@ final transportCatalogProvider = FutureProvider<api.TransportCatalog>((
   return ref.read(consumptionRepositoryProvider).getTransportCatalog();
 });
 
-/// The day shown on the Log tab. Starts at today.
+/// The day shown on the Home and Log tabs. Starts at today.
 class SelectedDay extends Notifier<DateTime> {
   @override
   DateTime build() => dayOf(ref.read(clockProvider)());
@@ -41,3 +43,20 @@ final dayEntriesProvider = FutureProvider.autoDispose
           .read(consumptionRepositoryProvider)
           .list(day, day.add(const Duration(days: 1)));
     });
+
+/// The estimated total of one day, added up by the server.
+final dayFootprintProvider = FutureProvider.autoDispose
+    .family<api.DayFootprint, DateTime>((ref, day) async {
+      await ref.watch(
+        sessionProvider.selectAsync((session) => session?.userId),
+      );
+      return ref.read(consumptionRepositoryProvider).footprint(day);
+    });
+
+/// Entries and totals change together, on every day an entry may have moved
+/// between. Pass `ref.invalidate`.
+void invalidateDays(void Function(ProviderOrFamily provider) invalidate) {
+  invalidate(dayEntriesProvider);
+  invalidate(dayFootprintProvider);
+  invalidate(historyProvider);
+}
