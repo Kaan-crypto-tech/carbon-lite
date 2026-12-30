@@ -83,6 +83,10 @@ The Log tab shows one day, from today back to seven days ago, with "Add food" an
 
 "Add trip" sits next to "Add food" on the Log tab, and both kinds of entry share the day list. The form asks for the mode, the date and the distance in km. For a car it also asks for the fuel, the fuel or energy use per 100 km ("I don't know" is allowed and leaves the trip uncalculated) and the number of people including the user; a new car trip starts from the car described in the habits survey and says so. Motorcycles ask for the riders. Walking and cycling explain that their counted result is zero because they burn no fuel, without claiming a zero life cycle. Not yet built: flights, savings compared with another mode, favourite routes and routines (P1-03b and later).
 
+### 6.3 History v1 (P1-05, 2026-12-29)
+
+"History" on the Log tab lists every entry by day, newest first, with an All / Food / Transport filter; more entries load while scrolling. An entry older than seven days opens as plain text that explains why it can no longer change, with Delete as the only action. After a change the list keeps its place. Not yet built: showing earlier versions of a corrected entry, deleting many entries at once and offline history.
+
 ## 7. Estimated inputs and result transparency (DES-008)
 
 Clearly distinguish user-reported, measured, estimated and missing values. For an ML-estimated quantity, display an Estimate label, a short truthful explanation and an easy way to confirm or correct it. A confirmation of an estimate does not make it a direct measurement; preserve provenance as specified in the data model. If a model is unavailable or unreliable, use only the approved fallback and label its origin. If no justified value exists, display that an estimate is unavailable.
