@@ -32,6 +32,7 @@ OWNED_TABLES = [
     "app.activity_revisions",
     "app.calculation_runs",
     "app.emission_components",
+    "app.scenario_estimates",
     "private.operations",
 ]
 

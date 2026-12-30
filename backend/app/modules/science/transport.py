@@ -4,6 +4,7 @@ from typing import Any
 
 from app.core.database import Connection
 from app.modules.science.schemas import (
+    CabinClass,
     CarFuel,
     LocalizedName,
     TransportCatalog,
@@ -32,6 +33,16 @@ async def fuel(connection: Connection, key: str) -> dict[str, Any] | None:
     return await cursor.fetchone()
 
 
+async def cabins(connection: Connection) -> list[dict[str, Any]]:
+    cursor = await connection.execute("SELECT * FROM science.cabin_classes ORDER BY sort_order")
+    return await cursor.fetchall()
+
+
+async def cabin(connection: Connection, key: str) -> dict[str, Any] | None:
+    cursor = await connection.execute("SELECT * FROM science.cabin_classes WHERE key = %s", [key])
+    return await cursor.fetchone()
+
+
 def _name(row: dict[str, Any]) -> LocalizedName:
     return LocalizedName(tr=row["name_tr"], en=row["name_en"])
 
@@ -50,7 +61,18 @@ async def catalog(connection: Connection, active: ActiveFactors) -> TransportCat
         )
         for row in await fuels(connection)
     ]
+    cabin_classes = [
+        CabinClass(
+            key=row["key"],
+            name=_name(row),
+            domestic=row["domestic_factor_key"] is not None,
+            calculable=_has_factor(active, row["domestic_factor_key"])
+            or _has_factor(active, row["international_factor_key"]),
+        )
+        for row in await cabins(connection)
+    ]
     return TransportCatalog(
+        cabins=cabin_classes,
         modes=[
             TransportMode(
                 key=row["key"],
@@ -60,8 +82,10 @@ async def catalog(connection: Connection, active: ActiveFactors) -> TransportCat
                 fuels=car_fuels if row["kind"] == "car" else None,
                 calculable=row["kind"] == "active"
                 or (row["kind"] == "car" and any(f.calculable for f in car_fuels))
+                or (row["kind"] == "flight" and any(c.calculable for c in cabin_classes))
                 or _has_factor(active, row["factor_key"]),
+                comparable=row["comparable"],
             )
             for row in await modes(connection)
-        ]
+        ],
     )

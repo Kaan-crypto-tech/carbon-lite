@@ -261,6 +261,9 @@ mixin EntryEditing<W extends ConsumerStatefulWidget> on ConsumerState<W> {
     );
   }
 
+  /// What a form adds below its result, such as a comparison.
+  List<Widget> belowResult() => const [];
+
   /// The stored result and where its factor comes from.
   List<Widget> _result() {
     final small = Theme.of(context).textTheme.bodySmall;
@@ -280,6 +283,7 @@ mixin EntryEditing<W extends ConsumerStatefulWidget> on ConsumerState<W> {
           ),
           Text(factor.limitations, style: small),
         ],
+        ...belowResult(),
       ],
     ];
   }

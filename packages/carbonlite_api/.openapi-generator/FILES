@@ -27,11 +27,17 @@ lib/model/activity_page.dart
 lib/model/activity_response.dart
 lib/model/activity_update.dart
 lib/model/age_band.dart
+lib/model/airport.dart
+lib/model/airport_list.dart
+lib/model/alternative.dart
+lib/model/alternative_response.dart
 lib/model/answer.dart
+lib/model/cabin_class.dart
 lib/model/calculation_method.dart
 lib/model/car_fuel.dart
 lib/model/category.dart
 lib/model/category_total.dart
+lib/model/comparison.dart
 lib/model/condition.dart
 lib/model/consent_document.dart
 lib/model/consent_grant.dart
@@ -47,6 +53,8 @@ lib/model/error_body.dart
 lib/model/error_response.dart
 lib/model/estimated_result.dart
 lib/model/factor_reference.dart
+lib/model/flight_entry.dart
+lib/model/flight_response.dart
 lib/model/food.dart
 lib/model/food_basis.dart
 lib/model/food_catalog.dart

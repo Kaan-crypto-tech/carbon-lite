@@ -8,6 +8,7 @@ from pydantic import AfterValidator, BaseModel, Field, StringConstraints, model_
 
 from app.core.schemas import RequestModel
 from app.modules.profiles.schemas import Timezone
+from app.modules.science.schemas import Airport
 
 
 class Meal(StrEnum):
@@ -66,9 +67,33 @@ class Category(StrEnum):
     TRANSPORT = "transport"
 
 
+IataCode = Annotated[str, StringConstraints(pattern=r"^[A-Z]{3}$")]
+FuelUse = Annotated[float, Field(gt=0, le=60, allow_inf_nan=False)]
+
+
+class FlightEntry(RequestModel):
+    """One take-off and landing. A connection is a second entry."""
+
+    origin: IataCode
+    destination: IataCode
+    cabin: Key
+
+
+class Alternative(RequestModel):
+    """How the user would have travelled instead. A car is counted with one person."""
+
+    mode: Key
+    fuel: Key | None = Field(default=None, description="Cars only.")
+    consumption: FuelUse | None = Field(
+        default=None, description="Cars only, per 100 km in the fuel's unit. Null: not known."
+    )
+
+
 class TransportEntry(RequestModel):
     mode: Key
-    distance_km: Distance
+    distance_km: Distance | None = Field(
+        default=None, description="Required, except for a flight, whose distance is calculated."
+    )
     fuel: Key | None = Field(default=None, description="Cars only.")
     consumption: float | None = Field(
         default=None,
@@ -79,6 +104,10 @@ class TransportEntry(RequestModel):
     )
     occupants: int | None = Field(
         default=None, ge=1, le=9, description="People in the car or on the motorcycle."
+    )
+    flight: FlightEntry | None = Field(default=None, description="Flights only.")
+    instead_of: Alternative | None = Field(
+        default=None, description="Walking and cycling only, for the comparison."
     )
 
 
@@ -128,12 +157,26 @@ class FoodEntryResponse(BaseModel):
     mass_g: float
 
 
+class FlightResponse(BaseModel):
+    origin: Airport
+    destination: Airport
+    cabin: str
+
+
+class AlternativeResponse(BaseModel):
+    mode: str
+    fuel: str | None
+    consumption: float | None
+
+
 class TransportEntryResponse(BaseModel):
     mode: str
     distance_km: float
     fuel: str | None
     consumption: float | None
     occupants: int | None
+    flight: FlightResponse | None
+    instead_of: AlternativeResponse | None
 
 
 class ResultStatus(StrEnum):
@@ -180,6 +223,19 @@ class EstimatedResult(BaseModel):
     calculated_at: datetime
 
 
+class Comparison(BaseModel):
+    """What the same distance would have caused with `instead_of`.
+
+    A hypothetical estimate. It is not part of any footprint and is never
+    subtracted from one (REQ-CALC-008).
+    """
+
+    status: ResultStatus
+    kg_co2e: float | None
+    reason: UncomputableReason | None
+    factor: FactorReference | None
+
+
 class ActivityResponse(BaseModel):
     id: UUID
     category: Category
@@ -189,6 +245,7 @@ class ActivityResponse(BaseModel):
     food: FoodEntryResponse | None
     transport: TransportEntryResponse | None
     result: EstimatedResult
+    comparison: Comparison | None
     revision: int
     updated_at: datetime
 

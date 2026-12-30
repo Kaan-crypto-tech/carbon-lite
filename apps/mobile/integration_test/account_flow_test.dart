@@ -125,14 +125,7 @@ Future<void> _fillEntry(
   await _scrollAndTap(tester, find.widgetWithText(FilledButton, 'Save'), form);
 }
 
-/// From the Log tab: add a trip without a car.
-Future<void> _logTrip(
-  WidgetTester tester, {
-  required String mode,
-  required String km,
-}) async {
-  final form = find.byType(Scrollable).first;
-  await _tap(tester, find.text('Add trip'));
+Future<void> _chooseMode(WidgetTester tester, String mode) async {
   await _tap(
     tester,
     find.ancestor(
@@ -141,6 +134,29 @@ Future<void> _logTrip(
     ),
   );
   await _tap(tester, find.text(mode).last);
+}
+
+Future<void> _chooseAirport(
+  WidgetTester tester,
+  String label,
+  String query,
+  String airport,
+) async {
+  await _tap(tester, find.widgetWithText(ListTile, label));
+  await _waitFor(tester, find.byType(TextField));
+  await tester.enterText(find.byType(TextField), query);
+  await _tap(tester, find.text(airport));
+}
+
+/// From the Log tab: add a trip without a car.
+Future<void> _logTrip(
+  WidgetTester tester, {
+  required String mode,
+  required String km,
+}) async {
+  final form = find.byType(Scrollable).first;
+  await _tap(tester, find.text('Add trip'));
+  await _chooseMode(tester, mode);
   final distance = find.widgetWithText(TextField, 'Distance (km)');
   await tester.scrollUntilVisible(distance, 200, scrollable: form);
   await tester.enterText(distance, km);
@@ -153,7 +169,7 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets(
-    'sign up, set up, survey, sign out, sign in, log food and trips, home total, history, delete',
+    'sign up, set up, survey, sign out, sign in, log food, trips and a flight, home total, history, delete',
     (tester) async {
       final email =
           'synthetic-${DateTime.now().millisecondsSinceEpoch}@example.test';
@@ -254,16 +270,31 @@ void main() {
       await _logTrip(tester, mode: 'Walking', km: '2,5');
       await _waitFor(tester, find.textContaining('No fuel emissions'));
 
-      // Home (P1-04): walking is a known zero, the apple and the bus have no
-      // result yet, so the total is partial and says so.
+      // A flight (P1-03b): the server knows the airports and the distance.
+      await _tap(tester, find.text('Add trip'));
+      await _chooseMode(tester, 'Plane');
+      await _chooseAirport(tester, 'From', 'istanbul', 'Istanbul (IST)');
+      await _chooseAirport(tester, 'To', 'esb', 'Ankara (ESB)');
+      final form = find.byType(Scrollable).first;
+      await _scrollAndTap(tester, find.text('Cabin class'), form);
+      await _tap(tester, find.text('Economy').last);
+      await _scrollAndTap(
+        tester,
+        find.widgetWithText(FilledButton, 'Save'),
+        form,
+      );
+      await _waitFor(tester, find.textContaining('IST → ESB · 381.3 km'));
+
+      // Home (P1-04): walking is a known zero, the apple, the bus and the
+      // flight have no result yet, so the total is partial and says so.
       await _tap(tester, find.text('Home'));
       await _waitFor(tester, find.text('Partial total'));
       await _waitFor(
         tester,
-        find.textContaining('2 of 3 entries could not be calculated'),
+        find.textContaining('3 of 4 entries could not be calculated'),
       );
 
-      // History (P1-05): all three entries; deleting the walk there leaves
+      // History (P1-05): all four entries; deleting the walk there leaves
       // Home without any known result.
       await _tap(tester, find.text('Log'));
       await _tap(tester, find.text('History'));

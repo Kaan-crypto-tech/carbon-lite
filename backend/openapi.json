@@ -115,6 +115,16 @@
           "category": {
             "$ref": "#/components/schemas/Category"
           },
+          "comparison": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Comparison"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "food": {
             "anyOf": [
               {
@@ -174,6 +184,7 @@
           "food",
           "transport",
           "result",
+          "comparison",
           "revision",
           "updated_at"
         ],
@@ -248,6 +259,149 @@
         "title": "AgeBand",
         "type": "string"
       },
+      "Airport": {
+        "properties": {
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "country_code": {
+            "title": "Country Code",
+            "type": "string"
+          },
+          "iata": {
+            "title": "Iata",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "region": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Region"
+          }
+        },
+        "required": [
+          "iata",
+          "name",
+          "city",
+          "region",
+          "country_code"
+        ],
+        "title": "Airport",
+        "type": "object"
+      },
+      "AirportList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Airport"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "AirportList",
+        "type": "object"
+      },
+      "Alternative": {
+        "additionalProperties": false,
+        "description": "How the user would have travelled instead. A car is counted with one person.",
+        "properties": {
+          "consumption": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 60.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Cars only, per 100 km in the fuel's unit. Null: not known.",
+            "title": "Consumption"
+          },
+          "fuel": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z][a-z0-9_]{0,63}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Cars only.",
+            "title": "Fuel"
+          },
+          "mode": {
+            "pattern": "^[a-z][a-z0-9_]{0,63}$",
+            "title": "Mode",
+            "type": "string"
+          }
+        },
+        "required": [
+          "mode"
+        ],
+        "title": "Alternative",
+        "type": "object"
+      },
+      "AlternativeResponse": {
+        "properties": {
+          "consumption": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consumption"
+          },
+          "fuel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fuel"
+          },
+          "mode": {
+            "title": "Mode",
+            "type": "string"
+          }
+        },
+        "required": [
+          "mode",
+          "fuel",
+          "consumption"
+        ],
+        "title": "AlternativeResponse",
+        "type": "object"
+      },
       "Answer": {
         "additionalProperties": false,
         "description": "One answer. Exactly one of choice, choices, number or unknown is given.\n\n`unknown` is \"I don't know\". It is never turned into zero, and an empty\n`choices` list (\"none of these\") is a real answer, unlike `unknown`.",
@@ -318,6 +472,34 @@
           "question_key"
         ],
         "title": "Answer",
+        "type": "object"
+      },
+      "CabinClass": {
+        "properties": {
+          "calculable": {
+            "title": "Calculable",
+            "type": "boolean"
+          },
+          "domestic": {
+            "description": "Offered on flights within one country.",
+            "title": "Domestic",
+            "type": "boolean"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "name": {
+            "$ref": "#/components/schemas/LocalizedName"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "domestic",
+          "calculable"
+        ],
+        "title": "CabinClass",
         "type": "object"
       },
       "CalculationMethod": {
@@ -399,6 +581,53 @@
           "uncomputable_count"
         ],
         "title": "CategoryTotal",
+        "type": "object"
+      },
+      "Comparison": {
+        "description": "What the same distance would have caused with `instead_of`.\n\nA hypothetical estimate. It is not part of any footprint and is never\nsubtracted from one (REQ-CALC-008).",
+        "properties": {
+          "factor": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FactorReference"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kg_co2e": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kg Co2E"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UncomputableReason"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/ResultStatus"
+          }
+        },
+        "required": [
+          "status",
+          "kg_co2e",
+          "reason",
+          "factor"
+        ],
+        "title": "Comparison",
         "type": "object"
       },
       "Condition": {
@@ -833,6 +1062,55 @@
           "limitations"
         ],
         "title": "FactorReference",
+        "type": "object"
+      },
+      "FlightEntry": {
+        "additionalProperties": false,
+        "description": "One take-off and landing. A connection is a second entry.",
+        "properties": {
+          "cabin": {
+            "pattern": "^[a-z][a-z0-9_]{0,63}$",
+            "title": "Cabin",
+            "type": "string"
+          },
+          "destination": {
+            "pattern": "^[A-Z]{3}$",
+            "title": "Destination",
+            "type": "string"
+          },
+          "origin": {
+            "pattern": "^[A-Z]{3}$",
+            "title": "Origin",
+            "type": "string"
+          }
+        },
+        "required": [
+          "origin",
+          "destination",
+          "cabin"
+        ],
+        "title": "FlightEntry",
+        "type": "object"
+      },
+      "FlightResponse": {
+        "properties": {
+          "cabin": {
+            "title": "Cabin",
+            "type": "string"
+          },
+          "destination": {
+            "$ref": "#/components/schemas/Airport"
+          },
+          "origin": {
+            "$ref": "#/components/schemas/Airport"
+          }
+        },
+        "required": [
+          "origin",
+          "destination",
+          "cabin"
+        ],
+        "title": "FlightResponse",
         "type": "object"
       },
       "Food": {
@@ -1665,6 +1943,13 @@
       },
       "TransportCatalog": {
         "properties": {
+          "cabins": {
+            "items": {
+              "$ref": "#/components/schemas/CabinClass"
+            },
+            "title": "Cabins",
+            "type": "array"
+          },
           "modes": {
             "items": {
               "$ref": "#/components/schemas/TransportMode"
@@ -1674,7 +1959,8 @@
           }
         },
         "required": [
-          "modes"
+          "modes",
+          "cabins"
         ],
         "title": "TransportCatalog",
         "type": "object"
@@ -1697,11 +1983,30 @@
             "title": "Consumption"
           },
           "distance_km": {
-            "description": "Kilometres, at most two decimals.",
-            "exclusiveMinimum": 0.0,
-            "maximum": 5000.0,
-            "title": "Distance Km",
-            "type": "number"
+            "anyOf": [
+              {
+                "description": "Kilometres, at most two decimals.",
+                "exclusiveMinimum": 0.0,
+                "maximum": 5000.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Required, except for a flight, whose distance is calculated.",
+            "title": "Distance Km"
+          },
+          "flight": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FlightEntry"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Flights only."
           },
           "fuel": {
             "anyOf": [
@@ -1715,6 +2020,17 @@
             ],
             "description": "Cars only.",
             "title": "Fuel"
+          },
+          "instead_of": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Alternative"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Walking and cycling only, for the comparison."
           },
           "mode": {
             "pattern": "^[a-z][a-z0-9_]{0,63}$",
@@ -1737,8 +2053,7 @@
           }
         },
         "required": [
-          "mode",
-          "distance_km"
+          "mode"
         ],
         "title": "TransportEntry",
         "type": "object"
@@ -1760,6 +2075,16 @@
             "title": "Distance Km",
             "type": "number"
           },
+          "flight": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FlightResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "fuel": {
             "anyOf": [
               {
@@ -1770,6 +2095,16 @@
               }
             ],
             "title": "Fuel"
+          },
+          "instead_of": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AlternativeResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "mode": {
             "title": "Mode",
@@ -1792,7 +2127,9 @@
           "distance_km",
           "fuel",
           "consumption",
-          "occupants"
+          "occupants",
+          "flight",
+          "instead_of"
         ],
         "title": "TransportEntryResponse",
         "type": "object"
@@ -1803,7 +2140,8 @@
           "car",
           "vehicle",
           "passenger",
-          "active"
+          "active",
+          "flight"
         ],
         "title": "TransportKind",
         "type": "string"
@@ -1811,8 +2149,13 @@
       "TransportMode": {
         "properties": {
           "calculable": {
-            "description": "Whether a result is possible now. A car needs a calculable fuel.",
+            "description": "Whether a result is possible now. A car needs a calculable fuel, a flight a calculable cabin class.",
             "title": "Calculable",
+            "type": "boolean"
+          },
+          "comparable": {
+            "description": "Can be named as what a walk or a bicycle trip replaced.",
+            "title": "Comparable",
             "type": "boolean"
           },
           "fuels": {
@@ -1859,7 +2202,8 @@
           "kind",
           "max_occupants",
           "fuels",
-          "calculable"
+          "calculable",
+          "comparable"
         ],
         "title": "TransportMode",
         "type": "object"
@@ -1942,6 +2286,86 @@
         "summary": "Get Readiness",
         "tags": [
           "health"
+        ]
+      }
+    },
+    "/v1/catalogs/airports": {
+      "get": {
+        "description": "Up to 20 airports by code, name, city or region. Accents do not matter.",
+        "operationId": "search_airports",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "query",
+            "required": true,
+            "schema": {
+              "maxLength": 60,
+              "minLength": 2,
+              "title": "Query",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AirportList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Search Airports",
+        "tags": [
+          "catalogs"
         ]
       }
     },

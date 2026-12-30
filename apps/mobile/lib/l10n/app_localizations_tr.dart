@@ -755,4 +755,58 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get entryReadOnly =>
       'Bu kayıt yedi günden eski, bu yüzden artık değiştirilemez. İstersen silebilirsin.';
+
+  @override
+  String get flightFrom => 'Kalkış';
+
+  @override
+  String get flightTo => 'Varış';
+
+  @override
+  String get flightChooseAirport => 'Havalimanı seç';
+
+  @override
+  String get flightSearch => 'Şehir, havalimanı veya kod';
+
+  @override
+  String get flightSearchHelp =>
+      'En az iki harf yaz. Yurt dışı için İngilizce adını ya da üç harfli kodu dene.';
+
+  @override
+  String get flightNoAirport => 'Eşleşen havalimanı yok.';
+
+  @override
+  String get flightSameAirport => 'İki farklı havalimanı seç';
+
+  @override
+  String get flightCabin => 'Kabin sınıfı';
+
+  @override
+  String get flightCabinChoose => 'Kabin sınıfını seç';
+
+  @override
+  String get flightNote =>
+      'Mesafe, havalimanları arasındaki kuş uçuşu uzaklıktır. Aktarmalı yolculukta her uçuşu ayrı kaydet. Uçmanın yoğuşma izleri gibi diğer iklim etkileri dahil değildir.';
+
+  @override
+  String get comparisonField => 'Yoksa neyle giderdin? (isteğe bağlı)';
+
+  @override
+  String get comparisonNone => 'Karşılaştırma yok';
+
+  @override
+  String get comparisonHelp =>
+      'Aynı mesafenin ne kadar emisyona yol açacağını gösterir. Ayak izini hiç değiştirmez.';
+
+  @override
+  String get comparisonCar =>
+      'Anketteki arabanı, içinde yalnızca sen varmışsın gibi kullanır.';
+
+  @override
+  String comparisonShort(String mode, String result) {
+    return '$mode olsaydı: $result';
+  }
+
+  @override
+  String get comparisonNote => 'Varsayımsaldır. Ayak izinden düşülmez.';
 }

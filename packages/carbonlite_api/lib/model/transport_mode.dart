@@ -14,6 +14,7 @@ class TransportMode {
   /// Returns a new [TransportMode] instance.
   TransportMode({
     required this.calculable,
+    required this.comparable,
     this.fuels = const [],
     required this.key,
     required this.kind,
@@ -21,8 +22,11 @@ class TransportMode {
     required this.name,
   });
 
-  /// Whether a result is possible now. A car needs a calculable fuel.
+  /// Whether a result is possible now. A car needs a calculable fuel, a flight a calculable cabin class.
   bool calculable;
+
+  /// Can be named as what a walk or a bicycle trip replaced.
+  bool comparable;
 
   /// Cars only.
   List<CarFuel>? fuels;
@@ -39,6 +43,7 @@ class TransportMode {
   @override
   bool operator ==(Object other) => identical(this, other) || other is TransportMode &&
     other.calculable == calculable &&
+    other.comparable == comparable &&
     _deepEquality.equals(other.fuels, fuels) &&
     other.key == key &&
     other.kind == kind &&
@@ -49,6 +54,7 @@ class TransportMode {
   int get hashCode =>
     // ignore: unnecessary_parenthesis
     (calculable.hashCode) +
+    (comparable.hashCode) +
     (fuels == null ? 0 : fuels!.hashCode) +
     (key.hashCode) +
     (kind.hashCode) +
@@ -56,11 +62,12 @@ class TransportMode {
     (name.hashCode);
 
   @override
-  String toString() => 'TransportMode[calculable=$calculable, fuels=$fuels, key=$key, kind=$kind, maxOccupants=$maxOccupants, name=$name]';
+  String toString() => 'TransportMode[calculable=$calculable, comparable=$comparable, fuels=$fuels, key=$key, kind=$kind, maxOccupants=$maxOccupants, name=$name]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
       json[r'calculable'] = this.calculable;
+      json[r'comparable'] = this.comparable;
     if (this.fuels != null) {
       json[r'fuels'] = this.fuels;
     } else {
@@ -90,6 +97,8 @@ class TransportMode {
       assert(() {
         assert(json.containsKey(r'calculable'), 'Required key "TransportMode[calculable]" is missing from JSON.');
         assert(json[r'calculable'] != null, 'Required key "TransportMode[calculable]" has a null value in JSON.');
+        assert(json.containsKey(r'comparable'), 'Required key "TransportMode[comparable]" is missing from JSON.');
+        assert(json[r'comparable'] != null, 'Required key "TransportMode[comparable]" has a null value in JSON.');
         assert(json.containsKey(r'fuels'), 'Required key "TransportMode[fuels]" is missing from JSON.');
         assert(json.containsKey(r'key'), 'Required key "TransportMode[key]" is missing from JSON.');
         assert(json[r'key'] != null, 'Required key "TransportMode[key]" has a null value in JSON.');
@@ -103,6 +112,7 @@ class TransportMode {
 
       return TransportMode(
         calculable: mapValueOfType<bool>(json, r'calculable')!,
+        comparable: mapValueOfType<bool>(json, r'comparable')!,
         fuels: CarFuel.listFromJson(json[r'fuels']),
         key: mapValueOfType<String>(json, r'key')!,
         kind: TransportKind.fromJson(json[r'kind'])!,
@@ -156,6 +166,7 @@ class TransportMode {
   /// The list of required keys that must be present in a JSON.
   static const requiredKeys = <String>{
     'calculable',
+    'comparable',
     'fuels',
     'key',
     'kind',

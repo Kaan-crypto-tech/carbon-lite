@@ -1,6 +1,8 @@
 """Transport emissions (METHODOLOGY.md, section 5)."""
 
+from decimal import Decimal
 from fractions import Fraction
+from math import asin, cos, radians, sin, sqrt
 
 from app.modules.carbon.calculation import Component, Provenance, share_of
 from app.modules.carbon.units import Conversion, Number, Quantity, Unit
@@ -58,6 +60,25 @@ def passenger_component(
         provenance=provenance,
         share=Fraction(1),
     )
+
+
+# Mean radius of the Earth (IUGG), for the haversine formula on a sphere. The
+# error against an ellipsoid stays below about 0.6%.
+EARTH_RADIUS_KM = 6371.0088
+
+
+def great_circle_km(
+    origin: tuple[Decimal, Decimal], destination: tuple[Decimal, Decimal]
+) -> Decimal:
+    """Shortest distance between two (latitude, longitude) points, to 0.1 km (MET-014).
+
+    Detours are not added here: the flight factors already include them.
+    """
+    (lat1, lon1), (lat2, lon2) = (
+        (radians(latitude), radians(longitude)) for latitude, longitude in (origin, destination)
+    )
+    half = sin((lat2 - lat1) / 2) ** 2 + cos(lat1) * cos(lat2) * sin((lon2 - lon1) / 2) ** 2
+    return Decimal(str(round(2 * EARTH_RADIUS_KM * asin(min(1, sqrt(half))), 1)))
 
 
 def _positive(count: int) -> int:

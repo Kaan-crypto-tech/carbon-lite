@@ -14,6 +14,7 @@ class ActivityResponse {
   /// Returns a new [ActivityResponse] instance.
   ActivityResponse({
     required this.category,
+    required this.comparison,
     required this.food,
     required this.id,
     required this.localDate,
@@ -26,6 +27,8 @@ class ActivityResponse {
   });
 
   Category category;
+
+  Comparison? comparison;
 
   FoodEntryResponse? food;
 
@@ -48,6 +51,7 @@ class ActivityResponse {
   @override
   bool operator ==(Object other) => identical(this, other) || other is ActivityResponse &&
     other.category == category &&
+    other.comparison == comparison &&
     other.food == food &&
     other.id == id &&
     other.localDate == localDate &&
@@ -62,6 +66,7 @@ class ActivityResponse {
   int get hashCode =>
     // ignore: unnecessary_parenthesis
     (category.hashCode) +
+    (comparison == null ? 0 : comparison!.hashCode) +
     (food == null ? 0 : food!.hashCode) +
     (id.hashCode) +
     (localDate.hashCode) +
@@ -73,11 +78,16 @@ class ActivityResponse {
     (updatedAt.hashCode);
 
   @override
-  String toString() => 'ActivityResponse[category=$category, food=$food, id=$id, localDate=$localDate, provenance=$provenance, result=$result, revision=$revision, timezone=$timezone, transport=$transport, updatedAt=$updatedAt]';
+  String toString() => 'ActivityResponse[category=$category, comparison=$comparison, food=$food, id=$id, localDate=$localDate, provenance=$provenance, result=$result, revision=$revision, timezone=$timezone, transport=$transport, updatedAt=$updatedAt]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
       json[r'category'] = this.category;
+    if (this.comparison != null) {
+      json[r'comparison'] = this.comparison;
+    } else {
+      json[r'comparison'] = null;
+    }
     if (this.food != null) {
       json[r'food'] = this.food;
     } else {
@@ -111,6 +121,7 @@ class ActivityResponse {
       assert(() {
         assert(json.containsKey(r'category'), 'Required key "ActivityResponse[category]" is missing from JSON.');
         assert(json[r'category'] != null, 'Required key "ActivityResponse[category]" has a null value in JSON.');
+        assert(json.containsKey(r'comparison'), 'Required key "ActivityResponse[comparison]" is missing from JSON.');
         assert(json.containsKey(r'food'), 'Required key "ActivityResponse[food]" is missing from JSON.');
         assert(json.containsKey(r'id'), 'Required key "ActivityResponse[id]" is missing from JSON.');
         assert(json[r'id'] != null, 'Required key "ActivityResponse[id]" has a null value in JSON.');
@@ -132,6 +143,7 @@ class ActivityResponse {
 
       return ActivityResponse(
         category: Category.fromJson(json[r'category'])!,
+        comparison: Comparison.fromJson(json[r'comparison']),
         food: FoodEntryResponse.fromJson(json[r'food']),
         id: mapValueOfType<String>(json, r'id')!,
         localDate: mapDateTime(json, r'local_date', r'')!,
@@ -189,6 +201,7 @@ class ActivityResponse {
   /// The list of required keys that must be present in a JSON.
   static const requiredKeys = <String>{
     'category',
+    'comparison',
     'food',
     'id',
     'local_date',

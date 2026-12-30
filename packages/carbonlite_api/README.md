@@ -66,6 +66,7 @@ Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
 *CatalogsApi* | [**getFoodCatalog**](doc//CatalogsApi.md#getfoodcatalog) | **GET** /v1/catalogs/food | Get Food Catalog
 *CatalogsApi* | [**getTransportCatalog**](doc//CatalogsApi.md#gettransportcatalog) | **GET** /v1/catalogs/transport | Get Transport Catalog
+*CatalogsApi* | [**searchAirports**](doc//CatalogsApi.md#searchairports) | **GET** /v1/catalogs/airports | Search Airports
 *ConsentApi* | [**grantConsent**](doc//ConsentApi.md#grantconsent) | **POST** /v1/consents/{purpose}/grant | Grant Consent
 *ConsentApi* | [**listConsents**](doc//ConsentApi.md#listconsents) | **GET** /v1/consents | List Consents
 *ConsentApi* | [**withdrawConsent**](doc//ConsentApi.md#withdrawconsent) | **POST** /v1/consents/{purpose}/withdraw | Withdraw Consent
@@ -95,11 +96,17 @@ Class | Method | HTTP request | Description
  - [ActivityResponse](doc//ActivityResponse.md)
  - [ActivityUpdate](doc//ActivityUpdate.md)
  - [AgeBand](doc//AgeBand.md)
+ - [Airport](doc//Airport.md)
+ - [AirportList](doc//AirportList.md)
+ - [Alternative](doc//Alternative.md)
+ - [AlternativeResponse](doc//AlternativeResponse.md)
  - [Answer](doc//Answer.md)
+ - [CabinClass](doc//CabinClass.md)
  - [CalculationMethod](doc//CalculationMethod.md)
  - [CarFuel](doc//CarFuel.md)
  - [Category](doc//Category.md)
  - [CategoryTotal](doc//CategoryTotal.md)
+ - [Comparison](doc//Comparison.md)
  - [Condition](doc//Condition.md)
  - [ConsentDocument](doc//ConsentDocument.md)
  - [ConsentGrant](doc//ConsentGrant.md)
@@ -115,6 +122,8 @@ Class | Method | HTTP request | Description
  - [ErrorResponse](doc//ErrorResponse.md)
  - [EstimatedResult](doc//EstimatedResult.md)
  - [FactorReference](doc//FactorReference.md)
+ - [FlightEntry](doc//FlightEntry.md)
+ - [FlightResponse](doc//FlightResponse.md)
  - [Food](doc//Food.md)
  - [FoodBasis](doc//FoodBasis.md)
  - [FoodCatalog](doc//FoodCatalog.md)

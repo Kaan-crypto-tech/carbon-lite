@@ -1414,6 +1414,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This entry is older than seven days, so it can no longer be changed. You can still delete it.'**
   String get entryReadOnly;
+
+  /// No description provided for @flightFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get flightFrom;
+
+  /// No description provided for @flightTo.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get flightTo;
+
+  /// No description provided for @flightChooseAirport.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an airport'**
+  String get flightChooseAirport;
+
+  /// No description provided for @flightSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'City, airport or code'**
+  String get flightSearch;
+
+  /// No description provided for @flightSearchHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Type at least two letters. For places abroad, try the English name or the three-letter code.'**
+  String get flightSearchHelp;
+
+  /// No description provided for @flightNoAirport.
+  ///
+  /// In en, this message translates to:
+  /// **'No airport matches.'**
+  String get flightNoAirport;
+
+  /// No description provided for @flightSameAirport.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose two different airports'**
+  String get flightSameAirport;
+
+  /// No description provided for @flightCabin.
+  ///
+  /// In en, this message translates to:
+  /// **'Cabin class'**
+  String get flightCabin;
+
+  /// No description provided for @flightCabinChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the cabin class'**
+  String get flightCabinChoose;
+
+  /// No description provided for @flightNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The distance is the straight line between the airports. Log each flight of a connection separately. Other climate effects of flying, such as condensation trails, are not included.'**
+  String get flightNote;
+
+  /// No description provided for @comparisonField.
+  ///
+  /// In en, this message translates to:
+  /// **'How would you have travelled otherwise? (optional)'**
+  String get comparisonField;
+
+  /// No description provided for @comparisonNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No comparison'**
+  String get comparisonNone;
+
+  /// No description provided for @comparisonHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows what the same distance would have caused. It never changes your footprint.'**
+  String get comparisonHelp;
+
+  /// No description provided for @comparisonCar.
+  ///
+  /// In en, this message translates to:
+  /// **'Uses the car from your habits survey, with only you in it.'**
+  String get comparisonCar;
+
+  /// No description provided for @comparisonShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{mode} instead: {result}'**
+  String comparisonShort(String mode, String result);
+
+  /// No description provided for @comparisonNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Hypothetical. It is not subtracted from your footprint.'**
+  String get comparisonNote;
 }
 
 class _AppLocalizationsDelegate

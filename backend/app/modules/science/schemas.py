@@ -43,6 +43,7 @@ class TransportKind(StrEnum):
     VEHICLE = "vehicle"
     PASSENGER = "passenger"
     ACTIVE = "active"
+    FLIGHT = "flight"
 
 
 class ConsumptionUnit(StrEnum):
@@ -66,9 +67,31 @@ class TransportMode(BaseModel):
     )
     fuels: list[CarFuel] | None = Field(description="Cars only.")
     calculable: bool = Field(
-        description="Whether a result is possible now. A car needs a calculable fuel."
+        description="Whether a result is possible now. A car needs a calculable fuel, a flight a"
+        " calculable cabin class."
     )
+    comparable: bool = Field(description="Can be named as what a walk or a bicycle trip replaced.")
+
+
+class CabinClass(BaseModel):
+    key: str
+    name: LocalizedName
+    domestic: bool = Field(description="Offered on flights within one country.")
+    calculable: bool
+
+
+class Airport(BaseModel):
+    iata: str
+    name: str
+    city: str | None
+    region: str | None
+    country_code: str
+
+
+class AirportList(BaseModel):
+    items: list[Airport]
 
 
 class TransportCatalog(BaseModel):
     modes: list[TransportMode]
+    cabins: list[CabinClass]

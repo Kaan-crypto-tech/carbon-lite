@@ -195,8 +195,18 @@ class ApiClient {
           return ActivityUpdate.fromJson(value);
         case 'AgeBand':
           return AgeBandTypeTransformer().decode(value);
+        case 'Airport':
+          return Airport.fromJson(value);
+        case 'AirportList':
+          return AirportList.fromJson(value);
+        case 'Alternative':
+          return Alternative.fromJson(value);
+        case 'AlternativeResponse':
+          return AlternativeResponse.fromJson(value);
         case 'Answer':
           return Answer.fromJson(value);
+        case 'CabinClass':
+          return CabinClass.fromJson(value);
         case 'CalculationMethod':
           return CalculationMethodTypeTransformer().decode(value);
         case 'CarFuel':
@@ -205,6 +215,8 @@ class ApiClient {
           return CategoryTypeTransformer().decode(value);
         case 'CategoryTotal':
           return CategoryTotal.fromJson(value);
+        case 'Comparison':
+          return Comparison.fromJson(value);
         case 'Condition':
           return Condition.fromJson(value);
         case 'ConsentDocument':
@@ -235,6 +247,10 @@ class ApiClient {
           return EstimatedResult.fromJson(value);
         case 'FactorReference':
           return FactorReference.fromJson(value);
+        case 'FlightEntry':
+          return FlightEntry.fromJson(value);
+        case 'FlightResponse':
+          return FlightResponse.fromJson(value);
         case 'Food':
           return Food.fromJson(value);
         case 'FoodBasis':

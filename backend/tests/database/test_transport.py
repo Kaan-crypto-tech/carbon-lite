@@ -54,7 +54,7 @@ async def test_the_catalog_lists_modes_and_fuels(
 
     modes = {mode["key"]: mode for mode in response.json()["modes"]}
     assert list(modes)[:3] == ["car", "motorcycle", "taxi"]
-    assert len(modes) == 11
+    assert len(modes) == 12
     assert [fuel["key"] for fuel in modes["car"]["fuels"]] == [
         "petrol",
         "diesel",
