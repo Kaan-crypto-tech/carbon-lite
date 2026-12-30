@@ -13,7 +13,7 @@ type Position = tuple[date, datetime, UUID]
 
 _ACTIVITY = """
 SELECT a.id, a.category, a.local_date, a.timezone, a.quantity, a.unit_code, a.provenance,
-       a.revision, a.created_at, a.updated_at,
+       a.revision, a.created_at, a.updated_at, a.routine_id,
        d.food_key, d.meal, d.mass_g, d.portion_version_id,
        t.mode, t.distance_km, t.fuel, t.consumption, t.occupants,
        t.origin, t.destination, t.cabin,
@@ -169,13 +169,31 @@ async def lock(connection: Connection, activity_id: UUID) -> dict[str, Any] | No
     return await cursor.fetchone()
 
 
+async def lock_routine(connection: Connection, routine_id: UUID) -> bool:
+    cursor = await connection.execute(
+        "SELECT 1 FROM app.routines WHERE id = %s FOR UPDATE", [routine_id]
+    )
+    return await cursor.fetchone() is not None
+
+
+async def logged_routine(connection: Connection, routine_id: UUID, local_date: date) -> UUID | None:
+    cursor = await connection.execute(
+        "SELECT id FROM app.activities WHERE routine_id = %s AND local_date = %s",
+        [routine_id, local_date],
+    )
+    row = await cursor.fetchone()
+    return None if row is None else row["id"]
+
+
 async def insert(connection: Connection, values: dict[str, Any]) -> bool:
     """False if the ID is already in use."""
     cursor = await connection.execute(
         "INSERT INTO app.activities"
-        " (id, user_id, category, local_date, timezone, quantity, unit_code, provenance)"
+        " (id, user_id, category, local_date, timezone, quantity, unit_code, provenance,"
+        " routine_id)"
         " VALUES (%(id)s, app.current_user_id(), %(category)s, %(local_date)s, %(timezone)s,"
-        " %(quantity)s, %(unit_code)s, %(provenance)s) ON CONFLICT (id) DO NOTHING",
+        " %(quantity)s, %(unit_code)s, %(provenance)s, %(routine_id)s)"
+        " ON CONFLICT (id) DO NOTHING",
         values,
     )
     if cursor.rowcount == 0:
@@ -193,6 +211,8 @@ async def replace(connection: Connection, values: dict[str, Any], previous: dict
     await connection.execute(
         "UPDATE app.activities SET local_date = %(local_date)s, timezone = %(timezone)s,"
         " quantity = %(quantity)s, unit_code = %(unit_code)s, provenance = %(provenance)s,"
+        # On another day the entry no longer answers the routine of its first day.
+        " routine_id = CASE WHEN local_date = %(local_date)s THEN routine_id END,"
         " revision = revision + 1, updated_at = now() WHERE id = %(id)s",
         values,
     )

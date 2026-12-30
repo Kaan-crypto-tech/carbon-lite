@@ -15,6 +15,7 @@ from tests.database.test_consent import grant, publish
 from tests.database.test_consumption import correct, log
 from tests.database.test_onboarding import UNKNOWN, submit
 from tests.database.test_profiles import PROFILE
+from tests.database.test_routines import save_routine
 from tests.database.test_transport import log_trip
 
 pytestmark = pytest.mark.anyio
@@ -41,6 +42,10 @@ ENDPOINTS = [
     ("GET", "/v1/footprints"),
     ("PATCH", f"/v1/consumption/{ACTIVITY_ID}"),
     ("DELETE", f"/v1/consumption/{ACTIVITY_ID}"),
+    ("GET", "/v1/routines"),
+    ("POST", "/v1/routines"),
+    ("PATCH", f"/v1/routines/{ACTIVITY_ID}"),
+    ("DELETE", f"/v1/routines/{ACTIVITY_ID}"),
 ]
 
 
@@ -66,7 +71,10 @@ async def places_naming(admin: AsyncConnection[DictRow], *values: str) -> set[st
 
 async def test_every_endpoint_needs_a_session(client: AsyncClient, app: FastAPI) -> None:
     documented = {
-        (method.upper(), path.format(purpose="telemetry", activity_id=ACTIVITY_ID))
+        (
+            method.upper(),
+            path.format(purpose="telemetry", activity_id=ACTIVITY_ID, routine_id=ACTIVITY_ID),
+        )
         for path, methods in app.openapi()["paths"].items()
         for method in methods
         if path.startswith("/v1/")
@@ -117,6 +125,7 @@ async def test_account_deletion_removes_every_trace(
         entry = await log(client, account)
         await correct(client, account, entry, amount=50)
         await log_trip(client, account, mode="walking", instead_of={"mode": "bus"})
+        await save_routine(client, account)
     # A record that Auth itself would not remove together with the user.
     await admin.execute(
         "INSERT INTO auth.audit_log_entries (id, payload, created_at, ip_address)"
@@ -133,6 +142,7 @@ async def test_account_deletion_removes_every_trace(
         "app.survey_responses",
         "app.survey_answers",
         "app.activities",
+        "app.routines",
         "app.food_details",
         "app.transport_details",
         "app.activity_revisions",

@@ -20,6 +20,7 @@ from app.modules.deletion.router import router as deletion_router
 from app.modules.footprint.router import router as footprint_router
 from app.modules.onboarding.router import router as onboarding_router
 from app.modules.profiles.router import router as profiles_router
+from app.modules.routines.router import router as routines_router
 from app.modules.science.router import router as science_router
 
 
@@ -63,6 +64,7 @@ def create_app(settings: Settings) -> FastAPI:
     app.include_router(science_router)
     app.include_router(consumption_router)
     app.include_router(footprint_router)
+    app.include_router(routines_router)
     return app
 
 

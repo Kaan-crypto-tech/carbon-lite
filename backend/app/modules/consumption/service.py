@@ -1,4 +1,3 @@
-import hashlib
 from datetime import UTC, date, datetime
 from decimal import Decimal
 from fractions import Fraction
@@ -12,6 +11,7 @@ from app.modules.carbon.calculation import METHOD_VERSION, calculate
 from app.modules.consumption import food, repository, transport
 from app.modules.consumption.common import Outcome, decimal, invalid
 from app.modules.consumption.cursor import decode_cursor, encode_cursor
+from app.modules.consumption.operations import is_new_operation
 from app.modules.consumption.rules import DateProblem, date_problem
 from app.modules.consumption.schemas import (
     ActivityCreate,
@@ -27,8 +27,10 @@ from app.modules.consumption.schemas import (
     EstimatedResult,
     FactorReference,
     FlightResponse,
+    FoodEntry,
     FoodEntryResponse,
     ResultStatus,
+    TransportEntry,
     TransportEntryResponse,
     UncomputableReason,
 )
@@ -53,20 +55,6 @@ def _check_date(local_date: date, timezone: str, *, moving: bool = False) -> Non
             "EDIT_WINDOW_CLOSED",
             "Entries can only be added or changed for the last seven days.",
         )
-
-
-async def _is_new(connection: Connection, operation_id: UUID, *content: str) -> bool:
-    """False for a retry of a change that was already made."""
-    digest = hashlib.sha256("\n".join(content).encode()).hexdigest()
-    if await repository.start_operation(connection, operation_id, digest):
-        return True
-    if await repository.operation_hash(connection, operation_id) != digest:
-        raise AppError(
-            HTTPStatus.CONFLICT,
-            "IDEMPOTENCY_CONFLICT",
-            "This operation ID was used for a different request.",
-        )
-    return False
 
 
 async def _calculate(connection: Connection, row: dict[str, Any], active: ActiveFactors) -> None:
@@ -124,6 +112,16 @@ def _estimate(outcome: Outcome, active: ActiveFactors) -> dict[str, Any]:
     }
 
 
+async def entry_values(
+    connection: Connection, entry: FoodEntry | None, trip: TransportEntry | None
+) -> dict[str, Any]:
+    """Check an entry against the reference data and return its details."""
+    if entry is not None:
+        return await food.values(connection, entry)
+    assert trip is not None  # noqa: S101 - guaranteed by the schema
+    return await transport.values(connection, trip)
+
+
 async def _values(
     connection: Connection, activity_id: UUID, request: ActivityFields
 ) -> dict[str, Any]:
@@ -134,10 +132,7 @@ async def _values(
         "timezone": request.timezone,
         "provenance": request.provenance,
     }
-    if request.food is not None:
-        return values | await food.values(connection, request.food)
-    assert request.transport is not None  # noqa: S101 - guaranteed by the schema
-    return values | await transport.values(connection, request.transport)
+    return values | await entry_values(connection, request.food, request.transport)
 
 
 def _factor(row: dict[str, Any], prefix: str = "") -> FactorReference:
@@ -214,6 +209,7 @@ def _response(row: dict[str, Any]) -> ActivityResponse:
             calculated_at=row["calculated_at"],
         ),
         comparison=_comparison(row),
+        routine_id=row["routine_id"],
         revision=row["revision"],
         updated_at=row["updated_at"],
     )
@@ -232,13 +228,32 @@ async def _save_result_and_read(connection: Connection, values: dict[str, Any]) 
     return await _read(connection, values["id"])
 
 
+async def _check_routine(connection: Connection, routine_id: UUID, local_date: date) -> None:
+    """A routine is answered once a day, also by two taps at the same moment."""
+    if not await repository.lock_routine(connection, routine_id):
+        raise invalid("unknown_routine", "body", "routine_id")
+    existing = await repository.logged_routine(connection, routine_id, local_date)
+    if existing is not None:
+        raise AppError(
+            HTTPStatus.CONFLICT,
+            "ROUTINE_ALREADY_LOGGED",
+            "This routine is already logged for this day.",
+            details={"existing_activity_id": str(existing)},
+        )
+
+
 async def create(connection: Connection, request: ActivityCreate) -> ActivityResponse:
-    if not await _is_new(connection, request.operation_id, "create", request.model_dump_json()):
+    if not await is_new_operation(
+        connection, request.operation_id, "create", request.model_dump_json()
+    ):
         return await _read(connection, request.id)
     _check_date(request.local_date, request.timezone)
     values = await _values(connection, request.id, request)
     if request.food is not None:
         await food.check_double_counting(connection, request.id, request.local_date, request.food)
+    if request.routine_id is not None:
+        await _check_routine(connection, request.routine_id, request.local_date)
+    values["routine_id"] = request.routine_id
     if not await repository.insert(connection, values):
         raise AppError(
             HTTPStatus.CONFLICT, "IDEMPOTENCY_CONFLICT", "This entry ID is already in use."
@@ -266,7 +281,7 @@ async def _lock_revision(
 async def update(
     connection: Connection, activity_id: UUID, request: ActivityUpdate
 ) -> ActivityResponse:
-    if not await _is_new(
+    if not await is_new_operation(
         connection, request.operation_id, "update", str(activity_id), request.model_dump_json()
     ):
         return await _read(connection, activity_id)
@@ -297,7 +312,7 @@ async def update(
 async def delete(
     connection: Connection, activity_id: UUID, operation_id: UUID, expected_revision: int
 ) -> None:
-    if not await _is_new(
+    if not await is_new_operation(
         connection, operation_id, "delete", str(activity_id), str(expected_revision)
     ):
         return
