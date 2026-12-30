@@ -10,15 +10,27 @@ import '../survey/survey_providers.dart';
 import 'airport_picker_page.dart';
 import 'day_widgets.dart';
 import 'entry_editing.dart';
+import 'entry_template.dart';
 import 'log_providers.dart';
 import 'log_rules.dart';
 import 'log_text.dart';
 
 /// Adds a trip, or corrects or deletes [entry] (METHODOLOGY.md, section 5).
 class TripEntryPage extends ConsumerStatefulWidget {
-  const TripEntryPage({this.entry, super.key});
+  const TripEntryPage({
+    this.entry,
+    this.template,
+    this.templateOnly = false,
+    super.key,
+  });
 
   final api.ActivityResponse? entry;
+
+  /// What a new entry starts with.
+  final EntryTemplate? template;
+
+  /// Returns an [EntryTemplate] instead of logging.
+  final bool templateOnly;
 
   @override
   ConsumerState<TripEntryPage> createState() => _TripEntryPageState();
@@ -34,7 +46,10 @@ class _TripEntryPageState extends ConsumerState<TripEntryPage>
   api.Airport? _origin;
   api.Airport? _destination;
   String? _cabinKey;
-  api.Alternative? _alternative;
+  api.AlternativeResponse? _alternative;
+
+  /// The car a stored comparison was made with.
+  api.AlternativeResponse? _storedCar;
   bool _consumptionUnknown = false;
   bool _approximate = false;
   bool _fromSurvey = false;
@@ -43,7 +58,11 @@ class _TripEntryPageState extends ConsumerState<TripEntryPage>
   @override
   void initState() {
     super.initState();
-    if (widget.entry != null) fill(widget.entry!);
+    if (widget.entry != null) {
+      fill(widget.entry!);
+    } else if (widget.template != null) {
+      startFrom(widget.template!);
+    }
   }
 
   @override
@@ -54,48 +73,38 @@ class _TripEntryPageState extends ConsumerState<TripEntryPage>
   }
 
   @override
-  void fill(api.ActivityResponse stored) {
-    final trip = stored.transport!;
-    entry = stored;
-    day = dayOf(stored.localDate);
+  bool get templateOnly => widget.templateOnly;
+
+  @override
+  void apply(EntryTemplate template) {
+    final trip = template.transport!;
     _modeKey = trip.mode;
     _fuelKey = trip.fuel;
     _occupants = trip.occupants;
-    _distance.text = numberInput(trip.distanceKm);
+    _distance.text = trip.flight != null || trip.distanceKm == null
+        ? ''
+        : numberInput(trip.distanceKm!);
     _consumption.text = trip.consumption == null
         ? ''
         : numberInput(trip.consumption!);
     _consumptionUnknown = trip.mode == 'car' && trip.consumption == null;
-    _approximate = stored.provenance == api.EntryProvenance.approximate;
+    _approximate = template.provenance == api.EntryProvenance.approximate;
     _fromSurvey = false;
     _origin = trip.flight?.origin;
     _destination = trip.flight?.destination;
     _cabinKey = trip.flight?.cabin;
-    final other = trip.insteadOf;
-    _alternative = other == null
-        ? null
-        : api.Alternative(
-            mode: other.mode,
-            fuel: other.fuel,
-            consumption: other.consumption,
-          );
+    _alternative = trip.insteadOf;
+    if (trip.insteadOf?.fuel != null) _storedCar = trip.insteadOf;
   }
 
   /// Asked for walking and cycling. A car is offered only if one is known:
   /// the stored one, or the one described in the survey.
-  api.Alternative? _alternativeCar() {
-    final stored = entry?.transport?.insteadOf;
-    if (stored?.fuel != null) {
-      return api.Alternative(
-        mode: stored!.mode,
-        fuel: stored.fuel,
-        consumption: stored.consumption,
-      );
-    }
+  api.AlternativeResponse? _alternativeCar() {
+    if (_storedCar != null) return _storedCar;
     final car = surveyCar(ref.read(surveyStatusProvider).value?.current);
     return car.fuel == null
         ? null
-        : api.Alternative(
+        : api.AlternativeResponse(
             mode: 'car',
             fuel: car.fuel,
             consumption: car.consumption,
@@ -148,13 +157,20 @@ class _TripEntryPageState extends ConsumerState<TripEntryPage>
       return Future.value();
     }
     return saveEntry(
-      provenance: api.EntryProvenance.userReported,
-      transport: api.TransportEntry(
-        mode: mode.key,
-        flight: api.FlightEntry(
-          origin: origin.iata,
-          destination: destination.iata,
-          cabin: cabin.key,
+      EntryTemplate(
+        provenance: api.EntryProvenance.userReported,
+        transport: api.RoutineTransport(
+          mode: mode.key,
+          distanceKm: null,
+          fuel: null,
+          consumption: null,
+          occupants: null,
+          flight: api.FlightResponse(
+            origin: origin,
+            destination: destination,
+            cabin: cabin.key,
+          ),
+          insteadOf: null,
         ),
       ),
       content: [mode.key, origin.iata, destination.iata, cabin.key],
@@ -185,16 +201,19 @@ class _TripEntryPageState extends ConsumerState<TripEntryPage>
         ? _occupants ?? 1
         : null;
     await saveEntry(
-      provenance: _approximate
-          ? api.EntryProvenance.approximate
-          : api.EntryProvenance.userReported,
-      transport: api.TransportEntry(
-        mode: mode.key,
-        distanceKm: distance,
-        fuel: isCar ? fuel!.key : null,
-        consumption: isCar ? consumption : null,
-        occupants: occupants,
-        insteadOf: _alternative,
+      EntryTemplate(
+        provenance: _approximate
+            ? api.EntryProvenance.approximate
+            : api.EntryProvenance.userReported,
+        transport: api.RoutineTransport(
+          mode: mode.key,
+          distanceKm: distance,
+          fuel: isCar ? fuel!.key : null,
+          consumption: isCar ? consumption : null,
+          occupants: occupants,
+          flight: null,
+          insteadOf: _alternative,
+        ),
       ),
       content: [
         mode.key,
@@ -329,7 +348,11 @@ class _TripEntryPageState extends ConsumerState<TripEntryPage>
                     ? null
                     : key == 'car'
                     ? car
-                    : api.Alternative(mode: key),
+                    : api.AlternativeResponse(
+                        mode: key,
+                        fuel: null,
+                        consumption: null,
+                      ),
               ),
       ),
     ];
@@ -437,7 +460,7 @@ class _TripEntryPageState extends ConsumerState<TripEntryPage>
                 ? null
                 : (key) => _chooseMode(modes.firstWhere((m) => m.key == key)),
           ),
-          dayTile(),
+          if (!templateOnly) dayTile(),
           if (isFlight)
             ..._flightFields(l10n, cabins, cabin)
           else ...[

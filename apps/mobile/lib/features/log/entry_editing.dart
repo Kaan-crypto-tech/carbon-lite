@@ -6,12 +6,11 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/failure_text.dart';
 import '../../core/api/consumption_repository.dart';
 import '../../core/failure.dart';
-import '../../core/profile_controller.dart';
 import '../../core/providers.dart';
 import '../../core/uuid.dart';
 import '../../l10n/app_localizations.dart';
 import '../auth/auth_widgets.dart';
-import '../onboarding/timezone_providers.dart';
+import 'entry_template.dart';
 import 'log_providers.dart';
 import 'log_rules.dart';
 import 'log_text.dart';
@@ -31,8 +30,27 @@ mixin EntryEditing<W extends ConsumerStatefulWidget> on ConsumerState<W> {
   /// ID, so a lost answer never leads to a second entry.
   ({String content, String operationId})? _attempt;
 
+  /// The suggestion this new entry answers.
+  String? _routineId;
+
+  /// Edits the content of a favourite: Save returns it instead of logging it.
+  bool get templateOnly => false;
+
+  /// Puts the content into the form.
+  void apply(EntryTemplate template);
+
   /// Puts a stored entry into the form.
-  void fill(api.ActivityResponse entry);
+  void fill(api.ActivityResponse stored) {
+    entry = stored;
+    day = dayOf(stored.localDate);
+    apply(EntryTemplate.fromEntry(stored));
+  }
+
+  /// Starts a new entry from a favourite, a routine or an earlier entry.
+  void startFrom(EntryTemplate template) {
+    _routineId = template.routineId;
+    apply(template);
+  }
 
   ConsumptionRepository get repository =>
       ref.read(consumptionRepositoryProvider);
@@ -78,59 +96,58 @@ mixin EntryEditing<W extends ConsumerStatefulWidget> on ConsumerState<W> {
     if (picked != null && mounted) setState(() => day = dayOf(picked));
   }
 
-  Future<String> _timezone() async {
-    try {
-      return await ref.read(deviceTimezoneProvider.future);
-    } on Object {
-      final profile = ref.read(profileControllerProvider).value?.profile;
-      if (profile?.timezone == null) throw AppFailure.unknown;
-      return profile!.timezone!;
-    }
-  }
-
   /// Creates the entry or replaces the stored one. [content] must change
   /// whenever the request would.
-  Future<void> saveEntry({
-    required api.EntryProvenance provenance,
-    api.FoodEntry? food,
-    api.TransportEntry? transport,
+  Future<void> saveEntry(
+    EntryTemplate template, {
     required List<Object?> content,
-  }) => run(() async {
-    final timezone = await _timezone();
-    final current = entry;
-    final operationId = _operationFor(
-      [current?.revision, day, timezone, provenance, ...content].join('|'),
-    );
-    if (current == null) {
-      await repository.create(
-        api.ActivityCreate(
-          id: _newId,
-          operationId: operationId,
-          category: food != null ? api.Category.food : api.Category.transport,
-          localDate: day,
-          timezone: timezone,
-          provenance: provenance,
-          food: food,
-          transport: transport,
-        ),
+  }) async {
+    if (templateOnly) return context.pop(template);
+    await _log(template, content);
+  }
+
+  Future<void> _log(EntryTemplate template, List<Object?> content) => run(
+    () async {
+      final timezone = await entryTimezone(ref);
+      final provenance = template.provenance;
+      final food = template.food;
+      final transport = template.transportEntry;
+      final current = entry;
+      final operationId = _operationFor(
+        [current?.revision, day, timezone, provenance, ...content].join('|'),
       );
-    } else {
-      await repository.update(
-        current.id,
-        api.ActivityUpdate(
-          operationId: operationId,
-          expectedRevision: current.revision,
-          localDate: day,
-          timezone: timezone,
-          provenance: provenance,
-          food: food,
-          transport: transport,
-        ),
-      );
-    }
-    // Show the day the entry went to.
-    ref.read(selectedDayProvider.notifier).select(day);
-  });
+      if (current == null) {
+        await repository.create(
+          api.ActivityCreate(
+            id: _newId,
+            operationId: operationId,
+            category: food != null ? api.Category.food : api.Category.transport,
+            localDate: day,
+            timezone: timezone,
+            provenance: provenance,
+            food: food,
+            transport: transport,
+            routineId: _routineId,
+          ),
+        );
+      } else {
+        await repository.update(
+          current.id,
+          api.ActivityUpdate(
+            operationId: operationId,
+            expectedRevision: current.revision,
+            localDate: day,
+            timezone: timezone,
+            provenance: provenance,
+            food: food,
+            transport: transport,
+          ),
+        );
+      }
+      // Show the day the entry went to.
+      ref.read(selectedDayProvider.notifier).select(day);
+    },
+  );
 
   Future<void> deleteEntry() async {
     final l10n = AppLocalizations.of(context);
@@ -165,7 +182,10 @@ mixin EntryEditing<W extends ConsumerStatefulWidget> on ConsumerState<W> {
       if (error.kind != FailureKind.network) {
         invalidateDays(ref.invalidate);
       }
-      if (mounted) setState(() => failure = error);
+      if (mounted) {
+        setState(() => failure = error);
+        showTopOfPage(context);
+      }
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -206,6 +226,8 @@ mixin EntryEditing<W extends ConsumerStatefulWidget> on ConsumerState<W> {
           _attempt = null;
         }
       });
+      // The title and the content are now those of another entry.
+      showTopOfPage(context);
     } on AppFailure catch (error) {
       if (mounted) setState(() => failure = error);
     } finally {
@@ -256,6 +278,7 @@ mixin EntryEditing<W extends ConsumerStatefulWidget> on ConsumerState<W> {
           Text(l10n.amountApproximate),
         ..._result(),
         const SizedBox(height: 16),
+        ..._reuseButtons(),
         _deleteButton(),
       ],
     );
@@ -305,8 +328,30 @@ mixin EntryEditing<W extends ConsumerStatefulWidget> on ConsumerState<W> {
       busy: busy,
       onPressed: save,
     ),
-    if (entry != null) _deleteButton(),
+    if (entry != null) ...[..._reuseButtons(), _deleteButton()],
   ];
+
+  /// Repeat starts a new entry; the stored one stays as it is.
+  List<Widget> _reuseButtons() {
+    final l10n = AppLocalizations.of(context);
+    EntryTemplate template() => EntryTemplate.fromEntry(entry!);
+    return [
+      TextButton.icon(
+        onPressed: busy
+            ? null
+            : () => context.pushReplacement(template().path, extra: template()),
+        icon: const Icon(Icons.replay),
+        label: Text(l10n.entryRepeat),
+      ),
+      TextButton.icon(
+        onPressed: busy
+            ? null
+            : () => context.push('/log/routine', extra: template()),
+        icon: const Icon(Icons.star_outline),
+        label: Text(l10n.routineAdd),
+      ),
+    ];
+  }
 
   Widget dayTile() => ListTile(
     contentPadding: EdgeInsets.zero,

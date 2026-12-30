@@ -7,6 +7,7 @@ import 'package:carbonlite/core/api/account_repository.dart';
 import 'package:carbonlite/core/api/consumption_repository.dart';
 import 'package:carbonlite/core/api/onboarding_repository.dart';
 import 'package:carbonlite/core/api/patches.dart';
+import 'package:carbonlite/core/api/routine_repository.dart';
 import 'package:carbonlite/core/auth/auth_repository.dart';
 import 'package:carbonlite/core/config.dart';
 import 'package:carbonlite/core/failure.dart';
@@ -470,6 +471,7 @@ class FakeConsumption implements ConsumptionRepository {
     int revision = 1,
     DateTime? day,
     api.EntryProvenance provenance = .userReported,
+    String? routineId,
   }) {
     entries
       ..removeWhere((entry) => entry.id == id)
@@ -523,6 +525,7 @@ class FakeConsumption implements ConsumptionRepository {
           comparison: detail is api.TransportEntry && detail.insteadOf != null
               ? comparison
               : null,
+          routineId: routineId,
           revision: revision,
           updatedAt: DateTime.utc(2026, 12, 21),
         ),
@@ -654,6 +657,7 @@ class FakeConsumption implements ConsumptionRepository {
         (request.food ?? request.transport)!,
         day: request.localDate,
         provenance: request.provenance,
+        routineId: request.routineId,
       ),
     );
     return entries.last;
@@ -696,6 +700,112 @@ class FakeConsumption implements ConsumptionRepository {
   }
 }
 
+class FakeRoutines implements RoutineRepository {
+  final stored = <api.RoutineResponse>[];
+  final creates = <api.RoutineCreate>[];
+  final updates = <api.RoutineUpdate>[];
+
+  /// Thrown once by the next change.
+  AppFailure? failure;
+  AppFailure? listFailure;
+
+  void add(
+    String id,
+    String name, {
+    api.FoodEntry? food,
+    api.RoutineTransport? transport,
+    List<int> weekdays = const [],
+    api.EntryProvenance provenance = .userReported,
+    int revision = 1,
+    DateTime? createdAt,
+  }) {
+    stored
+      ..removeWhere((routine) => routine.id == id)
+      ..add(
+        api.RoutineResponse(
+          id: id,
+          name: name,
+          category: food != null ? .food : .transport,
+          provenance: provenance,
+          food: food,
+          transport: transport,
+          weekdays: weekdays,
+          revision: revision,
+          createdAt: createdAt ?? DateTime.utc(2026, 12),
+          updatedAt: DateTime.utc(2026, 12),
+        ),
+      );
+  }
+
+  api.RoutineTransport? _transport(api.TransportEntry? trip) => trip == null
+      ? null
+      : api.RoutineTransport(
+          mode: trip.mode,
+          distanceKm: trip.distanceKm,
+          fuel: trip.fuel,
+          consumption: trip.consumption,
+          occupants: trip.occupants,
+          flight: null,
+          insteadOf: null,
+        );
+
+  void _fail() {
+    final pending = failure;
+    failure = null;
+    if (pending != null) throw pending;
+  }
+
+  @override
+  Future<List<api.RoutineResponse>> list() async {
+    if (listFailure != null) throw listFailure!;
+    return [...stored];
+  }
+
+  @override
+  Future<api.RoutineResponse> create(api.RoutineCreate request) async {
+    creates.add(request);
+    _fail();
+    add(
+      request.id,
+      request.name,
+      food: request.food,
+      transport: _transport(request.transport),
+      weekdays: request.weekdays,
+      provenance: request.provenance,
+    );
+    return stored.last;
+  }
+
+  @override
+  Future<api.RoutineResponse> update(
+    String id,
+    api.RoutineUpdate request,
+  ) async {
+    updates.add(request);
+    _fail();
+    add(
+      id,
+      request.name,
+      food: request.food,
+      transport: _transport(request.transport),
+      weekdays: request.weekdays,
+      provenance: request.provenance,
+      revision: request.expectedRevision + 1,
+    );
+    return stored.last;
+  }
+
+  @override
+  Future<void> delete(
+    String id, {
+    required String operationId,
+    required int expectedRevision,
+  }) async {
+    _fail();
+    stored.removeWhere((routine) => routine.id == id);
+  }
+}
+
 /// Keeps the draft encoded, as the device does, so the encoding is tested too.
 class FakeDraftStore implements SurveyDraftStore {
   String? encoded;
@@ -723,6 +833,7 @@ Future<List<Override>> testOverrides({
   FakeOnboarding? onboarding,
   FakeDraftStore? drafts,
   FakeConsumption? consumption,
+  FakeRoutines? routines,
   Map<String, Object> initialPreferences = const {},
 }) async {
   SharedPreferences.setMockInitialValues(initialPreferences);
@@ -744,6 +855,7 @@ Future<List<Override>> testOverrides({
     consumptionRepositoryProvider.overrideWithValue(
       consumption ?? FakeConsumption(),
     ),
+    routineRepositoryProvider.overrideWithValue(routines ?? FakeRoutines()),
     clockProvider.overrideWithValue(() => DateTime(2026, 12, 21, 12)),
     surveyDraftStoreProvider.overrideWithValue(drafts ?? FakeDraftStore()),
     deviceTimezoneProvider.overrideWith((ref) async => 'Europe/Istanbul'),

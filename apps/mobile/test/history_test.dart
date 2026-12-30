@@ -42,6 +42,14 @@ Future<void> _open(
 }
 
 Future<void> _tap(WidgetTester tester, Finder finder) async {
+  // A long form builds its lower part only when it is scrolled to.
+  if (finder.evaluate().isEmpty) {
+    await tester.scrollUntilVisible(
+      finder,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+  }
   await tester.ensureVisible(finder);
   await tester.pumpAndSettle();
   await tester.tap(finder);

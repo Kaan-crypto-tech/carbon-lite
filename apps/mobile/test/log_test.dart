@@ -49,6 +49,14 @@ Future<void> _openLog(
 }
 
 Future<void> _tap(WidgetTester tester, Finder finder) async {
+  // A long form builds its lower part only when it is scrolled to.
+  if (finder.evaluate().isEmpty) {
+    await tester.scrollUntilVisible(
+      finder,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+  }
   await tester.ensureVisible(finder);
   await tester.pumpAndSettle();
   await tester.tap(finder);
@@ -264,6 +272,7 @@ void main() {
       await _openLog(tester, consumption);
       await _fillApple(tester, '200');
       await _tap(tester, _save);
+      // The page returns to the top, where the message is.
       expect(find.textContaining('count it twice'), findsOneWidget);
 
       await _tap(tester, find.text('Open the existing entry'));
