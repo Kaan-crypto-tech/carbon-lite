@@ -195,3 +195,10 @@ class ActivityResponse(BaseModel):
 
 class ActivityList(BaseModel):
     items: list[ActivityResponse]
+
+
+class ActivityPage(BaseModel):
+    items: list[ActivityResponse]
+    next_cursor: str | None = Field(
+        description="Pass it back with the same filter for the next page. Null: the end."
+    )
