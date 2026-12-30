@@ -1,3 +1,4 @@
+import 'package:carbonlite_api/api.dart' as api;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -79,3 +80,57 @@ class AddEntryButtons extends StatelessWidget {
     );
   }
 }
+
+/// One entry with its result. Opens the entry.
+class EntryTile extends StatelessWidget {
+  const EntryTile({
+    required this.entry,
+    required this.foods,
+    required this.modes,
+    super.key,
+  });
+
+  final api.ActivityResponse entry;
+  final Map<String, api.LocalizedName> foods;
+  final Map<String, api.LocalizedName> modes;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final food = entry.food;
+    final trip = entry.transport;
+    String name(Map<String, api.LocalizedName> names, String key) =>
+        names[key] == null ? key : nameText(context, names[key]!);
+    final title = food != null
+        ? name(foods, food.foodKey)
+        : name(modes, trip!.mode);
+    final detail = food != null
+        ? l10n.entrySummary(
+            amountText(context, food.amount, food.unit),
+            mealText(l10n, food.meal),
+          )
+        : distanceText(context, trip!.distanceKm);
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: Icon(
+        food != null ? Icons.restaurant_outlined : Icons.directions_outlined,
+      ),
+      title: Text(title),
+      subtitle: Text('$detail\n${resultText(context, entry.result)}'),
+      isThreeLine: true,
+      trailing: const Icon(Icons.chevron_right),
+      onTap: () =>
+          context.push(food != null ? '/log/food' : '/log/trip', extra: entry),
+    );
+  }
+}
+
+Map<String, api.LocalizedName> foodNames(api.FoodCatalog? catalog) => {
+  for (final group in catalog?.groups ?? <api.FoodGroup>[])
+    for (final food in group.foods) food.key: food.name,
+};
+
+Map<String, api.LocalizedName> modeNames(api.TransportCatalog? catalog) => {
+  for (final mode in catalog?.modes ?? <api.TransportMode>[])
+    mode.key: mode.name,
+};

@@ -227,5 +227,11 @@
   "homeShare": "Toplamın %{percent} kadarı",
   "homeOpenLog": "Bu günün kayıtlarını gör",
   "homeSources": "Bu nasıl tahmin ediliyor?",
-  "homeMethod": "Her kaydın miktarı yayımlanmış bir emisyon faktörüyle çarpılır. Sonuç bir tahmindir, ölçüm değildir."
+  "homeMethod": "Her kaydın miktarı yayımlanmış bir emisyon faktörüyle çarpılır. Sonuç bir tahmindir, ölçüm değildir.",
+  "historyTitle": "Geçmiş",
+  "historyAll": "Hepsi",
+  "historyEmpty": "Henüz kayıt yok.",
+  "historyEnd": "Bütün kayıtların bu kadar.",
+  "entryTitle": "Kayıt",
+  "entryReadOnly": "Bu kayıt yedi günden eski, bu yüzden artık değiştirilemez. İstersen silebilirsin."
 }

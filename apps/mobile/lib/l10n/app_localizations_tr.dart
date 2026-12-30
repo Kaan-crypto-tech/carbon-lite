@@ -736,4 +736,23 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get homeMethod =>
       'Her kaydın miktarı yayımlanmış bir emisyon faktörüyle çarpılır. Sonuç bir tahmindir, ölçüm değildir.';
+
+  @override
+  String get historyTitle => 'Geçmiş';
+
+  @override
+  String get historyAll => 'Hepsi';
+
+  @override
+  String get historyEmpty => 'Henüz kayıt yok.';
+
+  @override
+  String get historyEnd => 'Bütün kayıtların bu kadar.';
+
+  @override
+  String get entryTitle => 'Kayıt';
+
+  @override
+  String get entryReadOnly =>
+      'Bu kayıt yedi günden eski, bu yüzden artık değiştirilemez. İstersen silebilirsin.';
 }

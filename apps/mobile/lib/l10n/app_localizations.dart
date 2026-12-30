@@ -1378,6 +1378,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Each entry\'s amount is multiplied by a published emission factor. The result is an estimate, not a measurement.'**
   String get homeMethod;
+
+  /// No description provided for @historyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get historyTitle;
+
+  /// No description provided for @historyAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get historyAll;
+
+  /// No description provided for @historyEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No entries yet.'**
+  String get historyEmpty;
+
+  /// No description provided for @historyEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'That is everything you logged.'**
+  String get historyEnd;
+
+  /// No description provided for @entryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Entry'**
+  String get entryTitle;
+
+  /// No description provided for @entryReadOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'This entry is older than seven days, so it can no longer be changed. You can still delete it.'**
+  String get entryReadOnly;
 }
 
 class _AppLocalizationsDelegate

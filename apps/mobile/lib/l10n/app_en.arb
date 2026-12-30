@@ -393,5 +393,11 @@
   },
   "homeOpenLog": "See the entries of this day",
   "homeSources": "How this is estimated",
-  "homeMethod": "Each entry's amount is multiplied by a published emission factor. The result is an estimate, not a measurement."
+  "homeMethod": "Each entry's amount is multiplied by a published emission factor. The result is an estimate, not a measurement.",
+  "historyTitle": "History",
+  "historyAll": "All",
+  "historyEmpty": "No entries yet.",
+  "historyEnd": "That is everything you logged.",
+  "entryTitle": "Entry",
+  "entryReadOnly": "This entry is older than seven days, so it can no longer be changed. You can still delete it."
 }

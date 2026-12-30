@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 
 import '../../core/providers.dart';
+import 'history_providers.dart';
 import 'log_rules.dart';
 
 /// Replaced in tests.
@@ -57,4 +58,5 @@ final dayFootprintProvider = FutureProvider.autoDispose
 void invalidateDays(void Function(ProviderOrFamily provider) invalidate) {
   invalidate(dayEntriesProvider);
   invalidate(dayFootprintProvider);
+  invalidate(historyProvider);
 }

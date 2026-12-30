@@ -10,6 +10,7 @@ import '../../core/profile_controller.dart';
 import '../../core/providers.dart';
 import '../../core/uuid.dart';
 import '../../l10n/app_localizations.dart';
+import '../auth/auth_widgets.dart';
 import '../onboarding/timezone_providers.dart';
 import 'log_providers.dart';
 import 'log_rules.dart';
@@ -228,9 +229,40 @@ mixin EntryEditing<W extends ConsumerStatefulWidget> on ConsumerState<W> {
     ];
   }
 
-  /// The stored result and its source, then Save and Delete.
-  List<Widget> resultAndActions(VoidCallback save) {
+  /// Whether the stored entry is too old to correct. It can still be deleted.
+  bool get isReadOnly =>
+      entry != null &&
+      !isEditable(dayOf(entry!.localDate), dayOf(ref.read(clockProvider)()));
+
+  /// An old entry as plain text, with Delete as the only action.
+  Widget readOnlyPage(List<(String label, String value)> details) {
     final l10n = AppLocalizations.of(context);
+    return AuthPage(
+      title: l10n.entryTitle,
+      children: [
+        ...failureWidgets(),
+        Text(l10n.entryReadOnly),
+        const SizedBox(height: 8),
+        for (final (label, value) in [
+          (l10n.foodDate, dayText(context, dayOf(entry!.localDate))),
+          ...details,
+        ])
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(label),
+            subtitle: Text(value),
+          ),
+        if (entry!.provenance == api.EntryProvenance.approximate)
+          Text(l10n.amountApproximate),
+        ..._result(),
+        const SizedBox(height: 16),
+        _deleteButton(),
+      ],
+    );
+  }
+
+  /// The stored result and where its factor comes from.
+  List<Widget> _result() {
     final small = Theme.of(context).textTheme.bodySmall;
     final factor = entry?.result.factor;
     return [
@@ -239,7 +271,7 @@ mixin EntryEditing<W extends ConsumerStatefulWidget> on ConsumerState<W> {
         Text(resultText(context, entry!.result)),
         if (factor != null) ...[
           Text(
-            l10n.resultSource(
+            AppLocalizations.of(context).resultSource(
               factor.source_,
               factor.geography,
               '${factor.referenceYear}',
@@ -249,27 +281,28 @@ mixin EntryEditing<W extends ConsumerStatefulWidget> on ConsumerState<W> {
           Text(factor.limitations, style: small),
         ],
       ],
-      const SizedBox(height: 16),
-      FilledButton(
-        onPressed: busy ? null : save,
-        child: busy
-            ? const SizedBox(
-                height: 20,
-                width: 20,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              )
-            : Text(l10n.save),
-      ),
-      if (entry != null)
-        TextButton(
-          onPressed: busy ? null : deleteEntry,
-          child: Text(
-            l10n.deleteEntry,
-            style: TextStyle(color: Theme.of(context).colorScheme.error),
-          ),
-        ),
     ];
   }
+
+  Widget _deleteButton() => TextButton(
+    onPressed: busy ? null : deleteEntry,
+    child: Text(
+      AppLocalizations.of(context).deleteEntry,
+      style: TextStyle(color: Theme.of(context).colorScheme.error),
+    ),
+  );
+
+  /// The stored result, then Save and Delete.
+  List<Widget> resultAndActions(VoidCallback save) => [
+    ..._result(),
+    const SizedBox(height: 16),
+    BusyButton(
+      label: AppLocalizations.of(context).save,
+      busy: busy,
+      onPressed: save,
+    ),
+    if (entry != null) _deleteButton(),
+  ];
 
   Widget dayTile() => ListTile(
     contentPadding: EdgeInsets.zero,

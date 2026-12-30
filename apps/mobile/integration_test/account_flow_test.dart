@@ -153,7 +153,7 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets(
-    'sign up, set up, survey, sign out, sign in, log food and trips, home total, delete',
+    'sign up, set up, survey, sign out, sign in, log food and trips, home total, history, delete',
     (tester) async {
       final email =
           'synthetic-${DateTime.now().millisecondsSinceEpoch}@example.test';
@@ -262,6 +262,30 @@ void main() {
         tester,
         find.textContaining('2 of 3 entries could not be calculated'),
       );
+
+      // History (P1-05): all three entries; deleting the walk there leaves
+      // Home without any known result.
+      await _tap(tester, find.text('Log'));
+      await _tap(tester, find.text('History'));
+      await _waitFor(tester, find.textContaining('everything you logged'));
+      expect(find.text('Apple'), findsOneWidget);
+      expect(find.text('City bus'), findsOneWidget);
+      await _tap(tester, find.widgetWithText(ChoiceChip, 'Food'));
+      await _waitFor(tester, find.textContaining('everything you logged'));
+      expect(find.text('City bus'), findsNothing);
+      await _tap(tester, find.widgetWithText(ChoiceChip, 'All'));
+      await _tap(tester, find.widgetWithText(ListTile, 'Walking'));
+      await _scrollAndTap(
+        tester,
+        find.text('Delete entry'),
+        find.byType(Scrollable).first,
+      );
+      await _tap(tester, find.widgetWithText(FilledButton, 'Delete'));
+      await _waitFor(tester, find.textContaining('everything you logged'));
+      expect(find.text('Walking'), findsNothing);
+      await _tap(tester, find.byType(BackButton));
+      await _tap(tester, find.text('Home'));
+      await _waitFor(tester, find.text('No total yet'));
 
       await _tap(tester, find.text('Profile'));
       await _waitFor(tester, find.text(email));

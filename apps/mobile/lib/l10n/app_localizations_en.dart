@@ -762,4 +762,23 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get homeMethod =>
       'Each entry\'s amount is multiplied by a published emission factor. The result is an estimate, not a measurement.';
+
+  @override
+  String get historyTitle => 'History';
+
+  @override
+  String get historyAll => 'All';
+
+  @override
+  String get historyEmpty => 'No entries yet.';
+
+  @override
+  String get historyEnd => 'That is everything you logged.';
+
+  @override
+  String get entryTitle => 'Entry';
+
+  @override
+  String get entryReadOnly =>
+      'This entry is older than seven days, so it can no longer be changed. You can still delete it.';
 }

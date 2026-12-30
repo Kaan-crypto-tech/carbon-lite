@@ -134,6 +134,35 @@ class _TripEntryPageState extends ConsumerState<TripEntryPage>
       if (candidate.key == _fuelKey) fuel = candidate;
     }
     final error = Theme.of(context).colorScheme.error;
+    if (isReadOnly) {
+      final stored = entry!.transport!;
+      return readOnlyPage([
+        (
+          l10n.tripMode,
+          mode == null ? stored.mode : nameText(context, mode.name),
+        ),
+        (l10n.tripDistance, numberText(context, stored.distanceKm)),
+        if (stored.fuel != null) ...[
+          (
+            l10n.tripFuel,
+            fuel == null ? stored.fuel! : nameText(context, fuel.name),
+          ),
+          (
+            stored.fuel == 'electric'
+                ? l10n.tripConsumptionKwh
+                : l10n.tripConsumptionLitres,
+            stored.consumption == null
+                ? l10n.tripConsumptionUnknown
+                : numberText(context, stored.consumption!),
+          ),
+        ],
+        if (stored.occupants != null)
+          (
+            stored.fuel == null ? l10n.tripRiders : l10n.tripOccupants,
+            '${stored.occupants}',
+          ),
+      ]);
+    }
     return AuthPage(
       title: entry == null ? l10n.tripNewTitle : l10n.tripEditTitle,
       children: [

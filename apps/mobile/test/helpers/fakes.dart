@@ -459,6 +459,32 @@ class FakeConsumption implements ConsumptionRepository {
     ];
   }
 
+  /// Entries per page. The real server sends 50.
+  int pageSize = 50;
+  AppFailure? historyFailure;
+  final historyRequests = <String?>[];
+
+  @override
+  Future<api.ActivityPage> history({
+    api.Category? category,
+    String? cursor,
+  }) async {
+    historyRequests.add(cursor);
+    final failure = historyFailure;
+    historyFailure = null;
+    if (failure != null) throw failure;
+    final rows = [
+      for (final entry in entries)
+        if (category == null || entry.category == category) entry,
+    ]..sort((a, b) => b.localDate.compareTo(a.localDate));
+    final start = cursor == null ? 0 : int.parse(cursor);
+    final end = start + pageSize;
+    return api.ActivityPage(
+      items: rows.skip(start).take(pageSize).toList(),
+      nextCursor: end < rows.length ? '$end' : null,
+    );
+  }
+
   AppFailure? footprintFailure;
 
   /// Adds up the stored entries like the server.
