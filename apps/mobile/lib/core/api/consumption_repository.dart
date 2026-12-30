@@ -11,6 +11,9 @@ abstract class ConsumptionRepository {
 
   Future<api.TransportCatalog> getTransportCatalog();
 
+  /// Airports by code, name, city or region. Needs at least two characters.
+  Future<List<api.Airport>> searchAirports(String query);
+
   /// Entries from [start] up to, but not including, [end], newest first.
   Future<List<api.ActivityResponse>> list(DateTime start, DateTime end);
 
@@ -44,6 +47,14 @@ class ApiConsumptionRepository implements ConsumptionRepository {
   @override
   Future<api.TransportCatalog> getTransportCatalog() =>
       _gateway.call(() => _gateway.catalogs.getTransportCatalog());
+
+  @override
+  Future<List<api.Airport>> searchAirports(String query) async {
+    final result = await _gateway.call(
+      () => _gateway.catalogs.searchAirports(query),
+    );
+    return result.items;
+  }
 
   @override
   Future<List<api.ActivityResponse>> list(DateTime start, DateTime end) async {

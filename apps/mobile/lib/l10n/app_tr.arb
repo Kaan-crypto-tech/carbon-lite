@@ -233,5 +233,21 @@
   "historyEmpty": "Henüz kayıt yok.",
   "historyEnd": "Bütün kayıtların bu kadar.",
   "entryTitle": "Kayıt",
-  "entryReadOnly": "Bu kayıt yedi günden eski, bu yüzden artık değiştirilemez. İstersen silebilirsin."
+  "entryReadOnly": "Bu kayıt yedi günden eski, bu yüzden artık değiştirilemez. İstersen silebilirsin.",
+  "flightFrom": "Kalkış",
+  "flightTo": "Varış",
+  "flightChooseAirport": "Havalimanı seç",
+  "flightSearch": "Şehir, havalimanı veya kod",
+  "flightSearchHelp": "En az iki harf yaz. Yurt dışı için İngilizce adını ya da üç harfli kodu dene.",
+  "flightNoAirport": "Eşleşen havalimanı yok.",
+  "flightSameAirport": "İki farklı havalimanı seç",
+  "flightCabin": "Kabin sınıfı",
+  "flightCabinChoose": "Kabin sınıfını seç",
+  "flightNote": "Mesafe, havalimanları arasındaki kuş uçuşu uzaklıktır. Aktarmalı yolculukta her uçuşu ayrı kaydet. Uçmanın yoğuşma izleri gibi diğer iklim etkileri dahil değildir.",
+  "comparisonField": "Yoksa neyle giderdin? (isteğe bağlı)",
+  "comparisonNone": "Karşılaştırma yok",
+  "comparisonHelp": "Aynı mesafenin ne kadar emisyona yol açacağını gösterir. Ayak izini hiç değiştirmez.",
+  "comparisonCar": "Anketteki arabanı, içinde yalnızca sen varmışsın gibi kullanır.",
+  "comparisonShort": "{mode} olsaydı: {result}",
+  "comparisonNote": "Varsayımsaldır. Ayak izinden düşülmez."
 }

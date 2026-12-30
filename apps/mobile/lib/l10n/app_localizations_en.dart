@@ -781,4 +781,60 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get entryReadOnly =>
       'This entry is older than seven days, so it can no longer be changed. You can still delete it.';
+
+  @override
+  String get flightFrom => 'From';
+
+  @override
+  String get flightTo => 'To';
+
+  @override
+  String get flightChooseAirport => 'Choose an airport';
+
+  @override
+  String get flightSearch => 'City, airport or code';
+
+  @override
+  String get flightSearchHelp =>
+      'Type at least two letters. For places abroad, try the English name or the three-letter code.';
+
+  @override
+  String get flightNoAirport => 'No airport matches.';
+
+  @override
+  String get flightSameAirport => 'Choose two different airports';
+
+  @override
+  String get flightCabin => 'Cabin class';
+
+  @override
+  String get flightCabinChoose => 'Choose the cabin class';
+
+  @override
+  String get flightNote =>
+      'The distance is the straight line between the airports. Log each flight of a connection separately. Other climate effects of flying, such as condensation trails, are not included.';
+
+  @override
+  String get comparisonField =>
+      'How would you have travelled otherwise? (optional)';
+
+  @override
+  String get comparisonNone => 'No comparison';
+
+  @override
+  String get comparisonHelp =>
+      'Shows what the same distance would have caused. It never changes your footprint.';
+
+  @override
+  String get comparisonCar =>
+      'Uses the car from your habits survey, with only you in it.';
+
+  @override
+  String comparisonShort(String mode, String result) {
+    return '$mode instead: $result';
+  }
+
+  @override
+  String get comparisonNote =>
+      'Hypothetical. It is not subtracted from your footprint.';
 }

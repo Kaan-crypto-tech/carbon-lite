@@ -7,6 +7,8 @@ import '../../core/failure.dart';
 import '../../l10n/app_localizations.dart';
 import '../auth/auth_widgets.dart';
 import '../survey/survey_providers.dart';
+import 'airport_picker_page.dart';
+import 'day_widgets.dart';
 import 'entry_editing.dart';
 import 'log_providers.dart';
 import 'log_rules.dart';
@@ -29,6 +31,10 @@ class _TripEntryPageState extends ConsumerState<TripEntryPage>
   String? _modeKey;
   String? _fuelKey;
   int? _occupants;
+  api.Airport? _origin;
+  api.Airport? _destination;
+  String? _cabinKey;
+  api.Alternative? _alternative;
   bool _consumptionUnknown = false;
   bool _approximate = false;
   bool _fromSurvey = false;
@@ -62,11 +68,55 @@ class _TripEntryPageState extends ConsumerState<TripEntryPage>
     _consumptionUnknown = trip.mode == 'car' && trip.consumption == null;
     _approximate = stored.provenance == api.EntryProvenance.approximate;
     _fromSurvey = false;
+    _origin = trip.flight?.origin;
+    _destination = trip.flight?.destination;
+    _cabinKey = trip.flight?.cabin;
+    final other = trip.insteadOf;
+    _alternative = other == null
+        ? null
+        : api.Alternative(
+            mode: other.mode,
+            fuel: other.fuel,
+            consumption: other.consumption,
+          );
+  }
+
+  /// Asked for walking and cycling. A car is offered only if one is known:
+  /// the stored one, or the one described in the survey.
+  api.Alternative? _alternativeCar() {
+    final stored = entry?.transport?.insteadOf;
+    if (stored?.fuel != null) {
+      return api.Alternative(
+        mode: stored!.mode,
+        fuel: stored.fuel,
+        consumption: stored.consumption,
+      );
+    }
+    final car = surveyCar(ref.read(surveyStatusProvider).value?.current);
+    return car.fuel == null
+        ? null
+        : api.Alternative(
+            mode: 'car',
+            fuel: car.fuel,
+            consumption: car.consumption,
+          );
+  }
+
+  bool get _domestic =>
+      _origin != null && _origin!.countryCode == _destination?.countryCode;
+
+  Future<void> _chooseAirport({required bool origin}) async {
+    final airport = await Navigator.of(context).push<api.Airport>(
+      MaterialPageRoute(builder: (_) => const AirportPickerPage()),
+    );
+    if (airport == null || !mounted) return;
+    setState(() => origin ? _origin = airport : _destination = airport);
   }
 
   void _chooseMode(api.TransportMode mode) => setState(() {
     _modeKey = mode.key;
     _fromSurvey = false;
+    if (mode.kind != api.TransportKind.active) _alternative = null;
     if (mode.kind == api.TransportKind.car) {
       // A new car trip starts from the car described in the survey.
       final car = surveyCar(ref.read(surveyStatusProvider).value?.current);
@@ -88,7 +138,37 @@ class _TripEntryPageState extends ConsumerState<TripEntryPage>
     }
   });
 
-  Future<void> _save(api.TransportMode? mode, api.CarFuel? fuel) async {
+  Future<void> _saveFlight(api.TransportMode mode, api.CabinClass? cabin) {
+    final (origin, destination) = (_origin, _destination);
+    if (origin == null ||
+        destination == null ||
+        origin.iata == destination.iata ||
+        cabin == null) {
+      setState(() => _showErrors = true);
+      return Future.value();
+    }
+    return saveEntry(
+      provenance: api.EntryProvenance.userReported,
+      transport: api.TransportEntry(
+        mode: mode.key,
+        flight: api.FlightEntry(
+          origin: origin.iata,
+          destination: destination.iata,
+          cabin: cabin.key,
+        ),
+      ),
+      content: [mode.key, origin.iata, destination.iata, cabin.key],
+    );
+  }
+
+  Future<void> _save(
+    api.TransportMode? mode,
+    api.CarFuel? fuel,
+    api.CabinClass? cabin,
+  ) async {
+    if (mode?.kind == api.TransportKind.flight) {
+      return _saveFlight(mode!, cabin);
+    }
     final distance = parseDistance(_distance.text);
     final isCar = mode?.kind == api.TransportKind.car;
     final consumption = fuel == null || _consumptionUnknown
@@ -114,9 +194,145 @@ class _TripEntryPageState extends ConsumerState<TripEntryPage>
         fuel: isCar ? fuel!.key : null,
         consumption: isCar ? consumption : null,
         occupants: occupants,
+        insteadOf: _alternative,
       ),
-      content: [mode.key, distance, fuel?.key, consumption, occupants],
+      content: [
+        mode.key,
+        distance,
+        fuel?.key,
+        consumption,
+        occupants,
+        _alternative?.toJson(),
+      ],
     );
+  }
+
+  String _modeName(String key) {
+    final names = modeNames(ref.read(transportCatalogProvider).value);
+    return names[key] == null ? key : nameText(context, names[key]!);
+  }
+
+  @override
+  List<Widget> belowResult() {
+    final comparison = entry?.comparison;
+    if (comparison == null) return const [];
+    final l10n = AppLocalizations.of(context);
+    final small = Theme.of(context).textTheme.bodySmall;
+    final kg = comparison.kgCo2e;
+    final factor = comparison.factor;
+    return [
+      const SizedBox(height: 8),
+      Text(
+        l10n.comparisonShort(
+          _modeName(entry!.transport!.insteadOf!.mode),
+          kg != null
+              ? kgText(context, kg)
+              : reasonText(l10n, comparison.reason),
+        ),
+      ),
+      if (factor != null) ...[
+        Text(
+          l10n.resultSource(
+            factor.source_,
+            factor.geography,
+            '${factor.referenceYear}',
+          ),
+          style: small,
+        ),
+        Text(factor.limitations, style: small),
+      ],
+      Text(l10n.comparisonNote, style: small),
+    ];
+  }
+
+  List<Widget> _flightFields(
+    AppLocalizations l10n,
+    List<api.CabinClass> cabins,
+    api.CabinClass? cabin,
+  ) {
+    final error = TextStyle(color: Theme.of(context).colorScheme.error);
+    Widget tile(String label, api.Airport? airport, {required bool origin}) =>
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text(label),
+          subtitle: Text(
+            airport == null ? l10n.flightChooseAirport : airportText(airport),
+            style: _showErrors && airport == null ? error : null,
+          ),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: busy ? null : () => _chooseAirport(origin: origin),
+        );
+    return [
+      tile(l10n.flightFrom, _origin, origin: true),
+      tile(l10n.flightTo, _destination, origin: false),
+      if (_origin != null && _origin!.iata == _destination?.iata)
+        Text(l10n.flightSameAirport, style: error),
+      const SizedBox(height: 8),
+      DropdownButtonFormField<String>(
+        // Another route may offer other classes.
+        key: ValueKey('cabin-${entry?.revision}-$_domestic-${cabin?.key}'),
+        initialValue: cabin?.key,
+        isExpanded: true,
+        decoration: InputDecoration(
+          labelText: l10n.flightCabin,
+          errorText: _showErrors && cabin == null
+              ? l10n.flightCabinChoose
+              : null,
+        ),
+        items: [
+          for (final option in cabins)
+            DropdownMenuItem(
+              value: option.key,
+              child: Text(nameText(context, option.name)),
+            ),
+        ],
+        onChanged: busy ? null : (key) => setState(() => _cabinKey = key),
+      ),
+      const SizedBox(height: 8),
+      Text(l10n.flightNote, style: Theme.of(context).textTheme.bodySmall),
+    ];
+  }
+
+  List<Widget> _activeFields(
+    AppLocalizations l10n,
+    List<api.TransportMode> modes,
+  ) {
+    final car = _alternativeCar();
+    return [
+      Text(l10n.tripActive),
+      const SizedBox(height: 16),
+      DropdownButtonFormField<String>(
+        key: ValueKey('instead-${entry?.revision}'),
+        initialValue: _alternative?.mode ?? '',
+        isExpanded: true,
+        decoration: InputDecoration(
+          labelText: l10n.comparisonField,
+          helperText: _alternative?.mode == 'car'
+              ? l10n.comparisonCar
+              : l10n.comparisonHelp,
+          helperMaxLines: 4,
+        ),
+        items: [
+          DropdownMenuItem(value: '', child: Text(l10n.comparisonNone)),
+          for (final option in modes)
+            if (option.comparable &&
+                (option.kind != api.TransportKind.car || car != null))
+              DropdownMenuItem(
+                value: option.key,
+                child: Text(nameText(context, option.name)),
+              ),
+        ],
+        onChanged: busy
+            ? null
+            : (key) => setState(
+                () => _alternative = key == null || key.isEmpty
+                    ? null
+                    : key == 'car'
+                    ? car
+                    : api.Alternative(mode: key),
+              ),
+      ),
+    ];
   }
 
   @override
@@ -133,6 +349,16 @@ class _TripEntryPageState extends ConsumerState<TripEntryPage>
     for (final candidate in mode?.fuels ?? <api.CarFuel>[]) {
       if (candidate.key == _fuelKey) fuel = candidate;
     }
+    final isFlight = mode?.kind == api.TransportKind.flight;
+    final allCabins = catalog.value?.cabins ?? <api.CabinClass>[];
+    final cabins = [
+      for (final option in allCabins)
+        if (option.domestic || !_domestic) option,
+    ];
+    api.CabinClass? cabin;
+    for (final candidate in cabins) {
+      if (candidate.key == _cabinKey) cabin = candidate;
+    }
     final error = Theme.of(context).colorScheme.error;
     if (isReadOnly) {
       final stored = entry!.transport!;
@@ -141,6 +367,16 @@ class _TripEntryPageState extends ConsumerState<TripEntryPage>
           l10n.tripMode,
           mode == null ? stored.mode : nameText(context, mode.name),
         ),
+        if (stored.flight != null) ...[
+          (l10n.flightFrom, airportText(stored.flight!.origin)),
+          (l10n.flightTo, airportText(stored.flight!.destination)),
+          (
+            l10n.flightCabin,
+            cabin == null
+                ? stored.flight!.cabin
+                : nameText(context, cabin.name),
+          ),
+        ],
         (l10n.tripDistance, numberText(context, stored.distanceKm)),
         if (stored.fuel != null) ...[
           (
@@ -202,30 +438,37 @@ class _TripEntryPageState extends ConsumerState<TripEntryPage>
                 : (key) => _chooseMode(modes.firstWhere((m) => m.key == key)),
           ),
           dayTile(),
-          TextField(
-            controller: _distance,
-            enabled: !busy,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: InputDecoration(
-              labelText: l10n.tripDistance,
-              errorText: _showErrors && parseDistance(_distance.text) == null
-                  ? l10n.tripDistanceInvalid(
-                      numberText(context, maximumDistanceKm),
-                    )
-                  : null,
-              errorMaxLines: 3,
+          if (isFlight)
+            ..._flightFields(l10n, cabins, cabin)
+          else ...[
+            TextField(
+              controller: _distance,
+              enabled: !busy,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              decoration: InputDecoration(
+                labelText: l10n.tripDistance,
+                errorText: _showErrors && parseDistance(_distance.text) == null
+                    ? l10n.tripDistanceInvalid(
+                        numberText(context, maximumDistanceKm),
+                      )
+                    : null,
+                errorMaxLines: 3,
+              ),
+              onChanged: (_) => setState(() {}),
             ),
-            onChanged: (_) => setState(() {}),
-          ),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(l10n.tripDistanceApproximate),
-            value: _approximate,
-            onChanged: busy
-                ? null
-                : (value) => setState(() => _approximate = value),
-          ),
-          if (mode?.kind == api.TransportKind.active) Text(l10n.tripActive),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.tripDistanceApproximate),
+              value: _approximate,
+              onChanged: busy
+                  ? null
+                  : (value) => setState(() => _approximate = value),
+            ),
+          ],
+          if (mode?.kind == api.TransportKind.active)
+            ..._activeFields(l10n, modes),
           if (mode?.kind == api.TransportKind.car) ...[
             if (_fromSurvey)
               Padding(
@@ -328,7 +571,7 @@ class _TripEntryPageState extends ConsumerState<TripEntryPage>
           ],
           if (_showErrors && mode == null)
             Text(l10n.tripModeChoose, style: TextStyle(color: error)),
-          ...resultAndActions(() => _save(mode, fuel)),
+          ...resultAndActions(() => _save(mode, fuel, cabin)),
         ],
       ],
     );

@@ -74,5 +74,21 @@ String numberInput(num value) =>
 String dayText(BuildContext context, DateTime day) =>
     DateFormat.yMMMEd(localeName(context)).format(day);
 
+/// "Ankara (ESB)", or the airport's name if no city is recorded.
+String airportText(api.Airport airport) =>
+    '${airport.city ?? airport.name} (${airport.iata})';
+
+/// "IST → ESB · 381 km" for a flight, otherwise the distance alone.
+String tripText(BuildContext context, api.TransportEntryResponse trip) {
+  final distance = distanceText(context, trip.distanceKm);
+  final flight = trip.flight;
+  return flight == null
+      ? distance
+      : AppLocalizations.of(context).entrySummary(
+          '${flight.origin.iata} → ${flight.destination.iata}',
+          distance,
+        );
+}
+
 String distanceText(BuildContext context, num km) =>
     AppLocalizations.of(context).distanceKm(numberText(context, km));

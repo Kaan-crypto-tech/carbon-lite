@@ -109,14 +109,27 @@ class EntryTile extends StatelessWidget {
             amountText(context, food.amount, food.unit),
             mealText(l10n, food.meal),
           )
-        : distanceText(context, trip!.distanceKm);
+        : tripText(context, trip!);
+    final avoided = entry.comparison?.kgCo2e;
+    final alternative = trip?.insteadOf?.mode;
     return ListTile(
       contentPadding: EdgeInsets.zero,
       leading: Icon(
         food != null ? Icons.restaurant_outlined : Icons.directions_outlined,
       ),
       title: Text(title),
-      subtitle: Text('$detail\n${resultText(context, entry.result)}'),
+      subtitle: Text(
+        [
+          detail,
+          resultText(context, entry.result),
+          // Named as the other way of travelling, never as a deduction.
+          if (avoided != null && alternative != null)
+            l10n.comparisonShort(
+              name(modes, alternative),
+              kgText(context, avoided),
+            ),
+        ].join('\n'),
+      ),
       isThreeLine: true,
       trailing: const Icon(Icons.chevron_right),
       onTap: () =>

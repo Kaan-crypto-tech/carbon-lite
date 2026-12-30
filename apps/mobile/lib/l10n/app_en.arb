@@ -399,5 +399,31 @@
   "historyEmpty": "No entries yet.",
   "historyEnd": "That is everything you logged.",
   "entryTitle": "Entry",
-  "entryReadOnly": "This entry is older than seven days, so it can no longer be changed. You can still delete it."
+  "entryReadOnly": "This entry is older than seven days, so it can no longer be changed. You can still delete it.",
+  "flightFrom": "From",
+  "flightTo": "To",
+  "flightChooseAirport": "Choose an airport",
+  "flightSearch": "City, airport or code",
+  "flightSearchHelp": "Type at least two letters. For places abroad, try the English name or the three-letter code.",
+  "flightNoAirport": "No airport matches.",
+  "flightSameAirport": "Choose two different airports",
+  "flightCabin": "Cabin class",
+  "flightCabinChoose": "Choose the cabin class",
+  "flightNote": "The distance is the straight line between the airports. Log each flight of a connection separately. Other climate effects of flying, such as condensation trails, are not included.",
+  "comparisonField": "How would you have travelled otherwise? (optional)",
+  "comparisonNone": "No comparison",
+  "comparisonHelp": "Shows what the same distance would have caused. It never changes your footprint.",
+  "comparisonCar": "Uses the car from your habits survey, with only you in it.",
+  "comparisonShort": "{mode} instead: {result}",
+  "@comparisonShort": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "result": {
+        "type": "String"
+      }
+    }
+  },
+  "comparisonNote": "Hypothetical. It is not subtracted from your footprint."
 }

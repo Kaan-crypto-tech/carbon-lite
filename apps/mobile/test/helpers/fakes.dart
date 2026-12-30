@@ -369,6 +369,7 @@ class FakeConsumption implements ConsumptionRepository {
         maxOccupants: 9,
         fuels: [petrol, electric],
         calculable: false,
+        comparable: true,
       ),
       api.TransportMode(
         key: 'motorcycle',
@@ -377,6 +378,7 @@ class FakeConsumption implements ConsumptionRepository {
         maxOccupants: 2,
         fuels: null,
         calculable: false,
+        comparable: true,
       ),
       api.TransportMode(
         key: 'bus',
@@ -385,6 +387,7 @@ class FakeConsumption implements ConsumptionRepository {
         maxOccupants: null,
         fuels: null,
         calculable: false,
+        comparable: true,
       ),
       api.TransportMode(
         key: 'walking',
@@ -393,8 +396,71 @@ class FakeConsumption implements ConsumptionRepository {
         maxOccupants: null,
         fuels: null,
         calculable: true,
+        comparable: false,
+      ),
+      api.TransportMode(
+        key: 'plane',
+        name: api.LocalizedName(tr: 'Uçak', en: 'Plane'),
+        kind: api.TransportKind.flight,
+        maxOccupants: null,
+        fuels: null,
+        calculable: false,
+        comparable: false,
       ),
     ],
+    cabins: [
+      for (final (key, tr, en, domestic) in [
+        ('economy', 'Ekonomi', 'Economy', true),
+        ('business', 'Business', 'Business', true),
+        ('first', 'First', 'First', false),
+      ])
+        api.CabinClass(
+          key: key,
+          name: api.LocalizedName(tr: tr, en: en),
+          domestic: domestic,
+          calculable: false,
+        ),
+    ],
+  );
+
+  static final airports = [
+    for (final (iata, name, city, country) in [
+      ('IST', 'İstanbul Airport', 'Istanbul', 'TR'),
+      ('ESB', 'Esenboğa International Airport', 'Ankara', 'TR'),
+      ('LHR', 'London Heathrow Airport', 'London', 'GB'),
+    ])
+      api.Airport(
+        iata: iata,
+        name: name,
+        city: city,
+        region: null,
+        countryCode: country,
+      ),
+  ];
+  final searches = <String>[];
+  AppFailure? searchFailure;
+
+  @override
+  Future<List<api.Airport>> searchAirports(String query) async {
+    searches.add(query);
+    final failure = searchFailure;
+    searchFailure = null;
+    if (failure != null) throw failure;
+    return [
+      for (final airport in airports)
+        if ('${airport.iata} ${airport.name} ${airport.city}'
+            .toLowerCase()
+            .contains(query.toLowerCase()))
+          airport,
+    ];
+  }
+
+  /// What the server would answer to `instead_of`.
+  api.Comparison comparison = api.Comparison(
+    status: api.ResultStatus.uncomputable,
+    kgCo2e: null,
+    reason: api.UncomputableReason.missingFactor,
+    factor: null,
   );
 
   /// Stores a food entry or a trip, as the server would return it.
@@ -428,13 +494,35 @@ class FakeConsumption implements ConsumptionRepository {
           transport: detail is api.TransportEntry
               ? api.TransportEntryResponse(
                   mode: detail.mode,
-                  distanceKm: detail.distanceKm,
+                  // The server measures a flight; 381 km is IST to ESB.
+                  distanceKm: detail.distanceKm ?? 381,
                   fuel: detail.fuel,
                   consumption: detail.consumption,
                   occupants: detail.occupants,
+                  flight: detail.flight == null
+                      ? null
+                      : api.FlightResponse(
+                          origin: airports.singleWhere(
+                            (a) => a.iata == detail.flight!.origin,
+                          ),
+                          destination: airports.singleWhere(
+                            (a) => a.iata == detail.flight!.destination,
+                          ),
+                          cabin: detail.flight!.cabin,
+                        ),
+                  insteadOf: detail.insteadOf == null
+                      ? null
+                      : api.AlternativeResponse(
+                          mode: detail.insteadOf!.mode,
+                          fuel: detail.insteadOf!.fuel,
+                          consumption: detail.insteadOf!.consumption,
+                        ),
                 )
               : null,
           result: result,
+          comparison: detail is api.TransportEntry && detail.insteadOf != null
+              ? comparison
+              : null,
           revision: revision,
           updatedAt: DateTime.utc(2026, 12, 21),
         ),
