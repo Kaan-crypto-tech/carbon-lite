@@ -5,12 +5,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/failure_text.dart';
 import '../../core/failure.dart';
-import '../../core/providers.dart';
+import '../../core/storage/offline_cache.dart';
 import '../../core/uuid.dart';
 import '../../l10n/app_localizations.dart';
 import 'entry_template.dart';
 import 'log_providers.dart';
 import 'log_rules.dart';
+import 'pending_queue.dart';
 import 'template_text.dart';
 
 /// Routines to suggest for a day: planned for its weekday, not saved later
@@ -18,9 +19,8 @@ import 'template_text.dart';
 List<api.RoutineResponse> suggestionsFor(
   DateTime day,
   List<api.RoutineResponse> routines,
-  List<api.ActivityResponse> entries,
+  Set<String> answered,
 ) {
-  final answered = {for (final entry in entries) entry.routineId};
   return [
     for (final routine in routines)
       if (routine.weekdays.contains(day.weekday) &&
@@ -39,14 +39,16 @@ final _attemptsProvider =
 class RoutineSuggestions extends ConsumerStatefulWidget {
   const RoutineSuggestions({
     required this.day,
-    required this.entries,
+    required this.answered,
     required this.foods,
     required this.modes,
     super.key,
   });
 
   final DateTime day;
-  final List<api.ActivityResponse> entries;
+
+  /// Routines with an entry on this day, also one that is still waiting.
+  final Set<String> answered;
   final Map<String, api.LocalizedName> foods;
   final Map<String, api.LocalizedName> modes;
 
@@ -69,31 +71,25 @@ class _RoutineSuggestionsState extends ConsumerState<RoutineSuggestions> {
     final attempts = ref.read(_attemptsProvider);
     final key = '${routine.id}|$day|${routine.revision}';
     final attempt = attempts[key] ??= (id: newUuid(), operationId: newUuid());
-    final template = EntryTemplate.fromRoutine(routine);
     setState(() {
       _saving = routine.id;
       _failure = null;
     });
     try {
-      await ref
-          .read(consumptionRepositoryProvider)
-          .create(
-            api.ActivityCreate(
-              id: attempt.id,
-              operationId: attempt.operationId,
-              category: template.category,
-              localDate: day,
-              timezone: await entryTimezone(ref),
-              provenance: template.provenance,
-              food: template.food,
-              transport: template.transportEntry,
-              routineId: routine.id,
-            ),
-          );
+      await logOrKeep(
+        ref,
+        PendingEntry(
+          id: attempt.id,
+          operationId: attempt.operationId,
+          day: day,
+          timezone: await entryTimezone(ref),
+          template: EntryTemplate.fromRoutine(routine, answers: true),
+        ),
+      );
       attempts.remove(key);
       invalidateDays(ref.invalidate);
     } on AppFailure catch (failure) {
-      if (failure.kind != FailureKind.network) {
+      if (!isConnectionFailure(failure)) {
         attempts.remove(key);
         invalidateDays(ref.invalidate);
       }
@@ -118,7 +114,7 @@ class _RoutineSuggestionsState extends ConsumerState<RoutineSuggestions> {
     final suggestions = suggestionsFor(
       widget.day,
       routines.value ?? const [],
-      widget.entries,
+      widget.answered,
     );
     if (suggestions.isEmpty && _failure == null) return const SizedBox.shrink();
     return Column(

@@ -12,8 +12,9 @@ import 'package:carbonlite/core/auth/auth_repository.dart';
 import 'package:carbonlite/core/config.dart';
 import 'package:carbonlite/core/failure.dart';
 import 'package:carbonlite/core/providers.dart';
+import 'package:carbonlite/core/storage/offline_cache.dart';
+import 'package:carbonlite/core/storage/secure_store.dart';
 import 'package:carbonlite/app/app.dart';
-import 'package:carbonlite/features/log/log_providers.dart';
 import 'package:carbonlite/features/onboarding/timezone_providers.dart';
 import 'package:carbonlite/features/survey/survey_draft.dart';
 import 'package:carbonlite/features/survey/survey_providers.dart';
@@ -114,7 +115,26 @@ class FakeAuth implements AuthRepository {
   }
 }
 
+/// Encrypted storage that outlives an app restart in a test.
+class FakeSecureStore implements SecureStore {
+  final values = <String, String>{};
+  bool failing = false;
+
+  @override
+  Future<String?> read(String key) async => values[key];
+
+  @override
+  Future<void> write(String key, String value) async {
+    if (failing) throw Exception('synthetic storage failure');
+    values[key] = value;
+  }
+
+  @override
+  Future<void> delete(String key) async => values.remove(key);
+}
+
 class FakeAccount implements AccountRepository {
+  bool offline = false;
   api.ProfileResponse profile = api.ProfileResponse(
     ageBand: null,
     city: null,
@@ -142,11 +162,13 @@ class FakeAccount implements AccountRepository {
   @override
   Future<api.ProfileResponse> getProfile() async {
     if (loadDelay > Duration.zero) await Future<void>.delayed(loadDelay);
+    if (offline) throw AppFailure.network;
     return profile;
   }
 
   @override
-  Future<api.PreferencesResponse> getPreferences() async => preferences;
+  Future<api.PreferencesResponse> getPreferences() async =>
+      offline ? throw AppFailure.network : preferences;
 
   @override
   Future<api.ProfileResponse> saveProfile(ProfilePatch patch) async {
@@ -238,6 +260,7 @@ class FakeOnboarding implements OnboardingRepository {
     }
   }
 
+  bool offline = false;
   api.SurveyDefinition survey = loadSurvey();
   api.SurveyResponse? current;
   final submissions = <api.ResponseSubmission>[];
@@ -267,6 +290,7 @@ class FakeOnboarding implements OnboardingRepository {
 
   @override
   Future<api.SurveyResponse?> getCurrentResponse() async {
+    if (offline) throw AppFailure.network;
     final failure = statusFailure;
     statusFailure = null;
     if (failure != null) throw failure;
@@ -313,6 +337,17 @@ class FakeConsumption implements ConsumptionRepository {
   /// Thrown once by the next change, before or after it is stored.
   AppFailure? failure;
   bool failAfterSaving = false;
+
+  /// No request arrives.
+  bool offline = false;
+
+  /// Server response time for the lists.
+  Duration listDelay = Duration.zero;
+
+  void _connect() {
+    if (offline) throw AppFailure.network;
+  }
+
   AppFailure? listFailure;
   api.EstimatedResult result = unknownResult;
 
@@ -327,7 +362,10 @@ class FakeConsumption implements ConsumptionRepository {
   );
 
   @override
-  Future<api.FoodCatalog> getFoodCatalog() async => api.FoodCatalog(
+  Future<api.FoodCatalog> getFoodCatalog() async =>
+      offline ? throw AppFailure.network : _foodCatalog;
+
+  static final _foodCatalog = api.FoodCatalog(
     groups: [
       api.FoodGroup(
         key: 'fish_seafood',
@@ -346,7 +384,8 @@ class FakeConsumption implements ConsumptionRepository {
   );
 
   @override
-  Future<api.TransportCatalog> getTransportCatalog() async => transportCatalog;
+  Future<api.TransportCatalog> getTransportCatalog() async =>
+      offline ? throw AppFailure.network : transportCatalog;
 
   static final petrol = api.CarFuel(
     key: 'petrol',
@@ -444,6 +483,7 @@ class FakeConsumption implements ConsumptionRepository {
   @override
   Future<List<api.Airport>> searchAirports(String query) async {
     searches.add(query);
+    _connect();
     final failure = searchFailure;
     searchFailure = null;
     if (failure != null) throw failure;
@@ -533,6 +573,7 @@ class FakeConsumption implements ConsumptionRepository {
   }
 
   Future<void> _change(String operationId, void Function() apply) async {
+    _connect();
     final pending = failure;
     failure = null;
     if (pending != null && !failAfterSaving) throw pending;
@@ -542,7 +583,13 @@ class FakeConsumption implements ConsumptionRepository {
 
   @override
   Future<List<api.ActivityResponse>> list(DateTime start, DateTime end) async {
+    if (listDelay > Duration.zero) await Future<void>.delayed(listDelay);
+    _connect();
     if (listFailure != null) throw listFailure!;
+    return _between(start, end);
+  }
+
+  List<api.ActivityResponse> _between(DateTime start, DateTime end) {
     return [
       for (final entry in entries)
         if (!entry.localDate.isBefore(start) && entry.localDate.isBefore(end))
@@ -561,6 +608,7 @@ class FakeConsumption implements ConsumptionRepository {
     String? cursor,
   }) async {
     historyRequests.add(cursor);
+    _connect();
     final failure = historyFailure;
     historyFailure = null;
     if (failure != null) throw failure;
@@ -580,9 +628,24 @@ class FakeConsumption implements ConsumptionRepository {
 
   /// Adds up the stored entries like the server.
   @override
-  Future<api.DayFootprint> footprint(DateTime day) async {
+  Future<List<api.DayFootprint>> footprints(
+    DateTime start,
+    DateTime end,
+  ) async {
+    _connect();
     if (footprintFailure != null) throw footprintFailure!;
-    final rows = await list(day, day.add(const Duration(days: 1)));
+    return [
+      for (
+        var day = start;
+        day.isBefore(end);
+        day = day.add(const Duration(days: 1))
+      )
+        _footprint(day),
+    ];
+  }
+
+  api.DayFootprint _footprint(DateTime day) {
+    final rows = _between(day, day.add(const Duration(days: 1)));
     (api.TotalStatus, double?, int) total(List<api.ActivityResponse> of) {
       final known = [for (final e in of) ?e.result.kgCo2e?.toDouble()];
       final status = of.isEmpty
@@ -701,6 +764,7 @@ class FakeConsumption implements ConsumptionRepository {
 }
 
 class FakeRoutines implements RoutineRepository {
+  bool offline = false;
   final stored = <api.RoutineResponse>[];
   final creates = <api.RoutineCreate>[];
   final updates = <api.RoutineUpdate>[];
@@ -750,6 +814,7 @@ class FakeRoutines implements RoutineRepository {
         );
 
   void _fail() {
+    if (offline) throw AppFailure.network;
     final pending = failure;
     failure = null;
     if (pending != null) throw pending;
@@ -757,6 +822,7 @@ class FakeRoutines implements RoutineRepository {
 
   @override
   Future<List<api.RoutineResponse>> list() async {
+    if (offline) throw AppFailure.network;
     if (listFailure != null) throw listFailure!;
     return [...stored];
   }
@@ -834,6 +900,8 @@ Future<List<Override>> testOverrides({
   FakeDraftStore? drafts,
   FakeConsumption? consumption,
   FakeRoutines? routines,
+  FakeSecureStore? store,
+  DateTime Function()? clock,
   Map<String, Object> initialPreferences = const {},
 }) async {
   SharedPreferences.setMockInitialValues(initialPreferences);
@@ -856,7 +924,8 @@ Future<List<Override>> testOverrides({
       consumption ?? FakeConsumption(),
     ),
     routineRepositoryProvider.overrideWithValue(routines ?? FakeRoutines()),
-    clockProvider.overrideWithValue(() => DateTime(2026, 12, 21, 12)),
+    secureStoreProvider.overrideWithValue(store ?? FakeSecureStore()),
+    clockProvider.overrideWithValue(clock ?? () => DateTime(2026, 12, 21, 12)),
     surveyDraftStoreProvider.overrideWithValue(drafts ?? FakeDraftStore()),
     deviceTimezoneProvider.overrideWith((ref) async => 'Europe/Istanbul'),
     availableTimezonesProvider.overrideWith(

@@ -12,6 +12,7 @@ import '../../core/profile_controller.dart';
 import '../../core/providers.dart';
 import '../../l10n/app_localizations.dart';
 import '../auth/auth_actions.dart';
+import '../log/pending_queue.dart';
 
 class ProfileTab extends ConsumerStatefulWidget {
   const ProfileTab({super.key});
@@ -85,6 +86,32 @@ class _ProfileTabState extends ConsumerState<ProfileTab> {
         reminderTimeValue: Patch(text),
       ),
     );
+  }
+
+  Future<void> _signOut() async {
+    final l10n = AppLocalizations.of(context);
+    final waiting = ref.read(pendingQueueProvider).value?.length ?? 0;
+    if (waiting > 0) {
+      final sure = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(l10n.signOut),
+          content: Text(l10n.pendingSignOut(waiting)),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(l10n.cancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(l10n.signOut),
+            ),
+          ],
+        ),
+      );
+      if (sure != true) return;
+    }
+    await _run(() => signOutAndClear(ref));
   }
 
   Future<void> _deleteAccount() async {
@@ -275,7 +302,7 @@ class _ProfileTabState extends ConsumerState<ProfileTab> {
               ListTile(
                 leading: const Icon(Icons.logout),
                 title: Text(l10n.signOut),
-                onTap: _busy ? null : () => _run(() => signOutAndClear(ref)),
+                onTap: _busy ? null : _signOut,
               ),
               ListTile(
                 leading: Icon(

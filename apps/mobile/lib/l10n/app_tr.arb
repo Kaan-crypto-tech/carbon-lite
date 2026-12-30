@@ -270,5 +270,20 @@
   "suggestionTitle": "Bu günün rutinleri",
   "suggestionHelp": "Henüz kaydedilmedi ve sayılmıyor.",
   "suggestionEdit": "Düzenle",
-  "routinesFailed": "Rutinlerin yüklenemedi."
+  "routinesFailed": "Rutinlerin yüklenemedi.",
+  "offlineNotice": "Bağlantı yok. Son güncelleme: {time}",
+  "homeNotOnPhone": "Bağlantı yok ve bu günün toplamı telefonda bulunmuyor.",
+  "logNotOnPhone": "Bağlantı yok; bu gün için önceden gönderilmiş kayıtlar gösterilemiyor.",
+  "historyOffline": "Daha eski kayıtlar için bağlantı gerekiyor.",
+  "pendingTitle": "Gönderilmeyi bekleyenler",
+  "pendingHelp": "Bu kayıtlar yalnızca bu telefonda. Uygulama açıkken gönderilir ve sunucuya ulaşınca sayılırlar.",
+  "pendingEmpty": "Her şey gönderildi.",
+  "pendingSend": "Şimdi gönder",
+  "pendingWaiting": "{count} kayıt gönderilmeyi bekliyor ve henüz sayılmıyor.",
+  "pendingRefused": "{count} kayıt kabul edilmedi. Bakmak için dokun.",
+  "pendingState": "Gönderilmeyi bekliyor, henüz sayılmıyor",
+  "pendingDeadline": "Gönderilmeyi bekliyor. {date} gününe kadar bağlan, yoksa artık eklenemez.",
+  "pendingNotSent": "Kabul edilmedi.",
+  "pendingKept": "Bu telefona kaydedildi. Bağlantı olunca gönderilecek.",
+  "pendingSignOut": "{count} kayıt gönderilmedi. Çıkış yaparsan bu telefondan silinirler."
 }

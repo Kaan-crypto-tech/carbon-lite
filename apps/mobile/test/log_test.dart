@@ -229,32 +229,33 @@ void main() {
       expect(consumption.creates, hasLength(1));
     });
 
-    testWidgets('a lost answer keeps the form and a retry adds nothing twice', (
-      tester,
-    ) async {
+    testWidgets(
+      'a lost answer keeps the entry and sending adds nothing twice',
+      (tester) async {
+        final consumption = FakeConsumption()
+          ..failure = AppFailure.network
+          ..failAfterSaving = true;
+        await _openLog(tester, consumption);
+        await _fillApple(tester, '200');
+        await _tap(tester, _save);
+        // The next successful load sends it again.
+        expect(find.text('Food log'), findsOneWidget);
+        final [first, second] = consumption.creates;
+        expect(second.toJson().toString(), first.toJson().toString());
+        expect(consumption.entries, hasLength(1));
+        expect(find.text('Apple'), findsOneWidget);
+        expect(find.textContaining('waiting to be sent'), findsNothing);
+      },
+    );
+
+    testWidgets('a refused entry stays in the form; changed content is a new '
+        'operation on the same entry', (tester) async {
       final consumption = FakeConsumption()
-        ..failure = AppFailure.network
-        ..failAfterSaving = true;
+        ..failure = const AppFailure(FailureKind.validation);
       await _openLog(tester, consumption);
       await _fillApple(tester, '200');
       await _tap(tester, _save);
-      expect(find.textContaining('Could not reach the server'), findsOneWidget);
       expect(find.text('200'), findsOneWidget);
-
-      await _tap(tester, _save);
-      final [first, second] = consumption.creates;
-      expect(second.toJson().toString(), first.toJson().toString());
-      expect(consumption.entries, hasLength(1));
-      expect(find.text('Food log'), findsOneWidget);
-    });
-
-    testWidgets('changed content is a new operation on the same entry', (
-      tester,
-    ) async {
-      final consumption = FakeConsumption()..failure = AppFailure.network;
-      await _openLog(tester, consumption);
-      await _fillApple(tester, '200');
-      await _tap(tester, _save);
       await tester.enterText(_amountField, '300');
       await _tap(tester, _save);
       final [first, second] = consumption.creates;

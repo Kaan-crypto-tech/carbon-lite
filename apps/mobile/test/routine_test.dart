@@ -87,11 +87,9 @@ void main() {
       ..add('favourite', 'c', food: _apple())
       ..add('new', 'd', food: _apple(), weekdays: [1], createdAt: _today);
     List<String> ids(DateTime day, [FakeConsumption? log]) => [
-      for (final routine in suggestionsFor(
-        day,
-        routines.stored,
-        log?.entries ?? [],
-      ))
+      for (final routine in suggestionsFor(day, routines.stored, {
+        for (final entry in log?.entries ?? const []) ?entry.routineId,
+      }))
         routine.id,
     ];
     expect(ids(_today), ['monday', 'new']);
@@ -134,8 +132,8 @@ void main() {
       ..add('r1', 'Way to school', transport: _bus(4), weekdays: [1]);
     await _open(tester, consumption: consumption, routines: routines);
     await _tap(tester, _save);
-    expect(find.textContaining('Could not reach the server'), findsOneWidget);
-    await _tap(tester, _save);
+    // The waiting entry answers the suggestion and is sent again by itself.
+    expect(find.text('Usual for this day'), findsNothing);
     final [first, second] = consumption.creates;
     expect(second.id, first.id);
     expect(second.operationId, first.operationId);

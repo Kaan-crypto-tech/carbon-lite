@@ -50,6 +50,29 @@ class EntryTemplate {
     routineId: answers ? routine.id : null,
   );
 
+  static EntryTemplate? fromJson(Object? json) {
+    if (json is! Map<String, dynamic>) return null;
+    final provenance = api.EntryProvenance.fromJson(json['provenance']);
+    final food = api.FoodEntry.fromJson(json['food']);
+    final transport = api.RoutineTransport.fromJson(json['transport']);
+    if (provenance == null || (food == null) == (transport == null)) {
+      return null;
+    }
+    return EntryTemplate(
+      provenance: provenance,
+      food: food,
+      transport: transport,
+      routineId: json['routine_id'] as String?,
+    );
+  }
+
+  Map<String, Object?> toJson() => {
+    'provenance': provenance,
+    'food': food,
+    'transport': transport,
+    'routine_id': routineId,
+  };
+
   final api.EntryProvenance provenance;
   final api.FoodEntry? food;
   final api.RoutineTransport? transport;
@@ -57,6 +80,14 @@ class EntryTemplate {
 
   api.Category get category =>
       food != null ? api.Category.food : api.Category.transport;
+
+  /// The same content, as the answer to a routine's suggestion.
+  EntryTemplate answering(String? routineId) => EntryTemplate(
+    provenance: provenance,
+    food: food,
+    transport: transport,
+    routineId: routineId,
+  );
 
   /// The form that shows it.
   String get path => food != null ? '/log/food' : '/log/trip';

@@ -876,4 +876,63 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get routinesFailed => 'Rutinlerin yüklenemedi.';
+
+  @override
+  String offlineNotice(String time) {
+    return 'Bağlantı yok. Son güncelleme: $time';
+  }
+
+  @override
+  String get homeNotOnPhone =>
+      'Bağlantı yok ve bu günün toplamı telefonda bulunmuyor.';
+
+  @override
+  String get logNotOnPhone =>
+      'Bağlantı yok; bu gün için önceden gönderilmiş kayıtlar gösterilemiyor.';
+
+  @override
+  String get historyOffline => 'Daha eski kayıtlar için bağlantı gerekiyor.';
+
+  @override
+  String get pendingTitle => 'Gönderilmeyi bekleyenler';
+
+  @override
+  String get pendingHelp =>
+      'Bu kayıtlar yalnızca bu telefonda. Uygulama açıkken gönderilir ve sunucuya ulaşınca sayılırlar.';
+
+  @override
+  String get pendingEmpty => 'Her şey gönderildi.';
+
+  @override
+  String get pendingSend => 'Şimdi gönder';
+
+  @override
+  String pendingWaiting(int count) {
+    return '$count kayıt gönderilmeyi bekliyor ve henüz sayılmıyor.';
+  }
+
+  @override
+  String pendingRefused(int count) {
+    return '$count kayıt kabul edilmedi. Bakmak için dokun.';
+  }
+
+  @override
+  String get pendingState => 'Gönderilmeyi bekliyor, henüz sayılmıyor';
+
+  @override
+  String pendingDeadline(String date) {
+    return 'Gönderilmeyi bekliyor. $date gününe kadar bağlan, yoksa artık eklenemez.';
+  }
+
+  @override
+  String get pendingNotSent => 'Kabul edilmedi.';
+
+  @override
+  String get pendingKept =>
+      'Bu telefona kaydedildi. Bağlantı olunca gönderilecek.';
+
+  @override
+  String pendingSignOut(int count) {
+    return '$count kayıt gönderilmedi. Çıkış yaparsan bu telefondan silinirler.';
+  }
 }

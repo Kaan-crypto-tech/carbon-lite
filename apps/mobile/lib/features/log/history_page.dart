@@ -4,12 +4,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/failure_text.dart';
 import '../../core/failure.dart';
+import '../../core/storage/offline_cache.dart';
 import '../../l10n/app_localizations.dart';
 import 'day_widgets.dart';
 import 'history_providers.dart';
 import 'log_providers.dart';
 import 'log_rules.dart';
 import 'log_text.dart';
+import 'offline_widgets.dart';
 
 /// Every entry, however old, grouped by day. More load while scrolling.
 class HistoryPage extends ConsumerStatefulWidget {
@@ -54,6 +56,10 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
                     ),
                 ],
               ),
+            ),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16),
+              child: StaleNotice(CacheEntry.history),
             ),
             Expanded(
               child: error != null
@@ -152,7 +158,11 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
       child = const Center(child: CircularProgressIndicator());
     } else {
       child = Text(
-        history.entries.isEmpty ? l10n.historyEmpty : l10n.historyEnd,
+        history.offline
+            ? l10n.historyOffline
+            : history.entries.isEmpty
+            ? l10n.historyEmpty
+            : l10n.historyEnd,
         style: Theme.of(context).textTheme.bodySmall,
       );
     }
