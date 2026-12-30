@@ -83,6 +83,10 @@ The Log tab shows one day, from today back to seven days ago, with "Add food" an
 
 "Add trip" sits next to "Add food" on the Log tab, and both kinds of entry share the day list. The form asks for the mode, the date and the distance in km. For a car it also asks for the fuel, the fuel or energy use per 100 km ("I don't know" is allowed and leaves the trip uncalculated) and the number of people including the user; a new car trip starts from the car described in the habits survey and says so. Motorcycles ask for the riders. Walking and cycling explain that their counted result is zero because they burn no fuel, without claiming a zero life cycle. Not yet built: flights, savings compared with another mode, favourite routes and routines (P1-03b and later).
 
+### 6.2.1 Flights and comparison (P1-03b, 2026-12-30)
+
+For a plane, the trip form asks for two airports and the cabin class instead of a distance. Airports are searched by city, name or code; the form says that a connection is logged as separate flights and that condensation trails and similar effects are not included. Walking and cycling offer an optional "How would you have travelled otherwise?". The answer is shown as "City bus instead: …" with the note that it is hypothetical and not subtracted from the footprint; Home does not show it. A car is offered only if the survey describes one.
+
 ### 6.3 History v1 (P1-05, 2026-12-29)
 
 "History" on the Log tab lists every entry by day, newest first, with an All / Food / Transport filter; more entries load while scrolling. An entry older than seven days opens as plain text that explains why it can no longer change, with Delete as the only action. After a change the list keeps its place. Not yet built: showing earlier versions of a corrected entry, deleting many entries at once and offline history.

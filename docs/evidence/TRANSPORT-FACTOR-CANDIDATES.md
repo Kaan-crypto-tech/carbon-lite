@@ -83,6 +83,23 @@ Same source and licence. Combustion re-characterised to AR6 as above.
 - **Airports:** OurAirports publishes airport coordinates in the public domain. It has not yet been reviewed.
 - **The survey** asks only for the number of short and long flights a year, without distances. Turning counts into emissions needs a sourced typical distance, or the result stays uncomputable.
 
+### 5.1 Other cabin classes (added 2026-12-30)
+
+Same DESNZ sheets, "Without RF" columns.
+
+| kg CO₂e per passenger-km | Combustion, AR6 | Well-to-tank | Candidate | Used for |
+|---|---:|---:|---:|---|
+| Short-haul (to/from UK), business | 0.11156 | 0.03373 | 0.14529 | domestic, business |
+| International, not to/from UK, premium economy | 0.10321 | 0.02649 | 0.12970 | international, premium economy |
+| International, not to/from UK, business | 0.18707 | 0.04802 | 0.23509 | international, business |
+| International, not to/from UK, first | 0.25802 | 0.06623 | 0.32425 | international, first |
+
+DESNZ gives no premium economy or first class for short-haul flights, so the app offers neither on domestic flights.
+
+### 5.2 Airport list (reviewed 2026-12-30)
+
+OurAirports `airports.csv` and `regions.csv`, commit `3479c7afda9067aa0ffa82a490c6a79d376801e7` of [ourairports-data](https://github.com/davidmegginson/ourairports-data), public domain (Unlicense). 4,011 airports with scheduled service and an IATA code in 233 countries and territories, 51 of them in Türkiye; heliports and seaplane bases are left out. The list is maintained by volunteers, so errors are possible: one invented entry, "North Pole Santa Airport" (XXX), was found and removed. The great-circle distance uses a sphere of radius 6,371.0088 km; against an ellipsoid its error stays below about 0.6%, far smaller than the uncertainty of the factors.
+
 ## 6. Owner decisions (2026-12-28)
 
 1. Electric cars use the ETKB 2024 distribution-grid factor (0.462), labelled "combustion only, no upstream".
@@ -91,6 +108,8 @@ Same source and licence. Combustion re-characterised to AR6 as above.
 4. Bus, coach, taxi, motorcycle and ferry use the UK proxies, each shown with a limitation note on UK occupancy.
 5. Metro, tram, electric train and dolmuş stay uncomputable until Turkish data exist.
 6. Turkish domestic flights use the short-haul row, and distances come from an airport list (OurAirports, to be reviewed).
+7. (2026-12-30) International flights use the row "International, to/from non-UK", also for flights to and from the UK. Domestic flights of every country use the short-haul row.
+8. (2026-12-30) A walk or bicycle trip can be compared with a car, motorcycle, taxi or city bus. The car is the one described in the survey, with one person in it.
 
 These decisions choose the sources and methods. They do not approve the individual values, which still need section 7.
 
