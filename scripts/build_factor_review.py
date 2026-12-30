@@ -43,10 +43,15 @@ def ademe_rows(saved: Path) -> dict[str, dict]:
 
 parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
 parser.add_argument("--output", type=Path, required=True)
+parser.add_argument("--ademe", type=Path, help="A saved copy of the ADEME stage table (JSON).")
 parser.add_argument(
-    "--ademe", type=Path, required=True, help="A saved copy of the ADEME stage table (JSON)."
+    "--cabins",
+    action="store_true",
+    help="Only the four cabin class values added after the first form was sent.",
 )
 arguments = parser.parse_args()
+if arguments.ademe is None and not arguments.cabins:
+    parser.error("--ademe is required, except with --cabins")
 OUT = arguments.output
 
 TUBER = "https://hsgm.saglik.gov.tr/depo/birimler/saglikli-beslenme-ve-hareketli-hayat-db/Dokumanlar/Kitaplar/Turkiye-Beslenme-Rehberi-ingilizce.pdf"
@@ -57,14 +62,14 @@ ETKB = "https://enerji.gov.tr/evced-cevre-ve-iklim-elektrik-uretim-tuketim-emisy
 
 k = "Changement_climatique"
 P = ["Agriculture", "Transformation", "Emballage", "Transport", "Supermarché_et_distribution"]
-rows = ademe_rows(arguments.ademe)
+rows = {} if arguments.cabins else ademe_rows(arguments.ademe)
 doc = (REPO / "docs/evidence/FOOD-FACTOR-CANDIDATES.md").read_text(encoding="utf-8")
 food = []
 for line in doc.split("\n"):
     m = re.match(r"\| ([^|]+) \| (\S+) \| ([^|]+) \| ([0-9.]+) \|", line)
     if m and m.group(2) in rows:
         food.append((m.group(1).strip(), m.group(2), m.group(3).strip(), float(m.group(4))))
-if len(food) != 54:
+if len(food) != 54 and not arguments.cabins:
     raise SystemExit(f"Expected 54 food candidates in the evidence document, found {len(food)}")
 # The candidates must still equal the source: the sum of the five stages.
 for _, c, _, v in food:
@@ -147,6 +152,33 @@ text = [
     ("Tarih:", None),
     ("Not:", None),
 ]
+if arguments.cabins:
+    text = [
+        ("CarbonLite kontrol listesi: ek uçuş değerleri", "title"),
+        (
+            "Asıl listeye ek dört satır. Uygulamaya ekonomi dışındaki kabin sınıfları eklendi. İçindeki hiçbir değer henüz onaylı değildir.",
+            None,
+        ),
+        ("", None),
+        ("Adımlar", BOLD),
+        (
+            '1. İngiltere DESNZ sayfasını aç ve "full set" Excel dosyasını indir (asıl listedeki dosyanın aynısı): https://www.gov.uk/government/publications/greenhouse-gas-reporting-conversion-factors-2026 . Okul ağında açılmayabilir; evden dene.',
+            None,
+        ),
+        (
+            '2. "Ulaşım (DESNZ)" sayfasındaki her satır için ilk üç sayıyı "Business travel- air" sayfasından, WTT sayısını "WTT- business travel- air" sayfasından oku ve sarı hücrelere yaz. İlk sayfada "Without RF" başlıklı sütunları kullan.',
+            None,
+        ),
+        (
+            '3. "Sonuç" sütunu kendiliğinden dolar. "FARKLI" çıkarsa kaynağa bir kez daha bak; hâlâ farklıysa Not sütununa ne gördüğünü yaz.',
+            None,
+        ),
+        ("4. Aşağıya adını ve tarihi yaz, dosyayı kaydet ve proje sahibine geri ver.", None),
+        ("", None),
+        ("Ad soyad:", None),
+        ("Tarih:", None),
+        ("Not:", None),
+    ]
 for i, (t, f) in enumerate(text, 1):
     c = ws.cell(i, 1, t)
     c.alignment = WRAP
@@ -189,6 +221,8 @@ def link_to(s: Worksheet, row: int, column: int, url: str) -> None:
 
 
 def colour(s: Worksheet, col: str, last: int) -> None:
+    if last < 2:  # no rows below the header
+        return
     rng = f"{col}2:{col}{last}"
     s.conditional_formatting.add(
         rng,
@@ -384,6 +418,30 @@ tr = [
         0.01656,
     ),
 ]
+if arguments.cabins:
+    SHORT, OTHER = "Short-haul, to/from UK", "International, to/from non-UK"
+    tr = [
+        (
+            f"Uçuş, {turkish}, yolcu-km",
+            AIR,
+            f"Flights → {haul} → {cabin} → passenger.km (Without RF)",
+            *values,
+        )
+        for turkish, haul, cabin, *values in [
+            ("yurt içi, business", SHORT, "Business class", 0.11016, 0.00001, 0.00135, 0.03373),
+            (
+                "yurt dışı, premium ekonomi",
+                OTHER,
+                "Premium economy class",
+                0.10211,
+                0.00001,
+                0.00106,
+                0.02649,
+            ),
+            ("yurt dışı, business", OTHER, "Business class", 0.18507, 0.00002, 0.00192, 0.04802),
+            ("yurt dışı, first", OTHER, "First class", 0.25527, 0.00002, 0.00265, 0.06623),
+        ]
+    ]
 s = sheet(
     "Ulaşım (DESNZ)",
     [
@@ -497,6 +555,9 @@ for j, col in ((2, "B"), (3, "C"), (4, "D"), (5, "E")):
 s.cell(
     9, 1, "Bu sayfa kendiliğinden dolar. Başta hepsi 0 görünür; değerler girildikçe artar."
 ).alignment = WRAP
+if arguments.cabins:
+    for title in ("Özet", "Gıda", "Porsiyon", "Elektrik (ETKB)", "Genel sorular"):
+        del wb[title]
 ref.sheet_state = "veryHidden"
 wb.save(OUT)
 print(OUT)
