@@ -5,10 +5,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/failure_text.dart';
 import '../../core/failure.dart';
+import '../../core/storage/offline_cache.dart';
 import '../../l10n/app_localizations.dart';
 import '../log/day_widgets.dart';
 import '../log/log_providers.dart';
 import '../log/log_text.dart';
+import '../log/offline_widgets.dart';
 
 /// The estimated footprint of one day (DES-005): what the logged entries add
 /// up to, and what is missing from that number.
@@ -44,19 +46,23 @@ class HomeTab extends ConsumerWidget {
             ),
             const SizedBox(height: 8),
             DayBar(day: day),
+            const StaleNotice(CacheEntry.footprints),
+            const PendingNotice(),
             const SizedBox(height: 8),
             if (error != null) ...[
               ErrorBanner(error is AppFailure ? error : AppFailure.unknown),
               const SizedBox(height: 8),
               OutlinedButton(onPressed: retry, child: Text(l10n.retry)),
-            ] else if (footprint.value == null)
+            ] else if (!footprint.hasValue)
               const Center(child: CircularProgressIndicator())
+            else if (footprint.requireValue == null)
+              Text(l10n.homeNotOnPhone)
             else
-              _TotalCard(footprint.requireValue),
+              _TotalCard(footprint.requireValue!),
             const SizedBox(height: 16),
             const AddEntryButtons(),
             if (error == null && footprint.value != null)
-              ..._details(context, l10n, footprint.requireValue),
+              ..._details(context, l10n, footprint.requireValue!),
           ],
         ),
       ),

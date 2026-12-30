@@ -14,12 +14,14 @@ import 'entry_template.dart';
 import 'log_providers.dart';
 import 'log_rules.dart';
 import 'log_text.dart';
+import 'pending_queue.dart';
 
 /// Adds a trip, or corrects or deletes [entry] (METHODOLOGY.md, section 5).
 class TripEntryPage extends ConsumerStatefulWidget {
   const TripEntryPage({
     this.entry,
     this.template,
+    this.pending,
     this.templateOnly = false,
     super.key,
   });
@@ -28,6 +30,9 @@ class TripEntryPage extends ConsumerStatefulWidget {
 
   /// What a new entry starts with.
   final EntryTemplate? template;
+
+  /// An entry that has not reached the server.
+  final PendingEntry? pending;
 
   /// Returns an [EntryTemplate] instead of logging.
   final bool templateOnly;
@@ -60,6 +65,8 @@ class _TripEntryPageState extends ConsumerState<TripEntryPage>
     super.initState();
     if (widget.entry != null) {
       fill(widget.entry!);
+    } else if (widget.pending != null) {
+      resume(widget.pending!);
     } else if (widget.template != null) {
       startFrom(widget.template!);
     }

@@ -1,7 +1,9 @@
 import 'package:carbonlite_api/api.dart' as api;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/failure.dart';
 import '../../core/providers.dart';
+import '../../core/storage/offline_cache.dart';
 import 'survey_draft.dart';
 
 final surveyDraftStoreProvider = Provider<SurveyDraftStore>(
@@ -28,14 +30,26 @@ class SurveyStatusController extends AsyncNotifier<SurveyStatus?> {
       sessionProvider.selectAsync((session) => session?.userId),
     );
     if (userId == null) return null;
-    final current = await ref
-        .read(onboardingRepositoryProvider)
-        .getCurrentResponse();
-    return SurveyStatus(current);
+    final cache = ref.read(offlineCacheProvider);
+    final repository = ref.read(onboardingRepositoryProvider);
+    try {
+      final current = await repository.getCurrentResponse();
+      if (current != null) await cache.save(CacheEntry.survey, current);
+      return SurveyStatus(current);
+    } on AppFailure catch (failure) {
+      // Only an answered survey is kept, so this never skips an open one.
+      final copy = isConnectionFailure(failure)
+          ? await cache.read(CacheEntry.survey, api.SurveyResponse.fromJson)
+          : null;
+      if (copy == null) rethrow;
+      return SurveyStatus(copy.value);
+    }
   }
 
-  void submitted(api.SurveyResponse response) =>
-      state = AsyncData(SurveyStatus(response));
+  void submitted(api.SurveyResponse response) {
+    state = AsyncData(SurveyStatus(response));
+    ref.read(offlineCacheProvider).save(CacheEntry.survey, response);
+  }
 }
 
 final surveyStatusProvider =

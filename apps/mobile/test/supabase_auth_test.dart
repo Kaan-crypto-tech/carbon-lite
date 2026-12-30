@@ -69,6 +69,62 @@ void main() {
     );
   });
 
+  test('an expired session survives a start without a connection', () async {
+    final client = SupabaseClient(
+      'http://supabase.test',
+      'key',
+      httpClient: MockClient(
+        (_) async => throw http.ClientException('offline'),
+      ),
+      authOptions: const AuthClientOptions(
+        // As in the app. Without it an expired session ends at once.
+        autoRefreshToken: true,
+        authFlowType: AuthFlowType.implicit,
+      ),
+    );
+    addTearDown(client.dispose);
+    final repository = SupabaseAuthRepository(client);
+    String part(Object json) =>
+        base64Url.encode(utf8.encode(jsonEncode(json))).replaceAll('=', '');
+    final token = [
+      part({'alg': 'HS256', 'typ': 'JWT'}),
+      // Expired in 2020.
+      part({'sub': 'user-1', 'exp': 1577836800}),
+      'c3ludGhldGlj',
+    ].join('.');
+    final stored = jsonEncode({
+      'access_token': token,
+      'refresh_token': 'synthetic',
+      'token_type': 'bearer',
+      'expires_in': 3600,
+      'expires_at': 1577836800,
+      'user': {
+        'id': 'user-1',
+        'aud': 'authenticated',
+        'email': 'synthetic@example.test',
+        'app_metadata': <String, Object>{},
+        'user_metadata': <String, Object>{},
+        'created_at': '2020-01-01T00:00:00Z',
+      },
+    });
+    // The two steps of a start, as supabase_flutter takes them.
+    await client.auth.setInitialSession(stored);
+    final seen = <String?>[];
+    final subscription = repository.sessionChanges.listen(
+      (session) => seen.add(session?.userId),
+    );
+    addTearDown(subscription.cancel);
+    await expectLater(
+      client.auth.recoverSession(stored),
+      throwsA(isA<AuthRetryableFetchException>()),
+    );
+    await pumpEventQueue();
+    expect(client.auth.currentSession!.isExpired, isTrue);
+    expect(repository.currentSession?.userId, 'user-1');
+    expect(seen, isNotEmpty);
+    expect(seen, everyElement('user-1'));
+  });
+
   test('Google sign-in reports when it is not configured', () async {
     final repository = _repository(_error(500, 'unused'));
     expect(repository.googleAvailable, isFalse);

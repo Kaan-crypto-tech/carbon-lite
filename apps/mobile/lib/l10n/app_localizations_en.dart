@@ -904,4 +904,81 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get routinesFailed => 'Your routines could not be loaded.';
+
+  @override
+  String offlineNotice(String time) {
+    return 'No connection. Last updated: $time';
+  }
+
+  @override
+  String get homeNotOnPhone =>
+      'There is no connection, and this day\'s total is not on the phone.';
+
+  @override
+  String get logNotOnPhone =>
+      'There is no connection, so entries sent earlier for this day cannot be shown.';
+
+  @override
+  String get historyOffline => 'Older entries need a connection.';
+
+  @override
+  String get pendingTitle => 'Waiting to be sent';
+
+  @override
+  String get pendingHelp =>
+      'These entries are only on this phone. They are sent while the app is open and count once the server has them.';
+
+  @override
+  String get pendingEmpty => 'Everything has been sent.';
+
+  @override
+  String get pendingSend => 'Send now';
+
+  @override
+  String pendingWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries are',
+      one: '1 entry is',
+    );
+    return '$_temp0 waiting to be sent and not counted yet.';
+  }
+
+  @override
+  String pendingRefused(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries were',
+      one: '1 entry was',
+    );
+    return '$_temp0 not accepted. Tap to check.';
+  }
+
+  @override
+  String get pendingState => 'Waiting to be sent, not counted yet';
+
+  @override
+  String pendingDeadline(String date) {
+    return 'Waiting to be sent. Connect by $date, or it can no longer be added.';
+  }
+
+  @override
+  String get pendingNotSent => 'Not accepted.';
+
+  @override
+  String get pendingKept =>
+      'Saved on this phone. It will be sent when there is a connection.';
+
+  @override
+  String pendingSignOut(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries have',
+      one: '1 entry has',
+    );
+    return '$_temp0 not been sent. Signing out deletes them from this phone.';
+  }
 }

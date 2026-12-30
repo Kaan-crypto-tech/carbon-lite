@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/failure.dart';
 import '../../core/providers.dart';
+import '../../core/storage/offline_cache.dart';
 
 /// The pages loaded so far.
 class History {
@@ -11,6 +12,7 @@ class History {
     required this.nextCursor,
     this.loadingMore = false,
     this.moreFailure,
+    this.offline = false,
   });
 
   final List<api.ActivityResponse> entries;
@@ -19,6 +21,9 @@ class History {
   final String? nextCursor;
   final bool loadingMore;
   final AppFailure? moreFailure;
+
+  /// Only the newest entries, from the phone. There may be more.
+  final bool offline;
 }
 
 /// All entries of one category, or of every category for null.
@@ -47,9 +52,14 @@ class HistoryController extends AsyncNotifier<History> {
   }
 
   Future<History> _next(History current) async {
-    final page = await ref
-        .read(consumptionRepositoryProvider)
-        .history(category: category, cursor: current.nextCursor);
+    final (page, offline) = current.nextCursor == null
+        ? await _firstPage()
+        : (
+            await ref
+                .read(consumptionRepositoryProvider)
+                .history(category: category, cursor: current.nextCursor),
+            false,
+          );
     // An entry moved to an older day meanwhile may come a second time.
     final known = {for (final entry in current.entries) entry.id};
     return History(
@@ -58,8 +68,47 @@ class HistoryController extends AsyncNotifier<History> {
         for (final entry in page.items)
           if (!known.contains(entry.id)) entry,
       ],
-      nextCursor: page.nextCursor,
+      nextCursor: offline ? null : page.nextCursor,
+      offline: offline,
     );
+  }
+
+  /// The newest entries. Without a connection, those on the phone.
+  Future<(api.ActivityPage, bool offline)> _firstPage() async {
+    final repository = ref.read(consumptionRepositoryProvider);
+    final cache = ref.read(offlineCacheProvider);
+    final staleness = ref.read(stalenessProvider.notifier);
+    if (category == null) {
+      final page = await cache.load(
+        CacheEntry.history,
+        repository.history,
+        api.ActivityPage.fromJson,
+      );
+      final savedAt = ref.read(stalenessProvider)[CacheEntry.history];
+      return (page, savedAt != null);
+    }
+    try {
+      final page = await repository.history(category: category);
+      staleness.set(CacheEntry.history, null);
+      return (page, false);
+    } on AppFailure catch (failure) {
+      // One copy serves every filter.
+      final copy = isConnectionFailure(failure)
+          ? await cache.read(CacheEntry.history, api.ActivityPage.fromJson)
+          : null;
+      if (copy == null) rethrow;
+      staleness.set(CacheEntry.history, copy.savedAt);
+      return (
+        api.ActivityPage(
+          items: [
+            for (final entry in copy.value.items)
+              if (entry.category == category) entry,
+          ],
+          nextCursor: null,
+        ),
+        true,
+      );
+    }
   }
 
   Future<void> loadMore() async {

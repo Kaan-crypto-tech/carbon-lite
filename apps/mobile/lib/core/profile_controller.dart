@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'api/patches.dart';
 import 'failure.dart';
 import 'providers.dart';
+import 'storage/offline_cache.dart';
 
 /// Whether the required profile fields have been saved at least once.
 bool isProfileComplete(api.ProfileResponse p) =>
@@ -30,8 +31,17 @@ class ProfileController extends AsyncNotifier<ProfileState?> {
 
   Future<ProfileState> _load() async {
     final repository = ref.read(accountRepositoryProvider);
-    final profile = await repository.getProfile();
-    final preferences = await repository.getPreferences();
+    final cache = ref.read(offlineCacheProvider);
+    final profile = await cache.load(
+      CacheEntry.profile,
+      repository.getProfile,
+      api.ProfileResponse.fromJson,
+    );
+    final preferences = await cache.load(
+      CacheEntry.preferences,
+      repository.getPreferences,
+      api.PreferencesResponse.fromJson,
+    );
     return (profile: profile, preferences: preferences);
   }
 
@@ -62,7 +72,11 @@ class ProfileController extends AsyncNotifier<ProfileState?> {
     final current = state.value;
     if (current == null) throw AppFailure.unknown;
     try {
-      state = AsyncData(await action(current));
+      final saved = await action(current);
+      state = AsyncData(saved);
+      final cache = ref.read(offlineCacheProvider);
+      await cache.save(CacheEntry.profile, saved.profile);
+      await cache.save(CacheEntry.preferences, saved.preferences);
     } on AppFailure catch (failure) {
       if (failure.kind == FailureKind.conflict) {
         // Show the latest stored copy so the user can retry on top of it.

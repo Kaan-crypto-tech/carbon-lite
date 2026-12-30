@@ -1636,6 +1636,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your routines could not be loaded.'**
   String get routinesFailed;
+
+  /// No description provided for @offlineNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. Last updated: {time}'**
+  String offlineNotice(String time);
+
+  /// No description provided for @homeNotOnPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no connection, and this day\'s total is not on the phone.'**
+  String get homeNotOnPhone;
+
+  /// No description provided for @logNotOnPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no connection, so entries sent earlier for this day cannot be shown.'**
+  String get logNotOnPhone;
+
+  /// No description provided for @historyOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Older entries need a connection.'**
+  String get historyOffline;
+
+  /// No description provided for @pendingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting to be sent'**
+  String get pendingTitle;
+
+  /// No description provided for @pendingHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'These entries are only on this phone. They are sent while the app is open and count once the server has them.'**
+  String get pendingHelp;
+
+  /// No description provided for @pendingEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything has been sent.'**
+  String get pendingEmpty;
+
+  /// No description provided for @pendingSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send now'**
+  String get pendingSend;
+
+  /// No description provided for @pendingWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 entry is} other{{count} entries are}} waiting to be sent and not counted yet.'**
+  String pendingWaiting(int count);
+
+  /// No description provided for @pendingRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 entry was} other{{count} entries were}} not accepted. Tap to check.'**
+  String pendingRefused(int count);
+
+  /// No description provided for @pendingState.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting to be sent, not counted yet'**
+  String get pendingState;
+
+  /// No description provided for @pendingDeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting to be sent. Connect by {date}, or it can no longer be added.'**
+  String pendingDeadline(String date);
+
+  /// No description provided for @pendingNotSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Not accepted.'**
+  String get pendingNotSent;
+
+  /// No description provided for @pendingKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved on this phone. It will be sent when there is a connection.'**
+  String get pendingKept;
+
+  /// No description provided for @pendingSignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 entry has} other{{count} entries have}} not been sent. Signing out deletes them from this phone.'**
+  String pendingSignOut(int count);
 }
 
 class _AppLocalizationsDelegate

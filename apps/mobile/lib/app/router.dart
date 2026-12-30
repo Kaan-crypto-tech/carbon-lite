@@ -15,6 +15,8 @@ import '../features/log/entry_template.dart';
 import '../features/log/food_entry_page.dart';
 import '../features/log/history_page.dart';
 import '../features/log/log_tab.dart';
+import '../features/log/pending_page.dart';
+import '../features/log/pending_queue.dart';
 import '../features/log/routine_page.dart';
 import '../features/log/routines_page.dart';
 import '../features/log/trip_entry_page.dart';
@@ -121,15 +123,18 @@ final routerProvider = Provider<GoRouter>((ref) {
         // A stored entry is corrected; a template starts a new one.
         builder: (_, state) => switch (state.extra) {
           final api.ActivityResponse entry => FoodEntryPage(entry: entry),
+          final PendingEntry pending => FoodEntryPage(pending: pending),
           final EntryTemplate template => FoodEntryPage(template: template),
           _ => const FoodEntryPage(),
         },
       ),
+      GoRoute(path: '/log/pending', builder: (_, _) => const PendingPage()),
       GoRoute(path: '/log/history', builder: (_, _) => const HistoryPage()),
       GoRoute(
         path: '/log/trip',
         builder: (_, state) => switch (state.extra) {
           final api.ActivityResponse entry => TripEntryPage(entry: entry),
+          final PendingEntry pending => TripEntryPage(pending: pending),
           final EntryTemplate template => TripEntryPage(template: template),
           _ => const TripEntryPage(),
         },

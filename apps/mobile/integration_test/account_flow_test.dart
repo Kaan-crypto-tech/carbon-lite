@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:carbonlite/l10n/app_localizations.dart';
 import 'package:carbonlite/main.dart' as app;
@@ -6,11 +7,26 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show Supabase;
 
 /// Runs on a phone against the real local API, Auth and test mailbox, with a
 /// new synthetic account that the test deletes at the end.
 /// Start it with: scripts/run_mobile_dev.sh --test
 const _mailbox = 'http://127.0.0.1:54324/api/v1';
+
+/// Refuses every new connection while [down], as a phone without internet.
+class _Connection extends HttpOverrides {
+  bool down = false;
+
+  @override
+  HttpClient createHttpClient(SecurityContext? context) =>
+      super.createHttpClient(context)
+        // Every request needs a new connection, which can then be refused.
+        ..idleTimeout = Duration.zero
+        ..connectionFactory = (uri, proxyHost, proxyPort) => down
+            ? throw const SocketException('synthetic: no connection')
+            : Socket.startConnect(uri.host, uri.port);
+}
 
 /// Waits for a widget. pumpAndSettle cannot be used while progress is shown.
 Future<void> _waitFor(WidgetTester tester, Finder finder) async {
@@ -177,13 +193,16 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets(
-    'sign up, set up, survey, sign out, sign in, log food, trips and a flight, use a routine, home total, history, delete',
+    'sign up, set up, survey, sign out, sign in, log food, trips and a flight, use a routine, home total, history, offline, delete',
     (tester) async {
       final email =
           'synthetic-${DateTime.now().millisecondsSinceEpoch}@example.test';
       const password = 'synthetic-only-1';
       final mainList = find.byType(Scrollable).first;
 
+      final connection = _Connection();
+      HttpOverrides.global = connection;
+      addTearDown(() => HttpOverrides.global = null);
       await app.main();
       await _waitFor(tester, find.byType(Scaffold));
       await _waitFor(tester, find.byType(FilledButton));
@@ -355,6 +374,33 @@ void main() {
       await _tap(tester, find.byType(BackButton));
       await _tap(tester, find.text('Home'));
       await _waitFor(tester, find.text('No total yet'));
+
+      // Offline: an entry is kept on the phone and survives a new start of
+      // the app, which reads the session and the last answers from there.
+      connection.down = true;
+      await _tap(tester, find.text('Log'));
+      await _logApple(tester, meal: 'Dinner', grams: '90');
+      await _waitFor(tester, find.textContaining('Apple · 90 g · Dinner'));
+      await tester.pumpWidget(const SizedBox());
+      await Supabase.instance.dispose();
+      await app.main();
+      await _waitFor(tester, find.text('Your footprint overview'));
+      await _waitFor(tester, find.textContaining('No connection'));
+      await _waitFor(tester, find.textContaining('1 entry is waiting'));
+      await _tap(tester, find.text('Log'));
+      await _waitFor(tester, find.textContaining('Apple · 90 g · Dinner'));
+
+      connection.down = false;
+      await _tap(tester, find.textContaining('1 entry is waiting'));
+      await _tap(tester, find.text('Send now'));
+      await _waitFor(tester, find.text('Everything has been sent.'));
+      await _tap(tester, find.byType(BackButton));
+      await _waitGone(tester, find.textContaining('No connection'));
+      await tester.scrollUntilVisible(
+        find.textContaining('90 g · Dinner'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
 
       await _tap(tester, find.text('Profile'));
       await _waitFor(tester, find.text(email));

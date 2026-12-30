@@ -21,8 +21,8 @@ abstract class ConsumptionRepository {
   /// of the page before, with the same [category].
   Future<api.ActivityPage> history({api.Category? category, String? cursor});
 
-  /// The estimated total of one day.
-  Future<api.DayFootprint> footprint(DateTime day);
+  /// The estimated totals from [start] up to, but not including, [end].
+  Future<List<api.DayFootprint>> footprints(DateTime start, DateTime end);
 
   Future<api.ActivityResponse> create(api.ActivityCreate request);
 
@@ -75,15 +75,15 @@ class ApiConsumptionRepository implements ConsumptionRepository {
       );
 
   @override
-  Future<api.DayFootprint> footprint(DateTime day) async {
-    assert(day.isUtc, 'days are midnight UTC');
+  Future<List<api.DayFootprint>> footprints(
+    DateTime start,
+    DateTime end,
+  ) async {
+    assert(start.isUtc && end.isUtc, 'days are midnight UTC');
     final result = await _gateway.call(
-      () => _gateway.footprints.listFootprints(
-        day,
-        day.add(const Duration(days: 1)),
-      ),
+      () => _gateway.footprints.listFootprints(start, end),
     );
-    return result.items.single;
+    return result.items;
   }
 
   @override

@@ -77,7 +77,7 @@ Handle invalid input with a clear actionable message; unusual but plausible data
 
 ### 6.1 Food logging v1 (P1-02, 2026-12-21)
 
-The Log tab shows one day, from today back to seven days ago, with "Add food" and that day's entries. The form asks for food (searchable, by survey group), date, meal or whole day, and grams or portions. Portions appear only for foods with a sourced size; the form says whether to weigh the food raw, cooked or as sold. Amounts in portions start as "estimate". Amounts above 1,500 g or 5 portions are confirmed first; these two limits are provisional. Without a result the app says why and never shows zero. After a connection failure the form stays filled and "Save" repeats the same request safely. A change made elsewhere is loaded, not overwritten. If a whole-day total and a meal would count a food twice, the app offers to open the existing entry. Not yet built: favourites, routines, repeating an entry, the offline queue, purchase context and weekly food waste.
+The Log tab shows one day, from today back to seven days ago, with "Add food" and that day's entries. The form asks for food (searchable, by survey group), date, meal or whole day, and grams or portions. Portions appear only for foods with a sourced size; the form says whether to weigh the food raw, cooked or as sold. Amounts in portions start as "estimate". Amounts above 1,500 g or 5 portions are confirmed first; these two limits are provisional. Without a result the app says why and never shows zero. After a connection failure the entry is kept on the phone (section 6.5). A change made elsewhere is loaded, not overwritten. If a whole-day total and a meal would count a food twice, the app offers to open the existing entry. Not yet built: purchase context and weekly food waste.
 
 ### 6.2 Trip logging v1 (P1-03, 2026-12-28)
 
@@ -89,11 +89,15 @@ For a plane, the trip form asks for two airports and the cabin class instead of 
 
 ### 6.3 History v1 (P1-05, 2026-12-29)
 
-"History" on the Log tab lists every entry by day, newest first, with an All / Food / Transport filter; more entries load while scrolling. An entry older than seven days opens as plain text that explains why it can no longer change, with Delete as the only action. After a change the list keeps its place. Not yet built: showing earlier versions of a corrected entry, deleting many entries at once and offline history.
+"History" on the Log tab lists every entry by day, newest first, with an All / Food / Transport filter; more entries load while scrolling. An entry older than seven days opens as plain text that explains why it can no longer change, with Delete as the only action. After a change the list keeps its place. Not yet built: showing earlier versions of a corrected entry and deleting many entries at once.
 
 ### 6.4 Favourites and routines v1 (2026-12-30)
 
 An entry can be repeated or saved as a favourite; both open a filled form or a name dialog and log nothing by themselves. The star on the Log tab lists favourites; a tap opens the filled form, the pencil edits name, content and days. A favourite with weekdays is a routine: on those days the Log tab shows it under "Usual for this day" with Save and Edit, and says that it is not logged and not counted yet. An answered routine is not suggested again that day. Confirming keeps the "estimate" mark. After an error, forms scroll up to the message. Not yet built: reminders for routines, suggesting routines from past entries, and favourites with several foods.
+
+### 6.5 Offline use v1 (2026-12-30)
+
+Without a connection the app opens with the last answers of the server; Home, Log and History each say "No connection. Last updated: …". A day the phone knows nothing about is said to be unavailable, never shown as empty. A new entry or a confirmed routine is kept on the phone as "Waiting to be sent, not counted yet"; Home and Log show how many wait and lead to the list with "Send now". Waiting entries can be corrected and deleted. A refused entry stays with its reason until the user corrects or deletes it. From three days before the seven-day limit the app names the last day to connect. Signing out with waiting entries asks first. A connection is needed to change entries the server has, to edit favourites, to search airports and to see older history. Entries are sent only while the app is open.
 
 ## 7. Estimated inputs and result transparency (DES-008)
 

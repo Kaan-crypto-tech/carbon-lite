@@ -446,5 +446,55 @@
   "suggestionTitle": "Usual for this day",
   "suggestionHelp": "Not logged yet and not counted.",
   "suggestionEdit": "Edit",
-  "routinesFailed": "Your routines could not be loaded."
+  "routinesFailed": "Your routines could not be loaded.",
+  "offlineNotice": "No connection. Last updated: {time}",
+  "@offlineNotice": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNotOnPhone": "There is no connection, and this day's total is not on the phone.",
+  "logNotOnPhone": "There is no connection, so entries sent earlier for this day cannot be shown.",
+  "historyOffline": "Older entries need a connection.",
+  "pendingTitle": "Waiting to be sent",
+  "pendingHelp": "These entries are only on this phone. They are sent while the app is open and count once the server has them.",
+  "pendingEmpty": "Everything has been sent.",
+  "pendingSend": "Send now",
+  "pendingWaiting": "{count, plural, one{1 entry is} other{{count} entries are}} waiting to be sent and not counted yet.",
+  "@pendingWaiting": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pendingRefused": "{count, plural, one{1 entry was} other{{count} entries were}} not accepted. Tap to check.",
+  "@pendingRefused": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pendingState": "Waiting to be sent, not counted yet",
+  "pendingDeadline": "Waiting to be sent. Connect by {date}, or it can no longer be added.",
+  "@pendingDeadline": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "pendingNotSent": "Not accepted.",
+  "pendingKept": "Saved on this phone. It will be sent when there is a connection.",
+  "pendingSignOut": "{count, plural, one{1 entry has} other{{count} entries have}} not been sent. Signing out deletes them from this phone.",
+  "@pendingSignOut": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

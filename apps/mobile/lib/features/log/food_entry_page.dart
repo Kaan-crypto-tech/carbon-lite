@@ -12,12 +12,14 @@ import 'food_picker_page.dart';
 import 'log_providers.dart';
 import 'log_rules.dart';
 import 'log_text.dart';
+import 'pending_queue.dart';
 
 /// Adds a food entry, or corrects or deletes [entry].
 class FoodEntryPage extends ConsumerStatefulWidget {
   const FoodEntryPage({
     this.entry,
     this.template,
+    this.pending,
     this.templateOnly = false,
     super.key,
   });
@@ -26,6 +28,9 @@ class FoodEntryPage extends ConsumerStatefulWidget {
 
   /// What a new entry starts with.
   final EntryTemplate? template;
+
+  /// An entry that has not reached the server.
+  final PendingEntry? pending;
 
   /// Returns an [EntryTemplate] instead of logging.
   final bool templateOnly;
@@ -48,6 +53,8 @@ class _FoodEntryPageState extends ConsumerState<FoodEntryPage>
     super.initState();
     if (widget.entry != null) {
       fill(widget.entry!);
+    } else if (widget.pending != null) {
+      resume(widget.pending!);
     } else if (widget.template != null) {
       startFrom(widget.template!);
     }

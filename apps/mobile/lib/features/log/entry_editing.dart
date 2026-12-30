@@ -14,12 +14,16 @@ import 'entry_template.dart';
 import 'log_providers.dart';
 import 'log_rules.dart';
 import 'log_text.dart';
+import 'pending_queue.dart';
 
 /// Saving, retrying, correcting and deleting one entry, shared by the food
 /// and trip forms. Each change keeps the form filled when it fails.
 mixin EntryEditing<W extends ConsumerStatefulWidget> on ConsumerState<W> {
   /// The stored entry, or null for a new one.
   api.ActivityResponse? entry;
+
+  /// An entry that is still on the phone, or null.
+  PendingEntry? pending;
   late DateTime day = ref.read(selectedDayProvider);
   final _newId = newUuid();
 
@@ -44,6 +48,13 @@ mixin EntryEditing<W extends ConsumerStatefulWidget> on ConsumerState<W> {
     entry = stored;
     day = dayOf(stored.localDate);
     apply(EntryTemplate.fromEntry(stored));
+  }
+
+  /// Continues an entry that has not reached the server.
+  void resume(PendingEntry waiting) {
+    pending = waiting;
+    day = waiting.day;
+    startFrom(waiting.template);
   }
 
   /// Starts a new entry from a favourite, a routine or an earlier entry.
@@ -106,48 +117,53 @@ mixin EntryEditing<W extends ConsumerStatefulWidget> on ConsumerState<W> {
     await _log(template, content);
   }
 
-  Future<void> _log(EntryTemplate template, List<Object?> content) => run(
-    () async {
-      final timezone = await entryTimezone(ref);
-      final provenance = template.provenance;
-      final food = template.food;
-      final transport = template.transportEntry;
-      final current = entry;
-      final operationId = _operationFor(
-        [current?.revision, day, timezone, provenance, ...content].join('|'),
-      );
-      if (current == null) {
-        await repository.create(
-          api.ActivityCreate(
-            id: _newId,
-            operationId: operationId,
-            category: food != null ? api.Category.food : api.Category.transport,
-            localDate: day,
-            timezone: timezone,
-            provenance: provenance,
-            food: food,
-            transport: transport,
-            routineId: _routineId,
-          ),
+  Future<void> _log(EntryTemplate template, List<Object?> content) =>
+      run(() async {
+        final messenger = ScaffoldMessenger.of(context);
+        final kept = AppLocalizations.of(context).pendingKept;
+        final timezone = await entryTimezone(ref);
+        final current = entry;
+        final operationId = _operationFor(
+          [
+            current?.revision,
+            day,
+            timezone,
+            template.provenance,
+            ...content,
+          ].join('|'),
         );
-      } else {
-        await repository.update(
-          current.id,
-          api.ActivityUpdate(
+        if (current == null) {
+          final next = PendingEntry(
+            id: pending?.id ?? _newId,
             operationId: operationId,
-            expectedRevision: current.revision,
-            localDate: day,
+            day: day,
             timezone: timezone,
-            provenance: provenance,
-            food: food,
-            transport: transport,
-          ),
-        );
-      }
-      // Show the day the entry went to.
-      ref.read(selectedDayProvider.notifier).select(day);
-    },
-  );
+            // On another day it no longer answers the routine of its first day.
+            template: template.answering(
+              pending != null && pending!.day != day ? null : _routineId,
+            ),
+          );
+          final confirmed = await logOrKeep(ref, next);
+          if (!confirmed) {
+            messenger.showSnackBar(SnackBar(content: Text(kept)));
+          }
+        } else {
+          await repository.update(
+            current.id,
+            api.ActivityUpdate(
+              operationId: operationId,
+              expectedRevision: current.revision,
+              localDate: day,
+              timezone: timezone,
+              provenance: template.provenance,
+              food: template.food,
+              transport: template.transportEntry,
+            ),
+          );
+        }
+        // Show the day the entry went to.
+        ref.read(selectedDayProvider.notifier).select(day);
+      });
 
   Future<void> deleteEntry() async {
     final l10n = AppLocalizations.of(context);
@@ -157,6 +173,13 @@ mixin EntryEditing<W extends ConsumerStatefulWidget> on ConsumerState<W> {
       l10n.delete,
     );
     if (!sure || !mounted) return;
+    final waiting = pending;
+    if (waiting != null) {
+      await run(
+        () => ref.read(pendingQueueProvider.notifier).remove(waiting.id),
+      );
+      return;
+    }
     final current = entry!;
     await run(
       () => repository.delete(
@@ -222,6 +245,8 @@ mixin EntryEditing<W extends ConsumerStatefulWidget> on ConsumerState<W> {
           failure = const AppFailure(FailureKind.notFound);
         } else {
           fill(existing);
+          // The waiting entry stays in its list; this form left it.
+          pending = null;
           failure = null;
           _attempt = null;
         }
@@ -328,7 +353,8 @@ mixin EntryEditing<W extends ConsumerStatefulWidget> on ConsumerState<W> {
       busy: busy,
       onPressed: save,
     ),
-    if (entry != null) ...[..._reuseButtons(), _deleteButton()],
+    if (entry != null) ..._reuseButtons(),
+    if (entry != null || pending != null) _deleteButton(),
   ];
 
   /// Repeat starts a new entry; the stored one stays as it is.
