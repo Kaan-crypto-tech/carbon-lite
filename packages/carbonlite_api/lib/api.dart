@@ -39,6 +39,7 @@ part 'api/profile_api.dart';
 
 part 'model/activity_create.dart';
 part 'model/activity_list.dart';
+part 'model/activity_page.dart';
 part 'model/activity_response.dart';
 part 'model/activity_update.dart';
 part 'model/age_band.dart';

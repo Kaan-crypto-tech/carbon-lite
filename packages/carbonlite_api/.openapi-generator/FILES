@@ -23,6 +23,7 @@ lib/auth/http_bearer_auth.dart
 lib/auth/oauth.dart
 lib/model/activity_create.dart
 lib/model/activity_list.dart
+lib/model/activity_page.dart
 lib/model/activity_response.dart
 lib/model/activity_update.dart
 lib/model/age_band.dart

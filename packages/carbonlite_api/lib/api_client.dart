@@ -187,6 +187,8 @@ class ApiClient {
           return ActivityCreate.fromJson(value);
         case 'ActivityList':
           return ActivityList.fromJson(value);
+        case 'ActivityPage':
+          return ActivityPage.fromJson(value);
         case 'ActivityResponse':
           return ActivityResponse.fromJson(value);
         case 'ActivityUpdate':

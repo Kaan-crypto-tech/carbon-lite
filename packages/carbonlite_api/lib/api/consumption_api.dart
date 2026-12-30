@@ -200,6 +200,81 @@ class ConsumptionApi {
     return null;
   }
 
+  /// List History
+  ///
+  /// All of the user's entries, however old, newest day first.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [Category] category:
+  ///
+  /// * [String] cursor:
+  ///
+  /// * [int] limit:
+  Future<Response> listHistoryWithHttpInfo({ Category? category, String? cursor, int? limit, Future<void>? abortTrigger, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/consumption/history';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    if (category != null) {
+      queryParams.addAll(_queryParams('', 'category', category));
+    }
+    if (cursor != null) {
+      queryParams.addAll(_queryParams('', 'cursor', cursor));
+    }
+    if (limit != null) {
+      queryParams.addAll(_queryParams('', 'limit', limit));
+    }
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+      abortTrigger: abortTrigger,
+    );
+  }
+
+  /// List History
+  ///
+  /// All of the user's entries, however old, newest day first.
+  ///
+  /// Parameters:
+  ///
+  /// * [Category] category:
+  ///
+  /// * [String] cursor:
+  ///
+  /// * [int] limit:
+  Future<ActivityPage?> listHistory({ Category? category, String? cursor, int? limit, Future<void>? abortTrigger, }) async {
+    final response = await listHistoryWithHttpInfo(category: category, cursor: cursor, limit: limit, abortTrigger: abortTrigger,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ActivityPage',) as ActivityPage;
+    
+    }
+    return null;
+  }
+
   /// Update Activity
   ///
   /// Correct an entry of the last seven days and calculate it again.

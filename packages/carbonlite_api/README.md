@@ -72,6 +72,7 @@ Class | Method | HTTP request | Description
 *ConsumptionApi* | [**createActivity**](doc//ConsumptionApi.md#createactivity) | **POST** /v1/consumption | Create Activity
 *ConsumptionApi* | [**deleteActivity**](doc//ConsumptionApi.md#deleteactivity) | **DELETE** /v1/consumption/{activity_id} | Delete Activity
 *ConsumptionApi* | [**listActivities**](doc//ConsumptionApi.md#listactivities) | **GET** /v1/consumption | List Activities
+*ConsumptionApi* | [**listHistory**](doc//ConsumptionApi.md#listhistory) | **GET** /v1/consumption/history | List History
 *ConsumptionApi* | [**updateActivity**](doc//ConsumptionApi.md#updateactivity) | **PATCH** /v1/consumption/{activity_id} | Update Activity
 *DeletionApi* | [**requestDeletion**](doc//DeletionApi.md#requestdeletion) | **POST** /v1/deletion-requests | Request Deletion
 *FootprintsApi* | [**listFootprints**](doc//FootprintsApi.md#listfootprints) | **GET** /v1/footprints | List Footprints
@@ -90,6 +91,7 @@ Class | Method | HTTP request | Description
 
  - [ActivityCreate](doc//ActivityCreate.md)
  - [ActivityList](doc//ActivityList.md)
+ - [ActivityPage](doc//ActivityPage.md)
  - [ActivityResponse](doc//ActivityResponse.md)
  - [ActivityUpdate](doc//ActivityUpdate.md)
  - [AgeBand](doc//AgeBand.md)
