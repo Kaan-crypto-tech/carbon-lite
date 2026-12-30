@@ -295,6 +295,16 @@ class ApiClient {
           return ResponseSubmission.fromJson(value);
         case 'ResultStatus':
           return ResultStatusTypeTransformer().decode(value);
+        case 'RoutineCreate':
+          return RoutineCreate.fromJson(value);
+        case 'RoutineList':
+          return RoutineList.fromJson(value);
+        case 'RoutineResponse':
+          return RoutineResponse.fromJson(value);
+        case 'RoutineTransport':
+          return RoutineTransport.fromJson(value);
+        case 'RoutineUpdate':
+          return RoutineUpdate.fromJson(value);
         case 'Section':
           return Section.fromJson(value);
         case 'SourceReference':
