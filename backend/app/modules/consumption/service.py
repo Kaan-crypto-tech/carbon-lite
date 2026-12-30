@@ -10,7 +10,7 @@ from app.core.database import Connection
 from app.core.errors import AppError
 from app.modules.carbon.calculation import METHOD_VERSION, calculate
 from app.modules.consumption import food, repository, transport
-from app.modules.consumption.common import decimal, invalid
+from app.modules.consumption.common import Outcome, decimal, invalid
 from app.modules.consumption.cursor import decode_cursor, encode_cursor
 from app.modules.consumption.rules import DateProblem, date_problem
 from app.modules.consumption.schemas import (
@@ -20,15 +20,19 @@ from app.modules.consumption.schemas import (
     ActivityPage,
     ActivityResponse,
     ActivityUpdate,
+    AlternativeResponse,
     CalculationMethod,
     Category,
+    Comparison,
     EstimatedResult,
     FactorReference,
+    FlightResponse,
     FoodEntryResponse,
     ResultStatus,
     TransportEntryResponse,
     UncomputableReason,
 )
+from app.modules.science.airports import airport
 from app.modules.science.service import ActiveFactors, active_factors
 
 MAXIMUM_PERIOD_DAYS = 31
@@ -85,19 +89,39 @@ async def _calculate(connection: Connection, row: dict[str, Any], active: Active
         "provenance": row["provenance"],
         "factor_version_id": None,
         "kg_co2e": None,
-        "uncomputable": outcome.uncomputable,
+        "uncomputable": None,
         "method": outcome.method,
     }
     if outcome.method is CalculationMethod.NO_OPERATIONAL_EMISSIONS:
         values["kg_co2e"] = Decimal(0)
-    elif outcome.component is not None:
-        result = calculate(outcome.component, active.factors)
-        if result.kg_co2e is None:
-            values["uncomputable"] = UncomputableReason.MISSING_FACTOR
-        else:
-            values["kg_co2e"] = decimal(result.kg_co2e)
-            values["factor_version_id"] = active.version_ids[outcome.component.factor_key]
-    await repository.save_result(connection, values)
+    else:
+        values |= _estimate(outcome, active)
+    other = (
+        await transport.scenario(connection, row, key)
+        if row["category"] == Category.TRANSPORT
+        else None
+    )
+    scenario = (
+        {"alternative": row["alternative"]} | _estimate(other, active)
+        if other is not None
+        else None
+    )
+    await repository.save_result(connection, values, scenario)
+
+
+def _estimate(outcome: Outcome, active: ActiveFactors) -> dict[str, Any]:
+    """Emissions with their factor, or the reason why there are none."""
+    unknown: dict[str, Any] = {"kg_co2e": None, "factor_version_id": None}
+    if outcome.component is None:
+        return unknown | {"uncomputable": outcome.uncomputable}
+    result = calculate(outcome.component, active.factors)
+    if result.kg_co2e is None:
+        return unknown | {"uncomputable": UncomputableReason.MISSING_FACTOR}
+    return {
+        "kg_co2e": decimal(result.kg_co2e),
+        "factor_version_id": active.version_ids[outcome.component.factor_key],
+        "uncomputable": None,
+    }
 
 
 async def _values(
@@ -114,6 +138,29 @@ async def _values(
         return values | await food.values(connection, request.food)
     assert request.transport is not None  # noqa: S101 - guaranteed by the schema
     return values | await transport.values(connection, request.transport)
+
+
+def _factor(row: dict[str, Any], prefix: str = "") -> FactorReference:
+    return FactorReference(
+        key=row[f"{prefix}factor_key"],
+        version=row[f"{prefix}factor_version"],
+        source=row[f"{prefix}source"],
+        geography=row[f"{prefix}geography"],
+        reference_year=row[f"{prefix}reference_year"],
+        limitations=row[f"{prefix}limitations"],
+    )
+
+
+def _comparison(row: dict[str, Any]) -> Comparison | None:
+    if row["alternative_run_id"] is None:
+        return None
+    calculated = row["alternative_kg_co2e"] is not None
+    return Comparison(
+        status=ResultStatus.CALCULATED if calculated else ResultStatus.UNCOMPUTABLE,
+        kg_co2e=row["alternative_kg_co2e"],
+        reason=row["alternative_uncomputable"],
+        factor=_factor(row, "alternative_") if calculated else None,
+    )
 
 
 def _response(row: dict[str, Any]) -> ActivityResponse:
@@ -140,6 +187,20 @@ def _response(row: dict[str, Any]) -> ActivityResponse:
             fuel=row["fuel"],
             consumption=row["consumption"],
             occupants=row["occupants"],
+            flight=FlightResponse(
+                origin=airport(row, "origin_"),
+                destination=airport(row, "destination_"),
+                cabin=row["cabin"],
+            )
+            if row["cabin"] is not None
+            else None,
+            instead_of=AlternativeResponse(
+                mode=row["alternative"],
+                fuel=row["alternative_fuel"],
+                consumption=row["alternative_consumption"],
+            )
+            if row["alternative"] is not None
+            else None,
         )
         if row["category"] == Category.TRANSPORT
         else None,
@@ -148,19 +209,11 @@ def _response(row: dict[str, Any]) -> ActivityResponse:
             method=row["method"],
             kg_co2e=row["kg_co2e"],
             reason=row["uncomputable"],
-            factor=FactorReference(
-                key=row["factor_key"],
-                version=row["factor_version"],
-                source=row["source"],
-                geography=row["geography"],
-                reference_year=row["reference_year"],
-                limitations=row["limitations"],
-            )
-            if calculated and by_factor
-            else None,
+            factor=_factor(row) if calculated and by_factor else None,
             method_version=row["method_version"],
             calculated_at=row["calculated_at"],
         ),
+        comparison=_comparison(row),
         revision=row["revision"],
         updated_at=row["updated_at"],
     )
@@ -269,7 +322,7 @@ async def _retry_unknown(connection: Connection, rows: list[dict[str, Any]]) -> 
     A calculated result is never changed here (REQ-CALC-007). True if the rows
     have to be read again.
     """
-    waiting = [row for row in rows if row["uncomputable"] is not None]
+    waiting = [row for row in rows if row["uncomputable"] or row["alternative_uncomputable"]]
     if not waiting:
         return False
     active = await active_factors(connection)

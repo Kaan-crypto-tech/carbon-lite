@@ -34,6 +34,7 @@ ENDPOINTS = [
     ("GET", "/v1/onboarding/responses/current"),
     ("GET", "/v1/catalogs/food"),
     ("GET", "/v1/catalogs/transport"),
+    ("GET", "/v1/catalogs/airports"),
     ("POST", "/v1/consumption"),
     ("GET", "/v1/consumption"),
     ("GET", "/v1/consumption/history"),
@@ -115,7 +116,7 @@ async def test_account_deletion_removes_every_trace(
         await submit(client, account, UNKNOWN)
         entry = await log(client, account)
         await correct(client, account, entry, amount=50)
-        await log_trip(client, account)
+        await log_trip(client, account, mode="walking", instead_of={"mode": "bus"})
     # A record that Auth itself would not remove together with the user.
     await admin.execute(
         "INSERT INTO auth.audit_log_entries (id, payload, created_at, ip_address)"
@@ -137,6 +138,7 @@ async def test_account_deletion_removes_every_trace(
         "app.activity_revisions",
         "app.calculation_runs",
         "app.emission_components",
+        "app.scenario_estimates",
         "private.operations",
         "auth.users",
         "auth.sessions",

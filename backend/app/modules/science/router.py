@@ -1,10 +1,12 @@
-from fastapi import APIRouter
+from typing import Annotated
+
+from fastapi import APIRouter, Query
 
 from app.core.auth import CurrentPrincipal
 from app.core.database import CurrentDatabase
 from app.core.schemas import AUTHENTICATED_RESPONSES
-from app.modules.science import service, transport
-from app.modules.science.schemas import FoodCatalog, TransportCatalog
+from app.modules.science import airports, service, transport
+from app.modules.science.schemas import AirportList, FoodCatalog, TransportCatalog
 
 router = APIRouter(prefix="/v1/catalogs", tags=["catalogs"], responses=AUTHENTICATED_RESPONSES)
 
@@ -17,6 +19,17 @@ async def get_food_catalog(
     """Foods that can be logged, by group."""
     async with database.user_transaction(principal) as connection:
         return await service.food_catalog(connection)
+
+
+@router.get("/airports")
+async def search_airports(
+    query: Annotated[str, Query(min_length=2, max_length=60)],
+    principal: CurrentPrincipal,
+    database: CurrentDatabase,
+) -> AirportList:
+    """Up to 20 airports by code, name, city or region. Accents do not matter."""
+    async with database.user_transaction(principal) as connection:
+        return await airports.search(connection, query)
 
 
 @router.get("/transport")
