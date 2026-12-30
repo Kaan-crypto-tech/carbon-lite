@@ -42,6 +42,13 @@ class AuthPage extends StatelessWidget {
   }
 }
 
+/// Scrolls an [AuthPage] up to its error message, which a user who pressed a
+/// button further down would not see.
+void showTopOfPage(BuildContext context) {
+  final controller = PrimaryScrollController.maybeOf(context);
+  if (controller != null && controller.hasClients) controller.jumpTo(0);
+}
+
 /// A filled button that shows progress and ignores taps while busy.
 class BusyButton extends StatelessWidget {
   const BusyButton({

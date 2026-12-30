@@ -17,6 +17,7 @@ enum FailureKind {
   duplicateConsumption,
   editWindowClosed,
   notFound,
+  limitReached,
   validation,
   unavailable,
   cancelled,
@@ -75,11 +76,14 @@ class AppFailure implements Exception {
       case 'SURVEY_DEFINITION_OUTDATED':
         return FailureKind.conflict;
       case 'IDEMPOTENCY_CONFLICT':
+      case 'ROUTINE_ALREADY_LOGGED':
         return FailureKind.alreadySaved;
       case 'DUPLICATE_CONSUMPTION':
         return FailureKind.duplicateConsumption;
       case 'EDIT_WINDOW_CLOSED':
         return FailureKind.editWindowClosed;
+      case 'ROUTINE_LIMIT_REACHED':
+        return FailureKind.limitReached;
       case 'NOT_FOUND':
         return FailureKind.notFound;
       case 'VALIDATION_ERROR':

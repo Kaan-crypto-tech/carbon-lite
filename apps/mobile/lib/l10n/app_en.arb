@@ -425,5 +425,26 @@
       }
     }
   },
-  "comparisonNote": "Hypothetical. It is not subtracted from your footprint."
+  "comparisonNote": "Hypothetical. It is not subtracted from your footprint.",
+  "errorRoutineLimit": "You have 50 favourites, which is the most that can be saved. Delete one first.",
+  "entryRepeat": "Repeat",
+  "routineAdd": "Add to favourites",
+  "routinesTitle": "Favourites and routines",
+  "routinesEmpty": "Nothing saved yet. Save a meal or trip that you log often, then add it with a few taps.",
+  "routinesHelp": "Tap one to log it. You can still change it before saving.",
+  "routineNewFood": "New food favourite",
+  "routineNewTrip": "New trip favourite",
+  "routineEdit": "Edit favourite",
+  "routineNew": "New favourite",
+  "routineName": "Name",
+  "routineNameInvalid": "Enter a name of up to 60 characters.",
+  "routineContent": "Entry",
+  "routineDays": "Suggest on these days (optional)",
+  "routineDaysHelp": "With days it becomes a routine: the Log tab suggests it, and nothing is logged until you confirm.",
+  "routineDelete": "Delete favourite",
+  "routineDeleteBody": "Entries you already logged with it stay.",
+  "suggestionTitle": "Usual for this day",
+  "suggestionHelp": "Not logged yet and not counted.",
+  "suggestionEdit": "Edit",
+  "routinesFailed": "Your routines could not be loaded."
 }

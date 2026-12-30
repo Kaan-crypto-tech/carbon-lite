@@ -91,6 +91,10 @@ For a plane, the trip form asks for two airports and the cabin class instead of 
 
 "History" on the Log tab lists every entry by day, newest first, with an All / Food / Transport filter; more entries load while scrolling. An entry older than seven days opens as plain text that explains why it can no longer change, with Delete as the only action. After a change the list keeps its place. Not yet built: showing earlier versions of a corrected entry, deleting many entries at once and offline history.
 
+### 6.4 Favourites and routines v1 (2026-12-30)
+
+An entry can be repeated or saved as a favourite; both open a filled form or a name dialog and log nothing by themselves. The star on the Log tab lists favourites; a tap opens the filled form, the pencil edits name, content and days. A favourite with weekdays is a routine: on those days the Log tab shows it under "Usual for this day" with Save and Edit, and says that it is not logged and not counted yet. An answered routine is not suggested again that day. Confirming keeps the "estimate" mark. After an error, forms scroll up to the message. Not yet built: reminders for routines, suggesting routines from past entries, and favourites with several foods.
+
 ## 7. Estimated inputs and result transparency (DES-008)
 
 Clearly distinguish user-reported, measured, estimated and missing values. For an ML-estimated quantity, display an Estimate label, a short truthful explanation and an easy way to confirm or correct it. A confirmation of an estimate does not make it a direct measurement; preserve provenance as specified in the data model. If a model is unavailable or unreliable, use only the approved fallback and label its origin. If no justified value exists, display that an estimate is unavailable.

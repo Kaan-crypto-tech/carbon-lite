@@ -8,6 +8,7 @@ import '../../core/failure.dart';
 import '../../l10n/app_localizations.dart';
 import 'day_widgets.dart';
 import 'log_providers.dart';
+import 'routine_suggestions.dart';
 
 /// The food entries and trips of one day.
 class LogTab extends ConsumerWidget {
@@ -27,6 +28,7 @@ class LogTab extends ConsumerWidget {
       ref.invalidate(foodCatalogProvider);
       ref.invalidate(transportCatalogProvider);
       invalidateDays(ref.invalidate);
+      ref.invalidate(routinesProvider);
     }
 
     return SafeArea(
@@ -53,6 +55,11 @@ class LogTab extends ConsumerWidget {
                     ),
                   ),
                 ),
+                IconButton(
+                  onPressed: () => context.push('/log/favourites'),
+                  icon: const Icon(Icons.star_outline),
+                  tooltip: l10n.routinesTitle,
+                ),
                 TextButton.icon(
                   onPressed: () => context.push('/log/history'),
                   icon: const Icon(Icons.history),
@@ -73,9 +80,14 @@ class LogTab extends ConsumerWidget {
                 catalog.value == null ||
                 transport.value == null)
               const Center(child: CircularProgressIndicator())
-            else if (entries.requireValue.isEmpty)
-              Text(l10n.logEmpty)
             else ...[
+              RoutineSuggestions(
+                day: day,
+                entries: entries.requireValue,
+                foods: foods,
+                modes: modes,
+              ),
+              if (entries.requireValue.isEmpty) Text(l10n.logEmpty),
               if (entries.requireValue.any(
                 (e) => e.result.reason == api.UncomputableReason.missingFactor,
               ))

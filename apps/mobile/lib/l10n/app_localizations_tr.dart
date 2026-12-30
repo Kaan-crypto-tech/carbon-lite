@@ -809,4 +809,71 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get comparisonNote => 'Varsayımsaldır. Ayak izinden düşülmez.';
+
+  @override
+  String get errorRoutineLimit =>
+      '50 favorin var; daha fazlası kaydedilemiyor. Önce birini sil.';
+
+  @override
+  String get entryRepeat => 'Tekrarla';
+
+  @override
+  String get routineAdd => 'Favorilere ekle';
+
+  @override
+  String get routinesTitle => 'Favoriler ve rutinler';
+
+  @override
+  String get routinesEmpty =>
+      'Henüz bir şey yok. Sık kaydettiğin bir yemeği veya yolculuğu sakla, sonra birkaç dokunuşla ekle.';
+
+  @override
+  String get routinesHelp =>
+      'Kaydetmek için birine dokun. Kaydetmeden önce değiştirebilirsin.';
+
+  @override
+  String get routineNewFood => 'Yeni yemek favorisi';
+
+  @override
+  String get routineNewTrip => 'Yeni yolculuk favorisi';
+
+  @override
+  String get routineEdit => 'Favoriyi düzenle';
+
+  @override
+  String get routineNew => 'Yeni favori';
+
+  @override
+  String get routineName => 'Ad';
+
+  @override
+  String get routineNameInvalid => 'En fazla 60 karakterlik bir ad gir.';
+
+  @override
+  String get routineContent => 'Kayıt';
+
+  @override
+  String get routineDays => 'Şu günlerde öner (isteğe bağlı)';
+
+  @override
+  String get routineDaysHelp =>
+      'Gün seçersen rutin olur: Kayıt sekmesi önerir, sen onaylamadan hiçbir şey kaydedilmez.';
+
+  @override
+  String get routineDelete => 'Favoriyi sil';
+
+  @override
+  String get routineDeleteBody => 'Bununla daha önce yaptığın kayıtlar kalır.';
+
+  @override
+  String get suggestionTitle => 'Bu günün rutinleri';
+
+  @override
+  String get suggestionHelp => 'Henüz kaydedilmedi ve sayılmıyor.';
+
+  @override
+  String get suggestionEdit => 'Düzenle';
+
+  @override
+  String get routinesFailed => 'Rutinlerin yüklenemedi.';
 }

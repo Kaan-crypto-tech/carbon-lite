@@ -13,6 +13,7 @@ lib/api/footprints_api.dart
 lib/api/health_api.dart
 lib/api/onboarding_api.dart
 lib/api/profile_api.dart
+lib/api/routines_api.dart
 lib/api_client.dart
 lib/api_exception.dart
 lib/api_helper.dart
@@ -77,6 +78,11 @@ lib/model/question.dart
 lib/model/question_type.dart
 lib/model/response_submission.dart
 lib/model/result_status.dart
+lib/model/routine_create.dart
+lib/model/routine_list.dart
+lib/model/routine_response.dart
+lib/model/routine_transport.dart
+lib/model/routine_update.dart
 lib/model/section.dart
 lib/model/source_reference.dart
 lib/model/status_response.dart

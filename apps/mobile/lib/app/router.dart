@@ -11,9 +11,12 @@ import '../features/auth/sign_up_page.dart';
 import '../features/auth/verify_code_page.dart';
 import '../features/auth/welcome_page.dart';
 import '../features/home/home_tab.dart';
+import '../features/log/entry_template.dart';
 import '../features/log/food_entry_page.dart';
 import '../features/log/history_page.dart';
 import '../features/log/log_tab.dart';
+import '../features/log/routine_page.dart';
+import '../features/log/routines_page.dart';
 import '../features/log/trip_entry_page.dart';
 import '../features/onboarding/setup_page.dart';
 import '../features/placeholders/placeholder_page.dart';
@@ -115,15 +118,31 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/log/food',
-        // Without an entry it creates a new one.
-        builder: (_, state) =>
-            FoodEntryPage(entry: state.extra as api.ActivityResponse?),
+        // A stored entry is corrected; a template starts a new one.
+        builder: (_, state) => switch (state.extra) {
+          final api.ActivityResponse entry => FoodEntryPage(entry: entry),
+          final EntryTemplate template => FoodEntryPage(template: template),
+          _ => const FoodEntryPage(),
+        },
       ),
       GoRoute(path: '/log/history', builder: (_, _) => const HistoryPage()),
       GoRoute(
         path: '/log/trip',
-        builder: (_, state) =>
-            TripEntryPage(entry: state.extra as api.ActivityResponse?),
+        builder: (_, state) => switch (state.extra) {
+          final api.ActivityResponse entry => TripEntryPage(entry: entry),
+          final EntryTemplate template => TripEntryPage(template: template),
+          _ => const TripEntryPage(),
+        },
+      ),
+      GoRoute(path: '/log/favourites', builder: (_, _) => const RoutinesPage()),
+      GoRoute(
+        path: '/log/routine',
+        builder: (_, state) => switch (state.extra) {
+          final api.RoutineResponse routine => RoutinePage(routine: routine),
+          final EntryTemplate template => RoutinePage(template: template),
+          // Reached only from the two above.
+          _ => const RoutinesPage(),
+        },
       ),
       GoRoute(
         path: '/profile/consents',

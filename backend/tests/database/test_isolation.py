@@ -27,6 +27,7 @@ OWNED_TABLES = [
     "app.survey_responses",
     "app.survey_answers",
     "app.activities",
+    "app.routines",
     "app.food_details",
     "app.transport_details",
     "app.activity_revisions",

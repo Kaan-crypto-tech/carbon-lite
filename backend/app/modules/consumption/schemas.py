@@ -111,12 +111,9 @@ class TransportEntry(RequestModel):
     )
 
 
-class ActivityFields(RequestModel):
-    operation_id: UUID = Field(
-        description="New for every change. Repeat it unchanged when retrying the same request."
-    )
-    local_date: date
-    timezone: Timezone
+class EntryFields(RequestModel):
+    """What is logged, without a day: also the content of a routine."""
+
     provenance: EntryProvenance
     food: FoodEntry | None = None
     transport: TransportEntry | None = None
@@ -132,9 +129,20 @@ class ActivityFields(RequestModel):
         return Category.FOOD if self.food is not None else Category.TRANSPORT
 
 
+class ActivityFields(EntryFields):
+    operation_id: UUID = Field(
+        description="New for every change. Repeat it unchanged when retrying the same request."
+    )
+    local_date: date
+    timezone: Timezone
+
+
 class ActivityCreate(ActivityFields):
     id: UUID = Field(description="Chosen by the client, so a retry cannot create a duplicate.")
     category: Category = Field(description="Names the entry that is given.")
+    routine_id: UUID | None = Field(
+        default=None, description="The routine whose suggestion for this day is answered."
+    )
 
     @model_validator(mode="after")
     def _category_matches(self) -> Self:
@@ -246,6 +254,7 @@ class ActivityResponse(BaseModel):
     transport: TransportEntryResponse | None
     result: EstimatedResult
     comparison: Comparison | None
+    routine_id: UUID | None
     revision: int
     updated_at: datetime
 

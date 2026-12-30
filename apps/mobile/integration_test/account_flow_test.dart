@@ -22,6 +22,14 @@ Future<void> _waitFor(WidgetTester tester, Finder finder) async {
   await tester.pump(const Duration(milliseconds: 500));
 }
 
+Future<void> _waitGone(WidgetTester tester, Finder finder) async {
+  final end = DateTime.now().add(const Duration(seconds: 30));
+  while (finder.evaluate().isNotEmpty) {
+    if (DateTime.now().isAfter(end)) fail('Still there: $finder');
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
 Future<void> _tap(WidgetTester tester, Finder finder) async {
   await _waitFor(tester, finder);
   await tester.ensureVisible(finder.first);
@@ -169,7 +177,7 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets(
-    'sign up, set up, survey, sign out, sign in, log food, trips and a flight, home total, history, delete',
+    'sign up, set up, survey, sign out, sign in, log food, trips and a flight, use a routine, home total, history, delete',
     (tester) async {
       final email =
           'synthetic-${DateTime.now().millisecondsSinceEpoch}@example.test';
@@ -285,22 +293,52 @@ void main() {
       );
       await _waitFor(tester, find.textContaining('IST → ESB · 381.3 km'));
 
-      // Home (P1-04): walking is a known zero, the apple, the bus and the
-      // flight have no result yet, so the total is partial and says so.
+      // Routines: save the bus trip for every day. The trip logged before
+      // is no answer to it, so it is suggested once and then confirmed.
+      await _tap(tester, find.widgetWithText(ListTile, 'City bus'));
+      final entryForm = find.byType(Scrollable).first;
+      await _scrollAndTap(tester, find.text('Add to favourites'), entryForm);
+      await _waitFor(tester, find.text('New favourite'));
+      await tester.enterText(find.byType(TextField), 'Way to school');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pump(const Duration(milliseconds: 500));
+      for (var day = 0; day < 7; day++) {
+        await _tap(tester, find.byType(FilterChip).at(day));
+      }
+      await _scrollAndTap(
+        tester,
+        find.widgetWithText(FilledButton, 'Save'),
+        find.byType(Scrollable).first,
+      );
+      await _waitFor(tester, find.text('Correct trip'));
+      await _tap(tester, find.byType(BackButton));
+      await _waitFor(tester, find.text('Usual for this day'));
+      expect(find.text('Way to school'), findsOneWidget);
+      await _tap(tester, find.widgetWithText(FilledButton, 'Save'));
+      await _waitGone(tester, find.text('Usual for this day'));
+
+      // Home (P1-04): walking is a known zero, the apple, both bus trips
+      // and the flight have no result yet, so the total is partial and says so.
       await _tap(tester, find.text('Home'));
       await _waitFor(tester, find.text('Partial total'));
       await _waitFor(
         tester,
-        find.textContaining('3 of 4 entries could not be calculated'),
+        find.textContaining('4 of 5 entries could not be calculated'),
       );
 
-      // History (P1-05): all four entries; deleting the walk there leaves
+      // History (P1-05): all five entries; deleting the walk there leaves
       // Home without any known result.
       await _tap(tester, find.text('Log'));
+      // The list may still be scrolled down to its last entries.
+      await tester.scrollUntilVisible(
+        find.text('History'),
+        -300,
+        scrollable: find.byType(Scrollable).first,
+      );
       await _tap(tester, find.text('History'));
       await _waitFor(tester, find.textContaining('everything you logged'));
       expect(find.text('Apple'), findsOneWidget);
-      expect(find.text('City bus'), findsOneWidget);
+      expect(find.text('City bus'), findsNWidgets(2));
       await _tap(tester, find.widgetWithText(ChoiceChip, 'Food'));
       await _waitFor(tester, find.textContaining('everything you logged'));
       expect(find.text('City bus'), findsNothing);

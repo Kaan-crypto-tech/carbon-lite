@@ -7,6 +7,7 @@ import '../../core/failure.dart';
 import '../../l10n/app_localizations.dart';
 import '../auth/auth_widgets.dart';
 import 'entry_editing.dart';
+import 'entry_template.dart';
 import 'food_picker_page.dart';
 import 'log_providers.dart';
 import 'log_rules.dart';
@@ -14,9 +15,20 @@ import 'log_text.dart';
 
 /// Adds a food entry, or corrects or deletes [entry].
 class FoodEntryPage extends ConsumerStatefulWidget {
-  const FoodEntryPage({this.entry, super.key});
+  const FoodEntryPage({
+    this.entry,
+    this.template,
+    this.templateOnly = false,
+    super.key,
+  });
 
   final api.ActivityResponse? entry;
+
+  /// What a new entry starts with.
+  final EntryTemplate? template;
+
+  /// Returns an [EntryTemplate] instead of logging.
+  final bool templateOnly;
 
   @override
   ConsumerState<FoodEntryPage> createState() => _FoodEntryPageState();
@@ -34,7 +46,11 @@ class _FoodEntryPageState extends ConsumerState<FoodEntryPage>
   @override
   void initState() {
     super.initState();
-    if (widget.entry != null) fill(widget.entry!);
+    if (widget.entry != null) {
+      fill(widget.entry!);
+    } else if (widget.template != null) {
+      startFrom(widget.template!);
+    }
   }
 
   @override
@@ -44,14 +60,15 @@ class _FoodEntryPageState extends ConsumerState<FoodEntryPage>
   }
 
   @override
-  void fill(api.ActivityResponse stored) {
-    final food = stored.food!;
-    entry = stored;
-    day = dayOf(stored.localDate);
+  bool get templateOnly => widget.templateOnly;
+
+  @override
+  void apply(EntryTemplate template) {
+    final food = template.food!;
     _foodKey = food.foodKey;
     _meal = food.meal;
     _unit = food.unit;
-    _approximate = stored.provenance == api.EntryProvenance.approximate;
+    _approximate = template.provenance == api.EntryProvenance.approximate;
     _amount.text = numberInput(food.amount);
   }
 
@@ -84,14 +101,16 @@ class _FoodEntryPageState extends ConsumerState<FoodEntryPage>
       if (!sure || !mounted) return;
     }
     await saveEntry(
-      provenance: _approximate
-          ? api.EntryProvenance.approximate
-          : api.EntryProvenance.userReported,
-      food: api.FoodEntry(
-        foodKey: foodKey,
-        meal: meal,
-        amount: amount,
-        unit: _unit,
+      EntryTemplate(
+        provenance: _approximate
+            ? api.EntryProvenance.approximate
+            : api.EntryProvenance.userReported,
+        food: api.FoodEntry(
+          foodKey: foodKey,
+          meal: meal,
+          amount: amount,
+          unit: _unit,
+        ),
       ),
       content: [foodKey, meal, amount, _unit],
     );
@@ -150,7 +169,7 @@ class _FoodEntryPageState extends ConsumerState<FoodEntryPage>
             trailing: const Icon(Icons.chevron_right),
             onTap: busy ? null : () => _choose(groups),
           ),
-          dayTile(),
+          if (!templateOnly) dayTile(),
           const SizedBox(height: 8),
           DropdownButtonFormField<api.Meal>(
             key: ValueKey('meal-${entry?.id}-${entry?.revision}'),

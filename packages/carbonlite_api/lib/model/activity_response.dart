@@ -21,6 +21,7 @@ class ActivityResponse {
     required this.provenance,
     required this.result,
     required this.revision,
+    required this.routineId,
     required this.timezone,
     required this.transport,
     required this.updatedAt,
@@ -42,6 +43,8 @@ class ActivityResponse {
 
   int revision;
 
+  String? routineId;
+
   String timezone;
 
   TransportEntryResponse? transport;
@@ -58,6 +61,7 @@ class ActivityResponse {
     other.provenance == provenance &&
     other.result == result &&
     other.revision == revision &&
+    other.routineId == routineId &&
     other.timezone == timezone &&
     other.transport == transport &&
     other.updatedAt == updatedAt;
@@ -73,12 +77,13 @@ class ActivityResponse {
     (provenance.hashCode) +
     (result.hashCode) +
     (revision.hashCode) +
+    (routineId == null ? 0 : routineId!.hashCode) +
     (timezone.hashCode) +
     (transport == null ? 0 : transport!.hashCode) +
     (updatedAt.hashCode);
 
   @override
-  String toString() => 'ActivityResponse[category=$category, comparison=$comparison, food=$food, id=$id, localDate=$localDate, provenance=$provenance, result=$result, revision=$revision, timezone=$timezone, transport=$transport, updatedAt=$updatedAt]';
+  String toString() => 'ActivityResponse[category=$category, comparison=$comparison, food=$food, id=$id, localDate=$localDate, provenance=$provenance, result=$result, revision=$revision, routineId=$routineId, timezone=$timezone, transport=$transport, updatedAt=$updatedAt]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -98,6 +103,11 @@ class ActivityResponse {
       json[r'provenance'] = this.provenance;
       json[r'result'] = this.result;
       json[r'revision'] = this.revision;
+    if (this.routineId != null) {
+      json[r'routine_id'] = this.routineId;
+    } else {
+      json[r'routine_id'] = null;
+    }
       json[r'timezone'] = this.timezone;
     if (this.transport != null) {
       json[r'transport'] = this.transport;
@@ -133,6 +143,7 @@ class ActivityResponse {
         assert(json[r'result'] != null, 'Required key "ActivityResponse[result]" has a null value in JSON.');
         assert(json.containsKey(r'revision'), 'Required key "ActivityResponse[revision]" is missing from JSON.');
         assert(json[r'revision'] != null, 'Required key "ActivityResponse[revision]" has a null value in JSON.');
+        assert(json.containsKey(r'routine_id'), 'Required key "ActivityResponse[routine_id]" is missing from JSON.');
         assert(json.containsKey(r'timezone'), 'Required key "ActivityResponse[timezone]" is missing from JSON.');
         assert(json[r'timezone'] != null, 'Required key "ActivityResponse[timezone]" has a null value in JSON.');
         assert(json.containsKey(r'transport'), 'Required key "ActivityResponse[transport]" is missing from JSON.');
@@ -150,6 +161,7 @@ class ActivityResponse {
         provenance: EntryProvenance.fromJson(json[r'provenance'])!,
         result: EstimatedResult.fromJson(json[r'result'])!,
         revision: mapValueOfType<int>(json, r'revision')!,
+        routineId: mapValueOfType<String>(json, r'routine_id'),
         timezone: mapValueOfType<String>(json, r'timezone')!,
         transport: TransportEntryResponse.fromJson(json[r'transport']),
         updatedAt: mapDateTime(json, r'updated_at', r'')!,
@@ -208,6 +220,7 @@ class ActivityResponse {
     'provenance',
     'result',
     'revision',
+    'routine_id',
     'timezone',
     'transport',
     'updated_at',

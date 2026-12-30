@@ -837,4 +837,71 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get comparisonNote =>
       'Hypothetical. It is not subtracted from your footprint.';
+
+  @override
+  String get errorRoutineLimit =>
+      'You have 50 favourites, which is the most that can be saved. Delete one first.';
+
+  @override
+  String get entryRepeat => 'Repeat';
+
+  @override
+  String get routineAdd => 'Add to favourites';
+
+  @override
+  String get routinesTitle => 'Favourites and routines';
+
+  @override
+  String get routinesEmpty =>
+      'Nothing saved yet. Save a meal or trip that you log often, then add it with a few taps.';
+
+  @override
+  String get routinesHelp =>
+      'Tap one to log it. You can still change it before saving.';
+
+  @override
+  String get routineNewFood => 'New food favourite';
+
+  @override
+  String get routineNewTrip => 'New trip favourite';
+
+  @override
+  String get routineEdit => 'Edit favourite';
+
+  @override
+  String get routineNew => 'New favourite';
+
+  @override
+  String get routineName => 'Name';
+
+  @override
+  String get routineNameInvalid => 'Enter a name of up to 60 characters.';
+
+  @override
+  String get routineContent => 'Entry';
+
+  @override
+  String get routineDays => 'Suggest on these days (optional)';
+
+  @override
+  String get routineDaysHelp =>
+      'With days it becomes a routine: the Log tab suggests it, and nothing is logged until you confirm.';
+
+  @override
+  String get routineDelete => 'Delete favourite';
+
+  @override
+  String get routineDeleteBody => 'Entries you already logged with it stay.';
+
+  @override
+  String get suggestionTitle => 'Usual for this day';
+
+  @override
+  String get suggestionHelp => 'Not logged yet and not counted.';
+
+  @override
+  String get suggestionEdit => 'Edit';
+
+  @override
+  String get routinesFailed => 'Your routines could not be loaded.';
 }

@@ -86,6 +86,10 @@ Class | Method | HTTP request | Description
 *ProfileApi* | [**getProfile**](doc//ProfileApi.md#getprofile) | **GET** /v1/me | Get Profile
 *ProfileApi* | [**updatePreferences**](doc//ProfileApi.md#updatepreferences) | **PATCH** /v1/me/preferences | Update Preferences
 *ProfileApi* | [**updateProfile**](doc//ProfileApi.md#updateprofile) | **PATCH** /v1/me | Update Profile
+*RoutinesApi* | [**createRoutine**](doc//RoutinesApi.md#createroutine) | **POST** /v1/routines | Create Routine
+*RoutinesApi* | [**deleteRoutine**](doc//RoutinesApi.md#deleteroutine) | **DELETE** /v1/routines/{routine_id} | Delete Routine
+*RoutinesApi* | [**listRoutines**](doc//RoutinesApi.md#listroutines) | **GET** /v1/routines | List Routines
+*RoutinesApi* | [**updateRoutine**](doc//RoutinesApi.md#updateroutine) | **PATCH** /v1/routines/{routine_id} | Update Routine
 
 
 ## Documentation For Models
@@ -146,6 +150,11 @@ Class | Method | HTTP request | Description
  - [QuestionType](doc//QuestionType.md)
  - [ResponseSubmission](doc//ResponseSubmission.md)
  - [ResultStatus](doc//ResultStatus.md)
+ - [RoutineCreate](doc//RoutineCreate.md)
+ - [RoutineList](doc//RoutineList.md)
+ - [RoutineResponse](doc//RoutineResponse.md)
+ - [RoutineTransport](doc//RoutineTransport.md)
+ - [RoutineUpdate](doc//RoutineUpdate.md)
  - [Section](doc//Section.md)
  - [SourceReference](doc//SourceReference.md)
  - [StatusResponse](doc//StatusResponse.md)

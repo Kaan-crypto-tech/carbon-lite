@@ -26,6 +26,7 @@ class ApiGateway {
     catalogs = api.CatalogsApi(client);
     consumption = api.ConsumptionApi(client);
     footprints = api.FootprintsApi(client);
+    routines = api.RoutinesApi(client);
   }
 
   final AuthRepository _auth;
@@ -38,6 +39,7 @@ class ApiGateway {
   late final api.CatalogsApi catalogs;
   late final api.ConsumptionApi consumption;
   late final api.FootprintsApi footprints;
+  late final api.RoutinesApi routines;
 
   Future<T> call<T>(Future<T?> Function() request) async {
     try {

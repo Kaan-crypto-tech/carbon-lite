@@ -17,6 +17,7 @@ String failureText(AppLocalizations l10n, AppFailure failure) =>
       FailureKind.alreadySaved => l10n.errorAlreadySaved,
       FailureKind.duplicateConsumption => l10n.errorDuplicateConsumption,
       FailureKind.editWindowClosed => l10n.errorEditWindowClosed,
+      FailureKind.limitReached => l10n.errorRoutineLimit,
       FailureKind.notFound => l10n.errorNotFound,
       FailureKind.validation => l10n.errorValidation,
       FailureKind.unavailable => l10n.errorUnavailable,

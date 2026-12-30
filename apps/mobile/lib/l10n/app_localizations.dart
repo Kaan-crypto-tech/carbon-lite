@@ -1510,6 +1510,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hypothetical. It is not subtracted from your footprint.'**
   String get comparisonNote;
+
+  /// No description provided for @errorRoutineLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'You have 50 favourites, which is the most that can be saved. Delete one first.'**
+  String get errorRoutineLimit;
+
+  /// No description provided for @entryRepeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat'**
+  String get entryRepeat;
+
+  /// No description provided for @routineAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to favourites'**
+  String get routineAdd;
+
+  /// No description provided for @routinesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Favourites and routines'**
+  String get routinesTitle;
+
+  /// No description provided for @routinesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing saved yet. Save a meal or trip that you log often, then add it with a few taps.'**
+  String get routinesEmpty;
+
+  /// No description provided for @routinesHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap one to log it. You can still change it before saving.'**
+  String get routinesHelp;
+
+  /// No description provided for @routineNewFood.
+  ///
+  /// In en, this message translates to:
+  /// **'New food favourite'**
+  String get routineNewFood;
+
+  /// No description provided for @routineNewTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'New trip favourite'**
+  String get routineNewTrip;
+
+  /// No description provided for @routineEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit favourite'**
+  String get routineEdit;
+
+  /// No description provided for @routineNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New favourite'**
+  String get routineNew;
+
+  /// No description provided for @routineName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get routineName;
+
+  /// No description provided for @routineNameInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name of up to 60 characters.'**
+  String get routineNameInvalid;
+
+  /// No description provided for @routineContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Entry'**
+  String get routineContent;
+
+  /// No description provided for @routineDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest on these days (optional)'**
+  String get routineDays;
+
+  /// No description provided for @routineDaysHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'With days it becomes a routine: the Log tab suggests it, and nothing is logged until you confirm.'**
+  String get routineDaysHelp;
+
+  /// No description provided for @routineDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete favourite'**
+  String get routineDelete;
+
+  /// No description provided for @routineDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Entries you already logged with it stay.'**
+  String get routineDeleteBody;
+
+  /// No description provided for @suggestionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Usual for this day'**
+  String get suggestionTitle;
+
+  /// No description provided for @suggestionHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Not logged yet and not counted.'**
+  String get suggestionHelp;
+
+  /// No description provided for @suggestionEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get suggestionEdit;
+
+  /// No description provided for @routinesFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your routines could not be loaded.'**
+  String get routinesFailed;
 }
 
 class _AppLocalizationsDelegate

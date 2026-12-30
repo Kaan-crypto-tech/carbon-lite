@@ -19,6 +19,7 @@ class ActivityCreate {
     required this.localDate,
     required this.operationId,
     required this.provenance,
+    this.routineId,
     required this.timezone,
     this.transport,
   });
@@ -38,6 +39,9 @@ class ActivityCreate {
 
   EntryProvenance provenance;
 
+  /// The routine whose suggestion for this day is answered.
+  String? routineId;
+
   String timezone;
 
   TransportEntry? transport;
@@ -50,6 +54,7 @@ class ActivityCreate {
     other.localDate == localDate &&
     other.operationId == operationId &&
     other.provenance == provenance &&
+    other.routineId == routineId &&
     other.timezone == timezone &&
     other.transport == transport;
 
@@ -62,11 +67,12 @@ class ActivityCreate {
     (localDate.hashCode) +
     (operationId.hashCode) +
     (provenance.hashCode) +
+    (routineId == null ? 0 : routineId!.hashCode) +
     (timezone.hashCode) +
     (transport == null ? 0 : transport!.hashCode);
 
   @override
-  String toString() => 'ActivityCreate[category=$category, food=$food, id=$id, localDate=$localDate, operationId=$operationId, provenance=$provenance, timezone=$timezone, transport=$transport]';
+  String toString() => 'ActivityCreate[category=$category, food=$food, id=$id, localDate=$localDate, operationId=$operationId, provenance=$provenance, routineId=$routineId, timezone=$timezone, transport=$transport]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -80,6 +86,11 @@ class ActivityCreate {
       json[r'local_date'] = _dateFormatter.format(this.localDate);
       json[r'operation_id'] = this.operationId;
       json[r'provenance'] = this.provenance;
+    if (this.routineId != null) {
+      json[r'routine_id'] = this.routineId;
+    } else {
+      json[r'routine_id'] = null;
+    }
       json[r'timezone'] = this.timezone;
     if (this.transport != null) {
       json[r'transport'] = this.transport;
@@ -122,6 +133,7 @@ class ActivityCreate {
         localDate: mapDateTime(json, r'local_date', r'')!,
         operationId: mapValueOfType<String>(json, r'operation_id')!,
         provenance: EntryProvenance.fromJson(json[r'provenance'])!,
+        routineId: mapValueOfType<String>(json, r'routine_id'),
         timezone: mapValueOfType<String>(json, r'timezone')!,
         transport: TransportEntry.fromJson(json[r'transport']),
       );
