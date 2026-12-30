@@ -16,6 +16,7 @@ enum TransportKind {
   vehicle._(r'vehicle'),
   passenger._(r'passenger'),
   active._(r'active'),
+  flight._(r'flight'),
   ;
 
   /// Instantiate a new enum with the provided value.
@@ -79,6 +80,7 @@ class TransportKindTypeTransformer {
         case r'vehicle': return TransportKind.vehicle;
         case r'passenger': return TransportKind.passenger;
         case r'active': return TransportKind.active;
+        case r'flight': return TransportKind.flight;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');

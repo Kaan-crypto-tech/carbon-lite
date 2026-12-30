@@ -13,25 +13,31 @@ part of openapi.api;
 class TransportCatalog {
   /// Returns a new [TransportCatalog] instance.
   TransportCatalog({
+    this.cabins = const [],
     this.modes = const [],
   });
+
+  List<CabinClass> cabins;
 
   List<TransportMode> modes;
 
   @override
   bool operator ==(Object other) => identical(this, other) || other is TransportCatalog &&
+    _deepEquality.equals(other.cabins, cabins) &&
     _deepEquality.equals(other.modes, modes);
 
   @override
   int get hashCode =>
     // ignore: unnecessary_parenthesis
+    (cabins.hashCode) +
     (modes.hashCode);
 
   @override
-  String toString() => 'TransportCatalog[modes=$modes]';
+  String toString() => 'TransportCatalog[cabins=$cabins, modes=$modes]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
+      json[r'cabins'] = this.cabins;
       json[r'modes'] = this.modes;
     return json;
   }
@@ -47,12 +53,15 @@ class TransportCatalog {
       // Note 1: the values aren't checked for validity beyond being non-null.
       // Note 2: this code is stripped in release mode!
       assert(() {
+        assert(json.containsKey(r'cabins'), 'Required key "TransportCatalog[cabins]" is missing from JSON.');
+        assert(json[r'cabins'] != null, 'Required key "TransportCatalog[cabins]" has a null value in JSON.');
         assert(json.containsKey(r'modes'), 'Required key "TransportCatalog[modes]" is missing from JSON.');
         assert(json[r'modes'] != null, 'Required key "TransportCatalog[modes]" has a null value in JSON.');
         return true;
       }());
 
       return TransportCatalog(
+        cabins: CabinClass.listFromJson(json[r'cabins']),
         modes: TransportMode.listFromJson(json[r'modes']),
       );
     }
@@ -101,6 +110,7 @@ class TransportCatalog {
 
   /// The list of required keys that must be present in a JSON.
   static const requiredKeys = <String>{
+    'cabins',
     'modes',
   };
 }
